@@ -8,6 +8,7 @@
     "start": "vite",
     "may-chu-gia": "node tools/may-chu-gia.mjs",
     "build": "tsc && vite build",
+    "chay-local": "node chay-local.mjs",
     "tai-len": "node tai-len.mjs"
   },
   "dependencies": {

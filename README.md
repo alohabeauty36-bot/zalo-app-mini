@@ -38,6 +38,13 @@ Câu trả lời được lưu trên máy, lần sau chỉ cần bấm Enter.
 | Xem được sản phẩm nhưng tab Đơn hàng báo chưa xác nhận được tài khoản Zalo | Sai **App Secret** ở mục Nối Zalo |
 | Bấm Đặt hàng, có đơn nhưng không mở được màn hình thanh toán | Sai **Private Key**, hoặc chưa thêm COD, chuyển khoản trong Checkout SDK |
 
+## Xem với máy chủ trên máy mình
+
+1. Trong thư mục `api_products`, chạy `php artisan serve` và để cửa sổ đó mở. Dùng Laragon hay XAMPP thì bỏ qua bước này.
+2. Bấm đúp **`chay-local.bat`**, bấm Enter hoặc gõ địa chỉ máy chủ, ví dụ `http://127.0.0.1:8000`, `http://api_products.test`, `http://localhost/api_products/public`.
+
+Trang mở ra chỉ xem được trên máy này. Bản tải lên Zalo chạy trên điện thoại của khách nên cần địa chỉ `https://` công khai, không dùng được địa chỉ trên máy.
+
 ## Sửa code
 
 ```
@@ -45,8 +52,6 @@ npm install
 npm run may-chu-gia      # máy chủ giả lập, cửa sổ thứ nhất
 npm start                # mở http://localhost:5173, cửa sổ thứ hai
 ```
-
-Muốn xem với máy chủ thật thì đặt biến `MAY_CHU=https://api.tenmien.vn` trước khi chạy `npm start`.
 
 Trình duyệt máy tính không có đăng nhập Zalo, bộ nhớ giỏ hàng và thanh toán. Các tab Đơn hàng, Điểm và bước đặt hàng chỉ thử được trong ứng dụng Zalo.
 
