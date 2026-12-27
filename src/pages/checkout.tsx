@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Button, Input, useNavigate, useSnackbar } from "zmp-ui";
+import { useNavigate, useSnackbar } from "zmp-ui";
 import { ApiError, createOrder, getPoints, pay, type NewOrder, type Points } from "../api";
 import { useCart } from "../cart";
-import { FollowOA, useMember } from "../member";
-import { Loading, LoadError, loadCart, loadStore, messageOf, money, Notice, Row, Screen, useLoad } from "../ui";
+import { Icon } from "../icons";
+import { FollowButton, useMember } from "../member";
+import { cleanPhone, loadReceiver, saveReceiver, validPhone, WRONG_PHONE } from "../storage";
+import { Field, Loading, LoadError, loadCart, loadStore, messageOf, money, number, PartError, rewardValue, Row, Screen, Ticket, useLoad } from "../ui";
 
 const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -11,7 +13,7 @@ const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) 
 let ref = newRef();
 
 const METHODS: { id: NewOrder["method"]; name: string; about: string }[] = [
-  { id: "cod", name: "Trả tiền khi nhận hàng", about: "Trả tiền mặt cho người giao hàng" },
+  { id: "cod", name: "Khi nhận hàng", about: "Trả tiền mặt cho người giao hàng" },
   { id: "bank", name: "Chuyển khoản", about: "Có mã QR sau khi đặt, cửa hàng kiểm tra rồi giao" },
 ];
 const methods = METHODS.filter((m) => m.id === "cod" || import.meta.env.VITE_CHUYEN_KHOAN !== "0");
@@ -24,13 +26,16 @@ export function CheckoutPage() {
   const { followed, name, markOrdered } = useMember();
   // Chưa quan tâm Zalo OA thì không hỏi điểm, vì hỏi điểm là đăng nhập.
   const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed]);
-  const [form, setForm] = useState({ name: "", phone: "", address: "", note: "" });
+  const [form, setForm] = useState(() => ({ ...loadReceiver(), note: "" }));
+  const [keep, setKeep] = useState(true);
   const [method, setMethod] = useState<NewOrder["method"]>("cod");
   const [rewardId, setRewardId] = useState<number>();
   const [fields, setFields] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   useEffect(() => {
-    if (name) setForm((f) => (f.name ? f : { ...f, name: name.slice(0, 100) }));
+    if (!name) return;
+    setForm((f) => (f.name ? f : { ...f, name: name.slice(0, 100) }));
+    setFields((f) => ({ ...f, "receiver.name": "" }));
   }, [name]);
 
   if (!cart.data) {
@@ -46,13 +51,10 @@ export function CheckoutPage() {
   const reward = points.data?.rewards.find((r) => r.id === rewardId);
   const total = goods - (reward?.discount ?? 0) + store.shipping_fee;
 
-  const input = (key: keyof typeof form, field: string, label: string, maxLength: number, helperText?: string) => ({
-    label,
-    helperText,
+  const input = (key: keyof typeof form, field: string, maxLength: number) => ({
     maxLength,
     value: form[key],
-    status: fields[field] ? ("error" as const) : undefined,
-    errorText: fields[field],
+    error: fields[field],
     onChange: (e: { target: { value: string } }) => {
       setForm({ ...form, [key]: e.target.value });
       setFields({ ...fields, [field]: "" });
@@ -60,10 +62,10 @@ export function CheckoutPage() {
   });
 
   const submit = async () => {
-    const receiver = { name: form.name.trim(), phone: form.phone.replace(/[\s.-]/g, ""), address: form.address.trim() };
+    const receiver = { name: form.name.trim(), phone: cleanPhone(form.phone), address: form.address.trim() };
     const wrong: Record<string, string> = {};
     if (!receiver.name) wrong["receiver.name"] = "Điền tên người nhận hàng.";
-    if (!/^0\d{9}$/.test(receiver.phone)) wrong["receiver.phone"] = "Số điện thoại cần đủ 10 chữ số, bắt đầu bằng 0.";
+    if (!validPhone(receiver.phone)) wrong["receiver.phone"] = WRONG_PHONE;
     if (!receiver.address) wrong["receiver.address"] = "Điền địa chỉ để cửa hàng giao tới.";
     setFields(wrong);
     if (Object.keys(wrong).length) {
@@ -76,7 +78,8 @@ export function CheckoutPage() {
       ref = newRef();
       markOrdered();
       clear();
-      navigate(`/don-hang/${order.code}`, { replace: true });
+      if (keep) saveReceiver(receiver);
+      navigate(`/don-hang/${order.code}`, { replace: true, state: { placed: true } });
       // Đóng hay lỗi màn hình thanh toán thì đơn vẫn còn, chi tiết đơn có nút Tiếp tục thanh toán.
       if (order.checkout) pay(order.checkout).catch(() => {});
     } catch (e) {
@@ -100,84 +103,97 @@ export function CheckoutPage() {
       title="Đặt hàng"
       back
       footer={
-        <Button fullWidth loading={sending} disabled={sending} onClick={submit}>
-          Đặt hàng, {money(total)}
-        </Button>
+        <>
+          <span className="sum">
+            <small>Tổng cộng</small>
+            <b>{money(total)}</b>
+          </span>
+          <button type="button" className="btn" disabled={sending} onClick={submit}>
+            {sending ? "Đang gửi đơn" : "Đặt hàng"}
+          </button>
+        </>
       }
     >
-      <section>
-        <h2>Người nhận</h2>
-        <Input {...input("name", "receiver.name", "Tên người nhận", 100)} />
-        <Input {...input("phone", "receiver.phone", "Số điện thoại", 15, "Dùng để giao hàng và liên hệ về đơn")} inputMode="tel" />
-        <Input {...input("address", "receiver.address", "Địa chỉ", 300, "Số nhà, đường, phường xã, tỉnh thành")} />
-        <Input {...input("note", "note", "Ghi chú (không bắt buộc)", 300)} />
-      </section>
-
-      <section>
-        <h2>Thanh toán</h2>
-        {methods.map((m) => (
-          <label key={m.id} className="choice">
-            <input type="radio" name="method" checked={method === m.id} onChange={() => setMethod(m.id)} />
-            <span>
-              {m.name}
-              <small>{m.about}</small>
-            </span>
+      <div className="stack">
+        <div className="card">
+          <h2>Giao tới đâu</h2>
+          <Field label="Tên người nhận" autoComplete="name" {...input("name", "receiver.name", 100)} />
+          <Field label="Số điện thoại" type="tel" autoComplete="tel" help="Dùng để giao hàng và liên hệ về đơn" {...input("phone", "receiver.phone", 15)} />
+          <Field label="Địa chỉ" autoComplete="street-address" placeholder="Số nhà, đường, phường xã, tỉnh thành" {...input("address", "receiver.address", 300)} />
+          <Field label="Ghi chú (không bắt buộc)" {...input("note", "note", 300)} />
+          <label className="check">
+            <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+            Lưu vào máy để lần sau khỏi gõ lại
           </label>
-        ))}
-      </section>
+        </div>
 
-      <section>
-        <h2>Đổi điểm</h2>
-        {!followed ? (
-          <FollowOA text="Quan tâm Zalo OA để dùng điểm, đổi quà và voucher. Không quan tâm vẫn đặt hàng được." />
-        ) : points.data ? (
-          <>
-            <p className="hint">Bạn có {points.data.points.toLocaleString("vi-VN")} điểm. Mỗi đơn đổi được một món.</p>
-            {!points.data.rewards.length && <p className="hint">Cửa hàng chưa có quà để đổi.</p>}
-            {points.data.rewards.length > 0 && (
-              <label className="choice">
-                <input type="radio" name="reward" checked={!reward} onChange={() => setRewardId(undefined)} />
-                <span>Không đổi điểm</span>
-              </label>
-            )}
-            {points.data.rewards.map((r) => {
-              const reason = !r.in_stock ? "Đã hết" : r.points > points.data!.points ? "Chưa đủ điểm" : r.discount >= goods ? "Cần mua thêm hàng" : "";
-              return (
-                <label key={r.id} className={`choice${reason ? " off" : ""}`}>
-                  <input type="radio" name="reward" disabled={!!reason} checked={reward?.id === r.id} onChange={() => setRewardId(r.id)} />
-                  <span>
-                    {r.name}
-                    <small>
-                      {r.points.toLocaleString("vi-VN")} điểm{r.discount ? `, giảm ${money(r.discount)}` : ", quà gửi kèm đơn"}
-                      {reason && `. ${reason}`}
-                    </small>
-                  </span>
-                </label>
-              );
-            })}
-          </>
-        ) : points.error ? (
-          <Notice text={messageOf(points.error)} action="Thử lại" onAction={points.reload} />
-        ) : (
-          <Loading />
-        )}
-      </section>
+        <div className="card">
+          <h2>Trả tiền thế nào</h2>
+          {methods.map((m) => (
+            <label key={m.id} className="choice">
+              <input type="radio" name="method" checked={method === m.id} onChange={() => setMethod(m.id)} />
+              <span>
+                <b>{m.name}</b>
+                <small>{m.about}</small>
+              </span>
+            </label>
+          ))}
+        </div>
 
-      <section>
-        {lines.map((l) => (
-          <Row key={l.product_id} label={`${l.product?.name ?? "Sản phẩm không còn bán"} x ${l.quantity}`}>
-            {l.product && money(l.product.price * l.quantity)}
-          </Row>
-        ))}
-        {reward && <Row label={reward.name}>{reward.discount ? `-${money(reward.discount)}` : "Quà tặng"}</Row>}
-        <Row label="Phí giao hàng">{money(store.shipping_fee)}</Row>
-        <Row label="Tổng cộng" strong>
-          {money(total)}
-        </Row>
-      </section>
-      <button type="button" className="link" onClick={() => navigate("/chinh-sach")}>
-        Xem chính sách bán hàng và bảo mật
-      </button>
+        <div className="card">
+          <h2>Đổi điểm cho đơn này</h2>
+          {!followed ? (
+            <>
+              <p className="hint">Quan tâm Zalo OA để dùng điểm đổi quà và voucher. Không quan tâm vẫn đặt hàng được.</p>
+              <FollowButton secondary />
+            </>
+          ) : points.data ? (
+            <Rewards data={points.data} goods={goods} chosen={reward?.id} onChoose={setRewardId} />
+          ) : points.error ? (
+            <PartError error={points.error} onRetry={points.reload} />
+          ) : (
+            <Loading />
+          )}
+        </div>
+
+        <div className="card">
+          <h2>Đơn của bạn</h2>
+          {lines.map((l) => (
+            <Row key={l.product_id} className="dark" label={`${l.product?.name ?? "Sản phẩm không còn bán"} x ${l.quantity}`}>
+              {l.product && money(l.product.price * l.quantity)}
+            </Row>
+          ))}
+          {reward && (
+            <Row className="gift" label={reward.name}>
+              {rewardValue(reward.discount)}
+            </Row>
+          )}
+          <Row label="Phí giao hàng">{money(store.shipping_fee)}</Row>
+        </div>
+        <button type="button" className="link" onClick={() => navigate("/chinh-sach")}>
+          Xem chính sách bán hàng và bảo mật
+        </button>
+      </div>
     </Screen>
+  );
+}
+
+function Rewards({ data, goods, chosen, onChoose }: { data: Points; goods: number; chosen?: number; onChoose: (id?: number) => void }) {
+  if (!data.rewards.length) return <p className="hint">Bạn có {number(data.points)} điểm. Cửa hàng chưa có quà để đổi.</p>;
+  return (
+    <>
+      <p className="hint">Bạn có {number(data.points)} điểm. Mỗi đơn đổi một món, bấm lần nữa để bỏ chọn.</p>
+      {data.rewards.map((r) => {
+        const missing = r.points - data.points;
+        const reason = !r.in_stock ? "Đã hết" : missing > 0 ? `Còn thiếu ${number(missing)} điểm` : r.discount >= goods ? "Cần mua thêm hàng" : "";
+        const on = r.id === chosen;
+        return (
+          <button key={r.id} type="button" className="ticket" aria-pressed={on} disabled={!!reason} onClick={() => onChoose(on ? undefined : r.id)}>
+            <Ticket reward={r} off={!!reason} note={reason || (r.discount ? "Giảm thẳng vào tiền hàng" : "Quà gửi kèm đơn")} />
+            {on && <Icon name="check" />}
+          </button>
+        );
+      })}
+    </>
   );
 }

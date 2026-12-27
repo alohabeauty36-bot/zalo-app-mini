@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { followOA, getUserInfo, nativeStorage } from "zmp-sdk/apis";
-import { Button, useSnackbar } from "zmp-ui";
+import { followOA, getUserInfo } from "zmp-sdk/apis";
+import { useSnackbar } from "zmp-ui";
+import { read, write } from "./storage";
 
 /**
  * Khách vào xem hàng không cần đăng nhập. Chỉ đăng nhập khi khách bấm Quan tâm Zalo OA, hoặc bấm Đặt hàng.
@@ -13,6 +14,8 @@ type Member = {
   known: boolean;
   /** Tên Zalo, trống khi khách không cho đọc. */
   name: string;
+  /** Ảnh đại diện Zalo, trống khi khách không cho đọc hoặc chưa đặt ảnh. */
+  avatar: string;
   follow: () => Promise<void>;
   markOrdered: () => void;
 };
@@ -20,63 +23,50 @@ type Saved = { followed?: boolean; ordered?: boolean };
 
 const KEY = "khach";
 
-// Giống giỏ hàng: chưa có quyền Native Storage thì chỉ nhớ tới khi đóng app, lần sau khách bấm Quan tâm lại.
-function load(): Saved {
-  try {
-    return JSON.parse(nativeStorage.getItem(KEY) || "{}");
-  } catch {
-    return {};
-  }
-}
-
 /** ask: hiện bảng xin phép của Zalo nếu khách chưa cho đọc tên. Khách từ chối thì vẫn đăng nhập được, chỉ không có tên. */
-const readName = (ask: boolean) =>
+const readProfile = (ask: boolean) =>
   getUserInfo({ autoRequestPermission: ask }).then(
-    ({ userInfo }) => userInfo.name ?? "",
-    () => "",
+    ({ userInfo }) => ({ name: userInfo.name ?? "", avatar: userInfo.avatar ?? "" }),
+    () => ({ name: "", avatar: "" }),
   );
 
 const Context = createContext<Member>(null!);
 export const useMember = () => useContext(Context);
 
 export function MemberProvider({ children }: { children: ReactNode }) {
-  const [saved, setSaved] = useState(load);
-  const [name, setName] = useState("");
+  const [saved, setSaved] = useState(() => read<Saved>(KEY, {}));
+  const [profile, setProfile] = useState({ name: "", avatar: "" });
 
   useEffect(() => {
     // Khách cũ mở lại app: lấy lại tên đã được cho phép, không hỏi thêm.
-    if (saved.followed) readName(false).then(setName);
+    if (saved.followed) readProfile(false).then(setProfile);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const save = (change: Saved) =>
     setSaved((old) => {
       const next = { ...old, ...change };
-      try {
-        nativeStorage.setItem(KEY, JSON.stringify(next));
-      } catch {
-        // xem chú thích ở load
-      }
+      write(KEY, next);
       return next;
     });
 
   const follow = async () => {
     await followOA({ id: import.meta.env.VITE_OA_ID });
-    setName(await readName(true));
+    setProfile(await readProfile(true));
     save({ followed: true });
   };
 
   return (
     <Context.Provider
-      value={{ followed: !!saved.followed, known: !!(saved.followed || saved.ordered), name, follow, markOrdered: () => save({ ordered: true }) }}
+      value={{ followed: !!saved.followed, known: !!(saved.followed || saved.ordered), ...profile, follow, markOrdered: () => save({ ordered: true }) }}
     >
       {children}
     </Context.Provider>
   );
 }
 
-/** Lời mời quan tâm. text nói khách được gì, để khách biết lý do trước khi Zalo hỏi. */
-export function FollowOA({ text }: { text: string }) {
+/** Nút Quan tâm Zalo OA. Cạnh nút luôn có lời nói khách được gì, để khách biết lý do trước khi Zalo hỏi. */
+export function FollowButton({ secondary }: { secondary?: boolean }) {
   const { follow } = useMember();
   const { openSnackbar } = useSnackbar();
   const [busy, setBusy] = useState(false);
@@ -98,11 +88,17 @@ export function FollowOA({ text }: { text: string }) {
   };
 
   return (
-    <div className="notice">
-      <p>{text}</p>
-      <Button size="medium" loading={busy} disabled={busy} onClick={press}>
-        Quan tâm Zalo OA
-      </Button>
-    </div>
+    <button type="button" className={secondary ? "btn second" : "btn"} disabled={busy} onClick={press}>
+      {busy ? "Đang chờ Zalo" : "Quan tâm Zalo OA"}
+    </button>
   );
 }
+
+/** Tấm mời lớn, thay cho nội dung cần đăng nhập. */
+export const Invite = ({ title, text }: { title: string; text: string }) => (
+  <div className="invite">
+    <h2>{title}</h2>
+    <p>{text}</p>
+    <FollowButton />
+  </div>
+);

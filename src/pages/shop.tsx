@@ -1,85 +1,174 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "zmp-ui";
-import { ApiError, getProducts, type ProductCard } from "../api";
-import { Loading, LoadError, loadStore, money, Notice, Photo, Screen, useLoad } from "../ui";
+import { getBanners, getPoints, type Banner, type Points, type ProductCard } from "../api";
+import { Banners } from "../banners";
+import { lineClass, LINE_NAMES, lineOf, plain, useCatalog } from "../catalog";
+import { Icon } from "../icons";
+import { useMember } from "../member";
+import { ProductTile } from "../tile";
+import { isClosed, Loading, LoadError, loadStore, messageOf, money, Notice, number, PartError, Screen, useLoad } from "../ui";
 
-type List = { items: ProductCard[]; page: number; total: number };
+// Giữ ngoài màn hình để xem một món rồi quay lại vẫn đúng chỗ đang xem.
+let view = { line: "", word: "", scroll: 0 };
 
-// Giữ ngoài màn hình để chuyển tab không phải tải lại, và quay lại đúng chỗ đang xem.
-let saved: List = { items: [], page: 0, total: 1 };
-let savedScroll = 0;
+// Banner của lần xem trước, để quay lại trang chủ là có ngay, trang không bị đẩy xuống. Chưa có thì giữ chỗ sẵn.
+let lastBanners: Banner[] | undefined;
+
+/** Đặt sẵn kệ sẽ hiện khi mở trang chủ. */
+export const openLine = (line: string) => {
+  view = { line, word: "", scroll: 0 };
+};
 
 export function ShopPage() {
   const navigate = useNavigate();
+  const { followed } = useMember();
   const store = useLoad(loadStore);
-  const [list, setList] = useState(saved);
-  const [error, setError] = useState<unknown>();
-  const busy = useRef(false);
-  const end = useRef<HTMLDivElement>(null);
+  const { items, page, done, error, reload } = useCatalog();
+  // Lỗi hoặc máy chủ chưa có API banner thì trang chủ không có banner, phần còn lại vẫn chạy.
+  const banners = useLoad(() => getBanners().then((r) => (lastBanners = r.items), () => (lastBanners = [])));
+  const shownBanners = banners.data ?? lastBanners;
+  const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed]);
+  const [{ line, word }, setView] = useState(view);
 
-  const loadMore = useCallback(async () => {
-    if (busy.current || saved.page >= saved.total) return;
-    busy.current = true;
-    setError(undefined);
-    try {
-      const next = await getProducts(saved.page + 1);
-      const known = new Set(saved.items.map((p) => p.id));
-      saved = { items: [...saved.items, ...next.items.filter((p) => !known.has(p.id))], page: next.page, total: next.total_pages };
-      setList(saved);
-    } catch (e) {
-      setError(e);
-    } finally {
-      busy.current = false;
-    }
-  }, []);
-
-  // Còn thấy cuối danh sách thì tải tiếp, kể cả khi trang vừa tải chưa đầy màn hình.
-  useEffect(() => {
-    if (list.page >= list.total || error) return;
-    const watcher = new IntersectionObserver(([e]) => e.isIntersecting && loadMore(), { rootMargin: "400px" });
-    watcher.observe(end.current!);
-    return () => watcher.disconnect();
-  }, [list, error, loadMore]);
+  const find = (change: Partial<typeof view>) => {
+    view = { ...view, scroll: 0, ...change };
+    setView(view);
+    document.querySelector(".screen")!.scrollTop = view.scroll;
+  };
 
   useEffect(() => {
-    const page = document.querySelector(".screen")!;
-    page.scrollTop = savedScroll;
-    const remember = () => (savedScroll = page.scrollTop);
-    page.addEventListener("scroll", remember, { passive: true });
-    return () => page.removeEventListener("scroll", remember);
+    const screen = document.querySelector(".screen")!;
+    screen.scrollTop = view.scroll;
+    const remember = () => (view.scroll = screen.scrollTop);
+    screen.addEventListener("scroll", remember, { passive: true });
+    return () => screen.removeEventListener("scroll", remember);
   }, []);
 
-  const closed = [error, store.error].find((e) => e instanceof ApiError && e.code === "STORE_CLOSED");
-  return (
-    <Screen title={store.data?.name || "Cửa hàng"} tabs>
-      {closed ? (
-        <Notice text={(closed as ApiError).message} />
-      ) : (
+  const head = (
+    <div className="shop-head">
+      <h1>{store.data?.name || "Cửa hàng"}</h1>
+      <p>Giao tận nơi{store.data && (store.data.shipping_fee ? `, phí ${money(store.data.shipping_fee)} mọi đơn` : ", không tính phí giao")}</p>
+      <label className="search">
+        <Icon name="search" size={20} />
+        <input
+          type="search"
+          enterKeyHint="search"
+          aria-label="Tìm sản phẩm"
+          placeholder="Tìm trà, cà phê, ngũ cốc"
+          value={word}
+          onChange={(e) => find({ word: e.target.value })}
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+        />
+      </label>
+    </div>
+  );
+  const screen = (body: React.ReactNode) => (
+    <Screen title="Cửa hàng" tabs green head={head}>
+      {body}
+    </Screen>
+  );
+
+  const closed = [error, store.error].find(isClosed);
+  if (closed) {
+    return screen(
+      <Notice
+        title="Cửa hàng tạm nghỉ"
+        text={`${messageOf(closed)} Đơn đã đặt vẫn xem được.`}
+        action="Xem đơn hàng"
+        onAction={() => navigate("/don-hang", { replace: true, animate: false })}
+      />,
+    );
+  }
+  if (!page) return screen(error ? <LoadError error={error} onRetry={reload} /> : <Skeleton />);
+  if (done && !items.length) return screen(<Notice title="Kệ đang trống" text="Cửa hàng chưa bày sản phẩm nào. Bạn quay lại sau nhé." />);
+
+  const search = plain(word);
+  const lines = LINE_NAMES.filter((name) => items.some((p) => lineOf(p) === name));
+  const found = items.filter((p) => (!line || lineOf(p) === line) && plain(p.name).includes(search));
+  const more = error ? <PartError error={error} onRetry={reload} /> : !done && <Loading />;
+
+  return screen(
+    <>
+      <div className="chips">
+        {["", ...lines].map((name) => (
+          <button key={name} type="button" className={`chip ${name && lineClass(name)}`} aria-pressed={line === name} onClick={() => find({ line: name })}>
+            {name || "Tất cả"}
+          </button>
+        ))}
+      </div>
+      {line || search ? (
         <>
           <div className="grid">
-            {list.items.map((p) => (
-              <button key={p.id} type="button" className="card" onClick={() => navigate(`/san-pham/${encodeURIComponent(p.id)}`)}>
-                <Photo src={p.image} alt="" />
-                <span className="card-line">{p.product_line}</span>
-                <span className="card-name">{p.name}</span>
-                <span className="card-foot">
-                  <b className="price">{money(p.price)}</b>
-                  {!p.in_stock && <span className="tag">Hết hàng</span>}
-                </span>
-              </button>
+            {found.map((p) => (
+              <ProductTile key={p.id} product={p} />
             ))}
           </div>
-          <div ref={end}>
-            {error ? <LoadError error={error} onRetry={loadMore} /> : list.page < list.total && <Loading />}
-          </div>
-          {list.page > 0 && !list.items.length && <Notice text="Cửa hàng chưa có sản phẩm nào. Bạn quay lại sau nhé." />}
-          {list.items.length > 0 && list.page >= list.total && (
+          {more}
+          {done && !found.length && (
+            <div className="part-error">
+              <h2>Không tìm thấy món nào</h2>
+              <p>Thử từ ngắn hơn, ví dụ "trà" hoặc "phin".</p>
+              <button type="button" className="btn second" onClick={() => find({ line: "", word: "" })}>
+                Xem tất cả
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {shownBanners ? <Banners items={shownBanners} openLine={(name) => find({ line: name })} /> : <div className="banner-space" />}
+          <button type="button" className="points-strip" onClick={() => navigate("/diem")}>
+            <Icon name="star" size={22} />
+            <span>{points.data ? `Bạn có ${number(points.data.points)} điểm, xem quà đổi được` : "Mua hàng được tích điểm, đổi quà"}</span>
+            <Icon name="right" size={18} />
+          </button>
+          {lines.map((name) => (
+            <Shelf key={name} name={name} items={items.filter((p) => lineOf(p) === name)} done={done} onOpen={() => find({ line: name })} />
+          ))}
+          {more}
+          {done && (
             <button type="button" className="link" onClick={() => navigate("/chinh-sach")}>
               Chính sách và thông tin cửa hàng
             </button>
           )}
         </>
       )}
-    </Screen>
+    </>,
   );
 }
+
+const ON_SHELF = 10;
+
+function Shelf({ name, items, done, onOpen }: { name: string; items: ProductCard[]; done: boolean; onOpen: () => void }) {
+  return (
+    <section className={`shelf ${lineClass(name)}`}>
+      <div className="shelf-head">
+        <h2>{name}</h2>
+        <button type="button" onClick={onOpen}>
+          {done ? `Xem ${items.length} món` : "Xem tất cả"} <Icon name="right" size={16} />
+        </button>
+      </div>
+      <div className="shelf-row">
+        {items.slice(0, ON_SHELF).map((p) => (
+          <ProductTile key={p.id} product={p} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const Skeleton = () => (
+  <div className="skeleton" role="status" aria-label="Đang tải sản phẩm">
+    <i className="bone-banner" />
+    {[1, 2].map((n) => (
+      <div key={n}>
+        <i className="bone-title" />
+        <div className="bone-row">
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+    ))}
+  </div>
+);

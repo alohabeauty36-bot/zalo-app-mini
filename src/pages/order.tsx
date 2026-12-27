@@ -1,12 +1,26 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { events, EventName } from "zmp-sdk/apis";
-import { Button, useNavigate, useParams, useSnackbar } from "zmp-ui";
+import { useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
 import { getOrder, pay, type Order } from "../api";
-import { CallStore, Loading, LoadError, loadStore, money, Photo, Row, Screen, StatusTag, useLoad } from "../ui";
+import { Icon } from "../icons";
+import { callStore, isOver, Loading, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
 
 const paymentText = (o: Order) =>
-  o.payment === "paid" ? "Đã thanh toán" : o.payment === "refunded" ? "Đã hoàn tiền" : o.method === "cod" ? "Trả tiền khi nhận hàng" : "Chờ chuyển khoản";
+  o.payment === "paid" ? "Đã thanh toán"
+  : o.payment === "refunded" ? "Đã hoàn tiền"
+  : o.status === "canceled" ? "Không thu tiền"
+  : o.method === "cod" ? "Trả tiền khi nhận hàng"
+  : "Chờ chuyển khoản";
+
+const HEADS: Record<Order["status"], [string, string]> = {
+  new: ["Đã đặt hàng", "Cửa hàng sẽ gọi cho bạn để xác nhận."],
+  confirmed: ["Đã xác nhận", "Cửa hàng đang gói hàng cho bạn."],
+  shipping: ["Đang trên đường", "Bạn để ý điện thoại, người giao sẽ gọi."],
+  done: ["Đã giao", "Cảm ơn bạn đã mua hàng."],
+  canceled: ["Đơn đã hủy", "Muốn đặt lại thì bấm Mua lại đơn này."],
+};
+const STEPS = ["new", "confirmed", "shipping", "done"] as const;
 
 export function OrderPage() {
   const { code = "" } = useParams();
@@ -14,6 +28,9 @@ export function OrderPage() {
   const { openSnackbar } = useSnackbar();
   const { data: order, error, loading, reload } = useLoad(() => getOrder(code), [code]);
   const store = useLoad(loadStore);
+  const { state } = useLocation();
+  const chat = useChat();
+  const { reorder, busy } = useReorder();
   const [settling, setSettling] = useState(false);
 
   // Khách vừa xong màn hình thanh toán: Zalo báo máy chủ có thể chậm vài giây, nên hỏi lại một lần sau 10 giây.
@@ -35,97 +52,116 @@ export function OrderPage() {
     };
   }, [reload]);
 
-  const back = () => navigate("/don-hang", { replace: true });
+  // Vừa đặt xong thì trang trước là giỏ đã trống, nên quay lại danh sách đơn.
+  const back = state?.placed ? () => navigate("/don-hang", { replace: true }) : true;
   if (!order) {
     return (
-      <Screen title="Chi tiết đơn" back>
+      <Screen title={`Đơn ${code}`} back={back}>
         {error ? <LoadError error={error} onRetry={reload} /> : <Loading />}
       </Screen>
     );
   }
 
   const checkout = settling ? null : order.checkout;
-  const earned = order.status === "done" && order.payment === "paid";
+  const step = STEPS.indexOf(order.status as (typeof STEPS)[number]);
+  const [head, sub] = HEADS[order.status];
+  const askPay = () =>
+    checkout && pay(checkout).catch(() => openSnackbar({ type: "error", text: "Chưa mở được màn hình thanh toán của Zalo. Thử lại hoặc gọi cửa hàng.", duration: 5000 }));
   return (
     <Screen
       title={`Đơn ${order.code}`}
-      back
+      back={back}
       footer={
-        checkout ? (
-          <Button
-            fullWidth
-            onClick={() => pay(checkout).catch(() => openSnackbar({ type: "error", text: "Chưa mở được màn hình thanh toán của Zalo. Thử lại hoặc gọi cửa hàng." }))}
-          >
+        isOver(order) ? (
+          <button type="button" className="btn grow" disabled={busy} onClick={() => reorder(order)}>
+            {busy ? "Đang thêm vào giỏ" : "Mua lại đơn này"}
+          </button>
+        ) : checkout ? (
+          <button type="button" className="btn grow" onClick={askPay}>
             Tiếp tục thanh toán
-          </Button>
+          </button>
         ) : (
-          <Button fullWidth variant="secondary" loading={loading} onClick={reload}>
-            Cập nhật trạng thái
-          </Button>
+          <button type="button" className="btn second grow" disabled={loading} onClick={reload}>
+            {loading ? "Đang cập nhật" : "Cập nhật trạng thái"}
+          </button>
         )
       }
     >
-      <section>
-        <div className="order-head">
-          <StatusTag status={order.status} />
-          <span className="hint">{new Date(order.created_at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</span>
-        </div>
-        {order.status === "new" && <p>Đã đặt hàng, cửa hàng sẽ gọi xác nhận.</p>}
-        <Row label="Thanh toán">{paymentText(order)}</Row>
-      </section>
+      <div className="order-head">
+        <h2>{head}</h2>
+        <p>{checkout ? "Còn một bước xác nhận thanh toán trên Zalo." : sub}</p>
+        {step >= 0 && (
+          <ol className="progress">
+            {STEPS.map((s, i) => (
+              <li key={s} className={i <= step ? "passed" : ""} aria-current={i === step ? "step" : undefined}>
+                <i>{i <= step && <Icon name="check" size={14} />}</i>
+                {STATUS[s]}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <div className="stack">
+        {order.bank && <Bank bank={order.bank} total={order.total} />}
 
-      {order.bank && <Bank bank={order.bank} total={order.total} />}
-
-      <section>
-        <h2>Sản phẩm</h2>
-        {order.items.map((i) => (
-          <div key={i.product_id} className="line">
-            <Photo src={i.image} alt="" />
-            <div className="line-body">
-              <span className="line-name">{i.name}</span>
-              <span className="order-head">
-                <span className="hint">
+        <div className="card">
+          <h2>Món đã đặt</h2>
+          {order.items.map((i) => (
+            <div key={i.product_id} className="order-item">
+              <Photo src={i.image} />
+              <span>
+                {i.name}
+                <small>
                   {money(i.price)} x {i.quantity}
-                </span>
-                <b>{money(i.price * i.quantity)}</b>
+                </small>
               </span>
+              <b>{money(i.price * i.quantity)}</b>
             </div>
+          ))}
+          <div className="totals">
+            {order.reward && (
+              <Row className="gift" label={`${order.reward.name} (${number(order.points_used)} điểm)`}>
+                {rewardValue(order.reward.discount)}
+              </Row>
+            )}
+            <Row label="Phí giao hàng">{money(order.shipping_fee)}</Row>
+            <Row className="total" label="Tổng cộng">
+              {money(order.total)}
+            </Row>
+            <Row label="Thanh toán">{paymentText(order)}</Row>
+            <Row label="Đặt lúc">{new Date(order.created_at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</Row>
           </div>
-        ))}
-        {order.reward && (
-          <Row label={`${order.reward.name} (${order.points_used.toLocaleString("vi-VN")} điểm)`}>
-            {order.reward.discount ? `-${money(order.reward.discount)}` : "Quà tặng"}
-          </Row>
-        )}
-        <Row label="Phí giao hàng">{money(order.shipping_fee)}</Row>
-        <Row label="Tổng cộng" strong>
-          {money(order.total)}
-        </Row>
-        {order.points > 0 && order.status !== "canceled" && order.payment !== "refunded" && (
-          <p className="hint">
-            {earned ? `Đã cộng ${order.points.toLocaleString("vi-VN")} điểm` : `Được ${order.points.toLocaleString("vi-VN")} điểm khi hoàn tất đơn`}
+          {order.points > 0 && order.status !== "canceled" && order.payment !== "refunded" && (
+            <div className="earned">
+              <Icon name="star" size={20} />
+              {order.status === "done" && order.payment === "paid" ? `Đã cộng ${number(order.points)} điểm` : `Được ${number(order.points)} điểm khi hoàn tất đơn`}
+            </div>
+          )}
+        </div>
+
+        <div className="card">
+          <h2>Người nhận</h2>
+          <p>
+            {order.receiver.name}, {order.receiver.phone}
           </p>
-        )}
-      </section>
+          <p className="hint">{order.receiver.address}</p>
+          {order.note && <p className="hint">Ghi chú: {order.note}</p>}
+        </div>
 
-      <section>
-        <h2>Người nhận</h2>
-        <p>
-          {order.receiver.name}, {order.receiver.phone}
-        </p>
-        <p>{order.receiver.address}</p>
-        {order.note && <p className="hint">Ghi chú: {order.note}</p>}
-      </section>
-
-      {store.data?.phone && (
-        <section>
-          <p className="hint">Cần đổi hoặc hủy đơn, gọi cho cửa hàng.</p>
-          <CallStore phone={store.data.phone} />
-        </section>
-      )}
-      <button type="button" className="link" onClick={back}>
-        Xem tất cả đơn hàng
-      </button>
+        <div className="card">
+          <p className="hint">Cần đổi, hủy hoặc hỏi về đơn {order.code}</p>
+          <div className="pair">
+            <button type="button" className="btn second" onClick={() => chat(`Mình muốn hỏi về đơn ${order.code}.`)}>
+              <Icon name="chat" size={20} /> Nhắn tin
+            </button>
+            {store.data?.phone && (
+              <button type="button" className="btn second" onClick={() => callStore(store.data!.phone)}>
+                <Icon name="call" size={20} /> Gọi
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
     </Screen>
   );
 }
@@ -142,26 +178,35 @@ function Bank({ bank, total }: { bank: NonNullable<Order["bank"]>; total: number
     openSnackbar(ok ? { type: "success", text: `Đã chép ${label}` } : { type: "error", text: `Không chép được. ${value}` });
   };
   const lines: [string, string, string][] = [
-    ["Số tài khoản", "số tài khoản", bank.account_no],
-    ["Số tiền", "số tiền", String(total)],
-    ["Nội dung", "nội dung", bank.content],
+    ["Số tài khoản", bank.account_no, bank.account_no],
+    ["Số tiền", String(total), money(total)],
+    ["Nội dung", bank.content, bank.content],
   ];
   return (
-    <section>
-      <h2>Chuyển khoản</h2>
-      {qr && <img className="qr" src={qr} alt={`Mã QR chuyển ${money(total)} vào tài khoản ${bank.account_no}`} />}
-      <Row label="Ngân hàng">{bank.bank}</Row>
-      <Row label="Chủ tài khoản">{bank.account_name}</Row>
-      {lines.map(([label, short, value]) => (
-        <div key={label} className="row">
-          <span>{label}</span>
-          <button type="button" className="copy" onClick={() => copy(short, value)}>
-            {label === "Số tiền" ? money(total) : value} <u>Chép</u>
-          </button>
-        </div>
-      ))}
-      <p className="hint">Ghi đúng nội dung để cửa hàng nhận ra khoản tiền của bạn.</p>
-    </section>
+    <div className="card bank">
+      <h2>Quét mã để chuyển khoản</h2>
+      {qr && <img src={qr} alt={`Mã QR chuyển ${money(total)} vào tài khoản ${bank.account_no}`} />}
+      <div className="center">
+        <strong>{money(total)}</strong>
+        <small>
+          {bank.bank}, {bank.account_name}
+        </small>
+      </div>
+      <div>
+        {lines.map(([label, value, shown]) => (
+          <div key={label} className="copy-row">
+            <span>{label}</span>
+            <b>{shown}</b>
+            <button type="button" className="icon-btn" aria-label={`Chép ${label.toLowerCase()}`} onClick={() => copy(label.toLowerCase(), value)}>
+              <Icon name="copy" size={20} />
+            </button>
+          </div>
+        ))}
+      </div>
+      <p className="tip">
+        Ghi đúng nội dung <b>{bank.content}</b> để cửa hàng nhận ra tiền của bạn.
+      </p>
+    </div>
   );
 }
 

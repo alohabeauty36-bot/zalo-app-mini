@@ -1,6 +1,7 @@
-import { Button, useNavigate } from "zmp-ui";
+import { useNavigate } from "zmp-ui";
 import { MAX_QUANTITY, useCart } from "../cart";
-import { Loading, LoadError, loadCart, loadStore, money, Notice, Photo, Row, Screen, useLoad } from "../ui";
+import { Icon } from "../icons";
+import { Loading, LoadError, loadCart, loadStore, money, Notice, Photo, Row, Screen, Stepper, useLoad } from "../ui";
 
 export function CartPage() {
   const navigate = useNavigate();
@@ -8,17 +9,21 @@ export function CartPage() {
   // Lấy lại giá mỗi lần mở giỏ; đổi số lượng thì không cần tải lại.
   const { data, error, reload } = useLoad(() => Promise.all([loadCart(items), loadStore()]));
 
-  if (!items.length) {
+  if (!items.length || !data) {
     return (
       <Screen title="Giỏ hàng" tabs>
-        <Notice text="Giỏ hàng đang trống." action="Xem sản phẩm" onAction={() => navigate("/", { replace: true, animate: false })} />
-      </Screen>
-    );
-  }
-  if (!data) {
-    return (
-      <Screen title="Giỏ hàng" tabs>
-        {error ? <LoadError error={error} onRetry={reload} /> : <Loading />}
+        {!items.length ? (
+          <Notice
+            title="Giỏ chưa có gì"
+            text="Bạn dạo qua các kệ, bấm dấu cộng để bỏ món vào giỏ."
+            action="Xem sản phẩm"
+            onAction={() => navigate("/", { replace: true, animate: false })}
+          />
+        ) : error ? (
+          <LoadError error={error} onRetry={reload} />
+        ) : (
+          <Loading />
+        )}
       </Screen>
     );
   }
@@ -32,46 +37,41 @@ export function CartPage() {
       title="Giỏ hàng"
       tabs
       footer={
-        <Button fullWidth disabled={blocked} onClick={() => navigate("/dat-hang")}>
-          Đặt hàng
-        </Button>
+        <>
+          <span className="sum">
+            <small>Tổng cộng</small>
+            <b>{money(goods + store.shipping_fee)}</b>
+          </span>
+          <button type="button" className="btn" disabled={blocked} onClick={() => navigate("/dat-hang")}>
+            Đặt hàng
+          </button>
+        </>
       }
     >
-      <section>
-        {shown.map(({ product_id, quantity, product }) => (
-          <div key={product_id} className="line">
-            <Photo src={product?.image ?? ""} alt="" />
-            <div className="line-body">
-              <span className="line-name">{product?.name ?? "Sản phẩm không còn bán"}</span>
-              {product && <b className="price">{money(product.price)}</b>}
-              {!product?.in_stock && <span className="error">{product ? "Hết hàng, bỏ khỏi giỏ để đặt món khác." : "Bỏ khỏi giỏ để đặt món khác."}</span>}
-              <div className="line-tools">
-                {product?.in_stock && (
-                  <div className="stepper">
-                    <button type="button" aria-label="Bớt một" disabled={quantity <= 1} onClick={() => setQuantity(product_id, quantity - 1)}>
-                      −
-                    </button>
-                    <span aria-live="polite">{quantity}</span>
-                    <button type="button" aria-label="Thêm một" disabled={quantity >= MAX_QUANTITY} onClick={() => setQuantity(product_id, quantity + 1)}>
-                      +
-                    </button>
-                  </div>
-                )}
-                <button type="button" className="link" onClick={() => setQuantity(product_id, 0)}>
-                  Xóa
-                </button>
+      <div className="stack">
+        <div className="card list">
+          {shown.map(({ product_id, quantity, product }) => (
+            <div key={product_id} className={`line${product?.in_stock ? "" : " out"}`}>
+              <Photo src={product?.image ?? ""} />
+              <div className="line-body">
+                <span>{product?.name ?? "Sản phẩm không còn bán"}</span>
+                {product && <b className="price">{money(product.price)}</b>}
+                {!product?.in_stock && <span className="error">{product ? "Vừa hết hàng. " : ""}Bỏ món này để đặt các món còn lại.</span>}
+                <div className="line-tools">
+                  {product?.in_stock && <Stepper value={quantity} max={MAX_QUANTITY} onChange={(n) => setQuantity(product_id, n)} />}
+                  <button type="button" className="icon-btn" aria-label={`Bỏ ${product?.name ?? "sản phẩm này"}`} onClick={() => setQuantity(product_id, 0)}>
+                    <Icon name="bin" size={22} />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </section>
-      <section>
-        <Row label="Tạm tính">{money(goods)}</Row>
-        <Row label="Phí giao hàng">{money(store.shipping_fee)}</Row>
-        <Row label="Tổng cộng" strong>
-          {money(goods + store.shipping_fee)}
-        </Row>
-      </section>
+          ))}
+        </div>
+        <div className="card">
+          <Row label="Tạm tính">{money(goods)}</Row>
+          <Row label="Phí giao hàng">{money(store.shipping_fee)}</Row>
+        </div>
+      </div>
     </Screen>
   );
 }

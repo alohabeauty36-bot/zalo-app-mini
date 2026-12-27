@@ -1,0 +1,52 @@
+import { useNavigate, useSnackbar } from "zmp-ui";
+import type { ProductCard } from "./api";
+import { useCart } from "./cart";
+import { lineClass, lineOf } from "./catalog";
+import { Heart } from "./favorites";
+import { Icon } from "./icons";
+import { money, Photo } from "./ui";
+
+/** Bỏ vào giỏ rồi báo cho khách, kèm nút mở giỏ. */
+export function useAddToCart() {
+  const navigate = useNavigate();
+  const { openSnackbar } = useSnackbar();
+  const { add } = useCart();
+  return (product_id: string, quantity = 1) => {
+    const problem = add([{ product_id, quantity }]);
+    if (problem) openSnackbar({ type: "warning", text: problem });
+    else {
+      openSnackbar({
+        type: "success",
+        text: quantity > 1 ? `Đã thêm ${quantity} món vào giỏ` : "Đã thêm vào giỏ",
+        action: { text: "Xem giỏ", close: true, onClick: () => navigate("/gio-hang", { animate: false }) },
+      });
+    }
+    return !problem;
+  };
+}
+
+/** Một món trên kệ hoặc trong lưới. */
+export function ProductTile({ product: p }: { product: ProductCard }) {
+  const navigate = useNavigate();
+  const addToCart = useAddToCart();
+  return (
+    <div className={`tile ${lineClass(lineOf(p))}${p.in_stock ? "" : " out"}`}>
+      <button type="button" className="tile-open" onClick={() => navigate(`/san-pham/${encodeURIComponent(p.id)}`)}>
+        <Photo src={p.image} />
+        {!p.in_stock && <span className="sold-out">Hết hàng</span>}
+        <span className="tile-name">{p.name}</span>
+      </button>
+      <Heart id={p.id} name={p.name} />
+      <div className="tile-foot">
+        <b className="price">{money(p.price)}</b>
+        {p.in_stock && (
+          <button type="button" className="quick-add" aria-label={`Thêm ${p.name} vào giỏ`} onClick={() => addToCart(p.id)}>
+            <span>
+              <Icon name="plus" size={20} />
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

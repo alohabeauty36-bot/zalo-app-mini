@@ -18,6 +18,13 @@ const rewards = [
   { id: 3, name: "Voucher 500.000đ", points: 100, discount: 500000, in_stock: true },
   { id: 4, name: "Bình giữ nhiệt", points: 900, discount: 0, in_stock: true },
 ];
+const banners = [
+  { id: 1, image: `http://127.0.0.1:${PORT}/banner/1.svg`, alt: "Kệ trà mới về", link: { type: "line", value: "Trà" } },
+  { id: 2, image: `http://127.0.0.1:${PORT}/banner/2.svg`, alt: "Cà phê rang mộc", link: { type: "product", value: "SP1" } },
+  { id: 3, image: `http://127.0.0.1:${PORT}/banner/3.svg`, alt: "Đổi điểm lấy quà", link: { type: "points", value: "" } },
+];
+// MAY_CHU_CU=1 để thử với máy chủ chưa có các API trong docs/API_CAN_VIET.md.
+const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const orders = [];
 let points = 120;
 
@@ -50,9 +57,20 @@ function create(data) {
   return [200, show(order)];
 }
 
+function listOrders(query) {
+  const at = Number(query.get("page") ?? 1);
+  if (OLD_SERVER) return page(orders.map(show), at);
+  const want = (query.get("status") ?? "").split(",").filter(Boolean);
+  const [status, json] = page(orders.filter((o) => !want.length || want.includes(o.status)).map(show), at);
+  const counts = { new: 0, confirmed: 0, shipping: 0, done: 0, canceled: 0 };
+  for (const o of orders) counts[o.status]++;
+  return [status, { ...json, counts }];
+}
+
 function answer(method, path, query, data, token) {
   const id = decodeURIComponent(path.split("/").pop());
   if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", phone: "0900000000", shipping_fee: 25000 }];
+  if (path === "/v1/store/banners" && !OLD_SERVER) return [200, { items: banners }];
   if (path === "/v1/store/products") return page(products, Number(query.get("page") ?? 1));
   if (path.startsWith("/v1/store/products/")) {
     const found = products.find((p) => p.id === id);
@@ -61,7 +79,7 @@ function answer(method, path, query, data, token) {
   if (path === "/v1/store/login") return [200, { token: "phien-mau" }];
   if (token !== "Bearer phien-mau") return fail(401, "TOKEN_INVALID", "Phiên đã hết hạn.");
   if (path === "/v1/store/points") return [200, { points, point_spend: 10000, rewards }];
-  if (path === "/v1/store/orders") return method === "POST" ? create(data) : page(orders.map(show), Number(query.get("page") ?? 1));
+  if (path === "/v1/store/orders") return method === "POST" ? create(data) : listOrders(query);
   const order = orders.find((o) => o.code === id);
   return order ? [200, show(order)] : fail(404, "NOT_FOUND", "Không tìm thấy đơn này trong tài khoản Zalo của bạn.");
 }
@@ -72,6 +90,20 @@ createServer(async (req, res) => {
     const hue = (parseInt(url.pathname.slice(5), 10) * 47) % 360;
     res.writeHead(200, { "Content-Type": "image/svg+xml" });
     res.end(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="hsl(${hue} 30% 82%)"/><rect x="3" y="2" width="4" height="6" rx=".5" fill="hsl(${hue} 35% 40%)"/></svg>`);
+    return;
+  }
+  if (url.pathname.startsWith("/banner/")) {
+    const n = parseInt(url.pathname.slice(8), 10);
+    res.writeHead(200, { "Content-Type": "image/svg+xml" });
+    res.end(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 40"><rect width="90" height="40" fill="hsl(${n * 110} 35% 78%)"/><text x="8" y="23" font-size="8" font-family="sans-serif" fill="#17211c">Banner mẫu ${n}</text></svg>`);
+    return;
+  }
+  // Đổi trạng thái đơn khi chạy thử, thay cho trang quản trị: /doi-trang-thai/DH1002/shipping
+  const [, tool, orderCode, next] = url.pathname.split("/");
+  if (tool === "doi-trang-thai") {
+    const order = orders.find((o) => o.code === orderCode);
+    if (order) Object.assign(order, { status: next, checkout: null }, next === "done" && { payment: "paid", bank: null });
+    res.end(order ? "Xong" : "Không có đơn này");
     return;
   }
   let body = "";
