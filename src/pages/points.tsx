@@ -1,8 +1,20 @@
 import { Button, useNavigate } from "zmp-ui";
 import { getPoints } from "../api";
+import { FollowOA, useMember } from "../member";
 import { Loading, LoadError, money, Screen, useLoad } from "../ui";
 
 export function PointsPage() {
+  const { followed } = useMember();
+  if (followed) return <Balance />;
+  return (
+    <Screen title="Điểm" tabs>
+      <FollowOA text="Quan tâm Zalo OA của cửa hàng để xem điểm, đổi quà và voucher. Đơn bạn đã đặt vẫn được cộng điểm." />
+    </Screen>
+  );
+}
+
+function Balance() {
+  const { name } = useMember();
   const navigate = useNavigate();
   const { data, error, reload } = useLoad(getPoints);
   if (!data) {
@@ -15,7 +27,7 @@ export function PointsPage() {
   return (
     <Screen title="Điểm" tabs>
       <section className="balance">
-        <span>Điểm đang có</span>
+        <span>{name ? `Điểm của ${name}` : "Điểm đang có"}</span>
         <strong>{data.points.toLocaleString("vi-VN")}</strong>
         {data.point_spend > 0 && <span>Cứ {money(data.point_spend)} tiền hàng được 1 điểm, cộng khi đơn đã giao và đã thanh toán.</span>}
       </section>

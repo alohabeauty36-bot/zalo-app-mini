@@ -65,6 +65,7 @@ const values = {
   VITE_API_URL: await ask(rl, "Địa chỉ máy chủ API", shop.VITE_API_URL, cleanUrl, checkServer),
   VITE_DON_VI: await ask(rl, "Tên đơn vị bán hàng, đúng như giấy phép", shop.VITE_DON_VI, plain, required),
   VITE_DIA_CHI: await ask(rl, "Địa chỉ đơn vị", shop.VITE_DIA_CHI, plain, required),
+  VITE_OA_ID: await ask(rl, "ID của Zalo OA", shop.VITE_OA_ID, plain, (v) => (/^\d{6,}$/.test(v) ? "" : "ID chỉ gồm chữ số, xem trong phần thông tin tài khoản ở oa.zalo.me.")),
 };
 const yesNo = (v) => (/^[ck]$/.test(v) ? "" : "Gõ c (có) hoặc k (không).");
 const lower = (v) => v.toLowerCase();

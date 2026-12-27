@@ -4,6 +4,7 @@ React 18, TypeScript, Vite 5 (plugin của Zalo chưa hỗ trợ bản mới hơ
 
 - Hợp đồng API, luồng mua hàng và quy định Zalo: `docs/ZALO_MINI_APP.md`, chép từ `api_products`. Đổi API thì sửa cả hai repo. `src/api.ts` phải giống mục 4 của tài liệu.
 - Giao diện, chú thích, commit, tài liệu: tiếng Việt. Người dùng không rành kỹ thuật, câu báo lỗi phải nói được cách xử lý.
+- Xem hàng không cần đăng nhập. Chỉ đăng nhập khi khách bấm Quan tâm Zalo OA hoặc Đặt hàng (`src/member.tsx`): màn hình nào gọi `getPoints`, `getOrders` phải kiểm tra `followed`, `known` trước. Không quan tâm vẫn phải đặt hàng được, theo bài tổng hợp của bên thứ ba thì Zalo không cho ép quan tâm.
 - Tiền và điểm do máy chủ tính. Mỗi màn hình có đủ trạng thái đang tải, trống và lỗi.
 - Repo công khai: không đưa khóa Zalo, token hay `.env` vào git. Không ghi token, địa chỉ, số điện thoại ra `console`.
-- Kiểm tra: `npm run build` (cần `VITE_API_URL`, `VITE_DON_VI`, `VITE_DIA_CHI`). Xem trên máy tính: `npm run may-chu-gia` và `npm start`; đăng nhập, giỏ lưu lại và thanh toán chỉ thử được trong Zalo.
+- Kiểm tra: `npm run build` (cần `VITE_API_URL`, `VITE_DON_VI`, `VITE_DIA_CHI`, `VITE_OA_ID`). Xem trên máy tính: `npm run may-chu-gia` và `npm start`; đăng nhập, giỏ lưu lại và thanh toán chỉ thử được trong Zalo.
