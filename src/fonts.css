@@ -1,0 +1,19 @@
+/* Chỉ lấy bộ chữ La-tinh và tiếng Việt. Font đóng gói cùng app nên không tải từ trang ngoài. */
+@import "@fontsource/phudu/latin-ext-700.css";
+@import "@fontsource/phudu/vietnamese-700.css";
+@import "@fontsource/phudu/latin-700.css";
+@import "@fontsource/phudu/latin-ext-800.css";
+@import "@fontsource/phudu/vietnamese-800.css";
+@import "@fontsource/phudu/latin-800.css";
+@import "@fontsource/be-vietnam-pro/latin-ext-400.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-400.css";
+@import "@fontsource/be-vietnam-pro/latin-400.css";
+@import "@fontsource/be-vietnam-pro/latin-ext-500.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-500.css";
+@import "@fontsource/be-vietnam-pro/latin-500.css";
+@import "@fontsource/be-vietnam-pro/latin-ext-600.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-600.css";
+@import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "@fontsource/be-vietnam-pro/latin-ext-700.css";
+@import "@fontsource/be-vietnam-pro/vietnamese-700.css";
+@import "@fontsource/be-vietnam-pro/latin-700.css";

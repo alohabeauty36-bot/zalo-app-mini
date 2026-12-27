@@ -1,29 +1,57 @@
 import { useState } from "react";
-import { Button, useNavigate } from "zmp-ui";
+import { useLocation, useNavigate } from "zmp-ui";
 import { getOrders, type Order } from "../api";
-import { FollowOA, useMember } from "../member";
-import { Loading, LoadError, messageOf, money, Notice, Screen, StatusTag, useLoad } from "../ui";
+import { Invite, useMember } from "../member";
+import { isOver, Loading, LoadError, messageOf, money, Notice, Photo, Screen, StatusTag, useLoad, useReorder } from "../ui";
+
+type Filter = { id: string; name: string; statuses: Order["status"][] };
+const FILTERS: Filter[] = [
+  { id: "", name: "Tất cả", statuses: [] },
+  { id: "cho-giao", name: "Chờ giao", statuses: ["new", "confirmed"] },
+  { id: "dang-giao", name: "Đang giao", statuses: ["shipping"] },
+  { id: "da-giao", name: "Đã giao", statuses: ["done"] },
+  { id: "da-huy", name: "Đã hủy", statuses: ["canceled"] },
+];
 
 export function OrdersPage() {
   const { known } = useMember();
-  if (known) return <Orders />;
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  if (!known) {
+    return (
+      <Screen title="Đơn hàng" tabs>
+        <Invite title="Xem lại đơn đã đặt" text="Đơn bạn đặt sẽ hiện ở đây. Đã đặt trước đó thì bấm Quan tâm Zalo OA để xem lại." />
+      </Screen>
+    );
+  }
+  const id = new URLSearchParams(search).get("loc") ?? "";
+  const filter = FILTERS.find((f) => f.id === id) ?? FILTERS[0];
+  const pick = (f: Filter) => navigate(`/don-hang${f.id && `?loc=${f.id}`}`, { replace: true, animate: false });
   return (
-    <Screen title="Đơn hàng" tabs>
-      <FollowOA text="Đơn bạn đặt sẽ hiện ở đây. Đã đặt hàng trước đó thì bấm Quan tâm Zalo OA để xem lại đơn." />
+    <Screen title={filter.id === "da-giao" ? "Lịch sử mua hàng" : "Đơn hàng"} tabs>
+      <div className="chips tight">
+        {FILTERS.map((f) => (
+          <button key={f.id} type="button" className="chip" aria-pressed={f === filter} onClick={() => pick(f)}>
+            {f.name}
+          </button>
+        ))}
+      </div>
+      <Orders key={filter.id} filter={filter} />
     </Screen>
   );
 }
 
-function Orders() {
+function Orders({ filter }: { filter: Filter }) {
   const navigate = useNavigate();
-  const first = useLoad(getOrders);
+  const load = (page: number) => getOrders(page, filter.statuses.join(","));
+  const first = useLoad(() => load(1));
   const [more, setMore] = useState<{ items: Order[]; page: number }>({ items: [], page: 1 });
   const [moreState, setMoreState] = useState({ loading: false, error: "" });
 
   const loadMore = async () => {
     setMoreState({ loading: true, error: "" });
     try {
-      const next = await getOrders(more.page + 1);
+      const next = await load(more.page + 1);
       setMore({ items: [...more.items, ...next.items], page: next.page });
       setMoreState({ loading: false, error: "" });
     } catch (e) {
@@ -31,42 +59,71 @@ function Orders() {
     }
   };
 
-  if (!first.data) {
+  if (!first.data) return first.error ? <LoadError error={first.error} onRetry={first.reload} /> : <Loading />;
+  // Có đơn mới giữa hai lần tải thì trang sau lặp lại đơn cuối trang trước.
+  const all = [...new Map([...first.data.items, ...more.items].map((o) => [o.code, o])).values()];
+  // Máy chủ chưa hỗ trợ lọc thì trả mọi đơn, nên lọc lại ở đây.
+  const orders = all.filter((o) => !filter.id || filter.statuses.includes(o.status));
+  const hasMore = more.page < first.data.total_pages;
+  if (!orders.length && !filter.id) {
     return (
-      <Screen title="Đơn hàng" tabs>
-        {first.error ? <LoadError error={first.error} onRetry={first.reload} /> : <Loading />}
-      </Screen>
+      <Notice
+        title="Chưa có đơn nào"
+        text="Đơn bạn đặt sẽ hiện ở đây để bạn theo dõi."
+        action="Xem sản phẩm"
+        onAction={() => navigate("/", { replace: true, animate: false })}
+      />
     );
   }
-  // Có đơn mới giữa hai lần tải thì trang sau lặp lại đơn cuối trang trước.
-  const orders = [...new Map([...first.data.items, ...more.items].map((o) => [o.code, o])).values()];
   return (
-    <Screen title="Đơn hàng" tabs>
-      {!orders.length && <Notice text="Bạn chưa có đơn nào." action="Xem sản phẩm" onAction={() => navigate("/", { replace: true, animate: false })} />}
+    <div className="stack">
+      {!orders.length && <p className="none">{hasMore ? "Chưa thấy đơn nào ở mục này trong các đơn gần đây." : "Không có đơn nào ở mục này."}</p>}
       {orders.map((o) => (
-        <button key={o.code} type="button" className="order" onClick={() => navigate(`/don-hang/${o.code}`)}>
-          <span className="order-head">
-            <b>{o.code}</b>
-            <StatusTag status={o.status} />
-          </span>
-          <span className="line-name">
-            {o.items[0]?.name}
-            {o.items.length > 1 && ` và ${o.items.length - 1} sản phẩm khác`}
-          </span>
-          <span className="order-head">
-            <span className="hint">{new Date(o.created_at).toLocaleDateString("vi-VN")}</span>
-            <b className="price">{money(o.total)}</b>
-          </span>
-        </button>
+        <OrderCard key={o.code} order={o} />
       ))}
-      {more.page < first.data.total_pages && (
-        <div className="notice">
-          {moreState.error && <p>{moreState.error}</p>}
-          <Button size="medium" variant="secondary" loading={moreState.loading} onClick={loadMore}>
-            Xem đơn cũ hơn
-          </Button>
-        </div>
+      {hasMore && (
+        <>
+          {moreState.error && <p className="error">{moreState.error}</p>}
+          <button type="button" className="btn second" disabled={moreState.loading} onClick={loadMore}>
+            {moreState.loading ? "Đang tải" : "Xem đơn cũ hơn"}
+          </button>
+        </>
       )}
-    </Screen>
+    </div>
+  );
+}
+
+const PICTURES = 3;
+
+function OrderCard({ order: o }: { order: Order }) {
+  const navigate = useNavigate();
+  const { reorder, busy } = useReorder();
+  return (
+    <div className="card order">
+      <button type="button" onClick={() => navigate(`/don-hang/${o.code}`)}>
+        <span className="order-top">
+          <strong>{o.code}</strong>
+          <StatusTag status={o.status} />
+        </span>
+        <span className="order-items">
+          {o.items.slice(0, PICTURES).map((i) => (
+            <Photo key={i.product_id} src={i.image} />
+          ))}
+          <span>
+            {o.items[0]?.name}
+            {o.items.length > 1 && ` và ${o.items.length - 1} món khác`}
+          </span>
+        </span>
+        <span className="order-end">
+          <small>{new Date(o.created_at).toLocaleDateString("vi-VN")}</small>
+          <b className="price">{money(o.total)}</b>
+        </span>
+      </button>
+      {isOver(o) && (
+        <button type="button" className="btn second" disabled={busy} onClick={() => reorder(o)}>
+          {busy ? "Đang thêm vào giỏ" : "Mua lại"}
+        </button>
+      )}
+    </div>
   );
 }

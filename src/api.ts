@@ -48,8 +48,12 @@ async function callAsBuyer<T>(method: "GET" | "POST", path: string, data?: unkno
 export const getStore = () => call<Store>("GET", "/store");
 export const getProducts = (page = 1) => call<Page<ProductCard>>("GET", `/store/products?page=${page}`);
 export const getProduct = (id: string) => call<ProductDetail>("GET", `/store/products/${id}`);
+/** Máy chủ chưa có API này thì trả lỗi, trang chủ tự ẩn banner. */
+export const getBanners = () => call<{ items: Banner[] }>("GET", "/store/banners");
 export const getPoints = () => callAsBuyer<Points>("GET", "/store/points");
-export const getOrders = (page = 1) => callAsBuyer<Page<Order>>("GET", `/store/orders?page=${page}`);
+/** status: các trạng thái cách nhau dấu phẩy, trống là mọi đơn. */
+export const getOrders = (page = 1, status = "") =>
+  callAsBuyer<Page<Order> & { counts?: Record<Order["status"], number> }>("GET", `/store/orders?page=${page}${status && `&status=${status}`}`);
 export const getOrder = (code: string) => callAsBuyer<Order>("GET", `/store/orders/${code}`);
 
 /** ref: mã ngẫu nhiên tạo khi mở màn hình đặt hàng, bấm lại hay mất mạng vẫn gửi mã cũ để không thành hai đơn. */
@@ -65,6 +69,10 @@ export type ProductDetail = ProductCard & {
   description: string; images: string[];
   ingredients: string; pack_spec: string; weight: string; brand: string; origin: string;
   shelf_life: string; maker_name: string; maker_address: string;
+};
+export type Banner = {
+  id: number; image: string; alt: string;
+  link: { type: "product" | "line" | "points" | "none"; value: string };
 };
 export type Points = {
   points: number; point_spend: number;

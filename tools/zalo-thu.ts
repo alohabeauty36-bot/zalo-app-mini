@@ -27,6 +27,16 @@ export async function getUserInfo({ autoRequestPermission = false } = {}) {
   return { userInfo: { id: "0", name: nativeStorage.getItem("cho-doc-ten") ? NAME : "", avatar: "" } };
 }
 
+export async function openChat({ message }: { message?: string }) {
+  alert(`Giả lập Zalo: khung chat với Zalo OA.\n\nTin soạn sẵn: ${message || "(trống)"}`);
+}
+
+export async function openPhone({ phoneNumber }: { phoneNumber: string }) {
+  alert(`Giả lập Zalo: gọi ${phoneNumber}.`);
+}
+
+export const configAppView = async () => {};
+
 export const CheckoutSDK = {
   createOrder: async ({ desc, amount }: { desc: string; amount: number }) => {
     alert(`Giả lập Zalo: màn hình thanh toán.\n\n${desc}, ${amount.toLocaleString("vi-VN")}đ`);

@@ -1,35 +1,26 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { nativeStorage } from "zmp-sdk/apis";
 import type { NewOrder } from "./api";
+import { read, write } from "./storage";
 
 type CartItem = NewOrder["items"][number];
-type Cart = { items: CartItem[]; setQuantity: (productId: string, quantity: number) => void; clear: () => void };
+type Cart = {
+  items: CartItem[];
+  setQuantity: (productId: string, quantity: number) => void;
+  /** Cộng thêm nhiều món. Trả câu báo khi có món vượt giới hạn của một đơn, "" là đã thêm hết. */
+  add: (more: CartItem[]) => string;
+  clear: () => void;
+};
 
+const MAX_PRODUCTS = 50;
 export const MAX_QUANTITY = 99;
-export const MAX_PRODUCTS = 50;
 const KEY = "gio-hang";
-
-// Quyền Native Storage chưa được Zalo duyệt thì đọc ghi báo lỗi: giỏ vẫn dùng được, chỉ mất khi đóng app.
-function load(): CartItem[] {
-  try {
-    return JSON.parse(nativeStorage.getItem(KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
 
 const Context = createContext<Cart>(null!);
 export const useCart = () => useContext(Context);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState(load);
-  useEffect(() => {
-    try {
-      nativeStorage.setItem(KEY, JSON.stringify(items));
-    } catch {
-      // xem chú thích ở load
-    }
-  }, [items]);
+  const [items, setItems] = useState(() => read<CartItem[]>(KEY, []));
+  useEffect(() => write(KEY, items), [items]);
 
   /** Số lượng 0 là bỏ khỏi giỏ. */
   const setQuantity = (product_id: string, quantity: number) =>
@@ -39,5 +30,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return old.some((i) => i.product_id === product_id) ? old.map((i) => (i.product_id === product_id ? item : i)) : [...old, item];
     });
 
-  return <Context.Provider value={{ items, setQuantity, clear: () => setItems([]) }}>{children}</Context.Provider>;
+  const add = (more: CartItem[]) => {
+    const next = new Map(items.map((i) => [i.product_id, i.quantity]));
+    let problem = "";
+    for (const { product_id, quantity } of more) {
+      const now = next.get(product_id) ?? 0;
+      if (!now && next.size >= MAX_PRODUCTS) problem = `Mỗi đơn tối đa ${MAX_PRODUCTS} sản phẩm khác nhau.`;
+      else if (now + quantity > MAX_QUANTITY) problem = `Mỗi sản phẩm đặt tối đa ${MAX_QUANTITY}, trong giỏ đang có ${now}.`;
+      else next.set(product_id, now + quantity);
+    }
+    setItems([...next].map(([product_id, quantity]) => ({ product_id, quantity })));
+    return problem;
+  };
+
+  return <Context.Provider value={{ items, setQuantity, add, clear: () => setItems([]) }}>{children}</Context.Provider>;
 }

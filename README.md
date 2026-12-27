@@ -9,7 +9,7 @@ Người mua xem sản phẩm, đặt hàng, theo dõi đơn, tích điểm và 
 1. Vào [developers.zalo.me](https://developers.zalo.me) tạo ứng dụng Zalo, rồi vào [mini.zalo.me/developers](https://mini.zalo.me/developers) tạo Mini App từ ứng dụng đó. Ghi lại **Mini App ID** (khác ID của ứng dụng Zalo).
 2. Trong trang quản trị máy chủ, mở **Bán lẻ → Cài đặt cửa hàng**: điền thông tin cửa hàng, làm theo mục **Nối Zalo**, rồi tích **Mở cửa hàng**.
 3. Ở **Sản phẩm → tab Bán lẻ**, điền giá và tồn kho cho ít nhất một sản phẩm.
-4. Trong trang quản lý Mini App, xin hai quyền: **Native Storage** để giỏ hàng còn nguyên khi khách đóng app, và **Yêu cầu theo dõi Official Account** cho nút Quan tâm Zalo OA.
+4. Trong trang quản lý Mini App, xin hai quyền: **Native Storage** để giỏ hàng, món yêu thích và thông tin nhận hàng còn nguyên khi khách đóng app, và **Yêu cầu theo dõi Official Account** cho nút Quan tâm Zalo OA.
 5. Liên kết Zalo OA của cửa hàng với ứng dụng Zalo ở bước 1. Ghi lại **ID của Zalo OA** trong phần thông tin tài khoản ở [oa.zalo.me](https://oa.zalo.me).
 6. Cài [Node.js](https://nodejs.org) bản LTS trên máy Windows.
 
@@ -38,12 +38,14 @@ Câu trả lời được lưu trên máy, lần sau chỉ cần bấm Enter.
 | Mở app thấy "Cửa hàng đang tạm nghỉ" | Chưa tích **Mở cửa hàng** trong trang quản trị |
 | Xem được sản phẩm nhưng tab Đơn hàng báo chưa xác nhận được tài khoản Zalo | Sai **App Secret** ở mục Nối Zalo |
 | Bấm Quan tâm Zalo OA báo chưa quan tâm được | Zalo chưa duyệt quyền **Yêu cầu theo dõi Official Account**, OA chưa liên kết với ứng dụng, hoặc sai ID của Zalo OA |
+| Bấm Nhắn tin mà không mở được khung chat | Sai ID của Zalo OA, hoặc đang xem trên máy tính. Khung chat chỉ mở trong ứng dụng Zalo |
+| Trang chủ không có banner | Máy chủ chưa có phần Banner, xem [docs/API_CAN_VIET.md](docs/API_CAN_VIET.md). Các phần khác vẫn chạy |
 | Bấm Đặt hàng, có đơn nhưng không mở được màn hình thanh toán | Sai **Private Key**, hoặc chưa thêm COD, chuyển khoản trong Checkout SDK |
 
 ## Khi nào khách đăng nhập
 
 - Mở app, xem sản phẩm, thêm vào giỏ: không đăng nhập.
-- Bấm **Quan tâm Zalo OA** ở tab Đơn hàng, tab Điểm hoặc màn hình đặt hàng: Zalo hỏi khách có quan tâm không, rồi hỏi có cho đọc tên không. Khách quan tâm thì được đăng nhập, xem điểm và đổi quà. Không cho đọc tên vẫn đăng nhập được.
+- Bấm **Quan tâm Zalo OA** ở tab Đơn hàng, tab Tài khoản, màn hình Điểm hoặc màn hình đặt hàng: Zalo hỏi khách có quan tâm không, rồi hỏi có cho đọc tên không. Khách quan tâm thì được đăng nhập, xem điểm và đổi quà. Không cho đọc tên vẫn đăng nhập được.
 - Không quan tâm: vẫn đặt hàng được. Lúc bấm Đặt hàng, app chỉ lấy mã tài khoản Zalo để biết đơn của ai, không hỏi thêm gì.
 
 ## Xem với máy chủ trên máy mình
@@ -65,8 +67,9 @@ npm run may-chu-gia      # máy chủ giả lập, cửa sổ thứ nhất
 npm start                # mở http://localhost:5173, cửa sổ thứ hai
 ```
 
-Không có access token thử thì trình duyệt máy tính không có nút Quan tâm Zalo OA, đăng nhập Zalo, bộ nhớ giỏ hàng và thanh toán. Các tab Đơn hàng, Điểm và bước đặt hàng chỉ thử được trong ứng dụng Zalo.
+Không có access token thử thì trình duyệt máy tính không có nút Quan tâm Zalo OA, đăng nhập Zalo, bộ nhớ giỏ hàng và thanh toán. Đơn hàng, điểm và bước đặt hàng chỉ thử được trong ứng dụng Zalo.
 
 - `src/api.ts` chép nguyên từ mục 4 của `docs/ZALO_MINI_APP.md`. Đổi thì sửa cả hai nơi.
-- `src/ui.tsx`: phần dùng chung (tải dữ liệu, khung màn hình, báo lỗi). `src/cart.tsx`: giỏ hàng. `src/member.tsx`: quan tâm Zalo OA và đăng nhập. Mỗi màn hình một file trong `src/pages`.
-- Màu và khoảng cách ở `src/app.css`.
+- `src/ui.tsx`: phần dùng chung (tải dữ liệu, khung màn hình, báo lỗi). `src/cart.tsx`: giỏ hàng. `src/member.tsx`: quan tâm Zalo OA và đăng nhập. `src/catalog.ts`: danh sách sản phẩm, kệ hàng, tìm kiếm. `src/favorites.tsx`: yêu thích. `src/storage.ts`: đọc ghi bộ nhớ trên điện thoại. Mỗi màn hình một file trong `src/pages`.
+- Màu và khoảng cách ở `src/app.css`. Font Phudu và Be Vietnam Pro (giấy phép OFL) đóng gói cùng app, khai ở `src/fonts.css`.
+- API máy chủ còn thiếu: [docs/API_CAN_VIET.md](docs/API_CAN_VIET.md). `MAY_CHU_CU=1 npm run may-chu-gia` để thử app với máy chủ chưa có các API đó.

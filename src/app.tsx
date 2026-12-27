@@ -1,14 +1,20 @@
-import { App as ZaloApp, BottomNavigation, Icon, Route, SnackbarProvider, useLocation, useNavigate, ZMPRouter } from "zmp-ui";
 import { Routes } from "react-router-dom";
+import { App as ZaloApp, Route, SnackbarProvider, useLocation, useNavigate, ZMPRouter } from "zmp-ui";
 import { CartProvider, useCart } from "./cart";
+import { FavoritesProvider } from "./favorites";
+import { Icon, type IconName } from "./icons";
 import { MemberProvider } from "./member";
+import { AccountPage } from "./pages/account";
 import { CartPage } from "./pages/cart";
 import { CheckoutPage } from "./pages/checkout";
+import { ContactPage } from "./pages/contact";
+import { FavoritesPage } from "./pages/favorites";
 import { OrderPage } from "./pages/order";
 import { OrdersPage } from "./pages/orders";
 import { PointsPage } from "./pages/points";
 import { PolicyPage } from "./pages/policy";
 import { ProductPage } from "./pages/product";
+import { ReceiverPage } from "./pages/receiver";
 import { ShopPage } from "./pages/shop";
 
 export function App() {
@@ -17,20 +23,26 @@ export function App() {
       <SnackbarProvider>
         <MemberProvider>
           <CartProvider>
-            <ZMPRouter>
-              <Routes>
-                <Route path="/" element={<ShopPage />} />
-                <Route path="/san-pham/:id" element={<ProductPage />} />
-                <Route path="/gio-hang" element={<CartPage />} />
-                <Route path="/dat-hang" element={<CheckoutPage />} />
-                <Route path="/don-hang" element={<OrdersPage />} />
-                <Route path="/don-hang/:code" element={<OrderPage />} />
-                <Route path="/diem" element={<PointsPage />} />
-                <Route path="/chinh-sach" element={<PolicyPage />} />
-                <Route path="*" element={<ShopPage />} />
-              </Routes>
-              <Tabs />
-            </ZMPRouter>
+            <FavoritesProvider>
+              <ZMPRouter>
+                <Routes>
+                  <Route path="/" element={<ShopPage />} />
+                  <Route path="/san-pham/:id" element={<ProductPage />} />
+                  <Route path="/gio-hang" element={<CartPage />} />
+                  <Route path="/dat-hang" element={<CheckoutPage />} />
+                  <Route path="/don-hang" element={<OrdersPage />} />
+                  <Route path="/don-hang/:code" element={<OrderPage />} />
+                  <Route path="/tai-khoan" element={<AccountPage />} />
+                  <Route path="/diem" element={<PointsPage />} />
+                  <Route path="/yeu-thich" element={<FavoritesPage />} />
+                  <Route path="/nhan-tin" element={<ContactPage />} />
+                  <Route path="/nguoi-nhan" element={<ReceiverPage />} />
+                  <Route path="/chinh-sach" element={<PolicyPage />} />
+                  <Route path="*" element={<ShopPage />} />
+                </Routes>
+                <Tabs />
+              </ZMPRouter>
+            </FavoritesProvider>
           </CartProvider>
         </MemberProvider>
       </SnackbarProvider>
@@ -38,35 +50,29 @@ export function App() {
   );
 }
 
+// Zalo cho tối đa 4 mục ở thanh dưới.
+const TABS: [string, string, IconName][] = [
+  ["/", "Cửa hàng", "shop"],
+  ["/gio-hang", "Giỏ hàng", "bag"],
+  ["/don-hang", "Đơn hàng", "note"],
+  ["/tai-khoan", "Tài khoản", "user"],
+];
+
 function Tabs() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { items } = useCart();
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
-  if (!["/", "/gio-hang", "/don-hang", "/diem"].includes(pathname)) return null;
+  if (!TABS.some(([path]) => path === pathname)) return null;
   return (
-    <BottomNavigation fixed activeKey={pathname} onChange={(key) => navigate(key, { replace: true, animate: false })}>
-      <BottomNavigation.Item key="/" label="Cửa hàng" icon={<Icon icon="zi-home" />} />
-      <BottomNavigation.Item
-        key="/gio-hang"
-        label="Giỏ hàng"
-        icon={
-          <span className="tab-icon">
-            <Bag />
-            {count > 0 && <b className="badge">{count > 99 ? "99+" : count}</b>}
-          </span>
-        }
-      />
-      <BottomNavigation.Item key="/don-hang" label="Đơn hàng" icon={<Icon icon="zi-note" />} />
-      <BottomNavigation.Item key="/diem" label="Điểm" icon={<Icon icon="zi-star" />} />
-    </BottomNavigation>
+    <nav className="tabs" aria-label="Mục chính">
+      {TABS.map(([path, name, icon]) => (
+        <button key={path} type="button" aria-current={path === pathname ? "page" : undefined} onClick={() => navigate(path, { replace: true, animate: false })}>
+          <Icon name={icon} />
+          {name}
+          {path === "/gio-hang" && count > 0 && <b className="badge">{count > 99 ? "99+" : count}</b>}
+        </button>
+      ))}
+    </nav>
   );
 }
-
-/** Bộ biểu tượng của Zalo không có hình túi mua hàng. */
-const Bag = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 8h14l1 12H4L5 8Z" />
-    <path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5" />
-  </svg>
-);
