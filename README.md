@@ -51,6 +51,10 @@ Câu trả lời được lưu trên máy, lần sau chỉ cần bấm Enter.
 1. Trong thư mục `api_products`, chạy `php artisan serve` và để cửa sổ đó mở. Dùng Laragon hay XAMPP thì bỏ qua bước này.
 2. Bấm đúp **`chay-local.bat`**, bấm Enter hoặc gõ địa chỉ máy chủ, ví dụ `http://127.0.0.1:8000`, `http://api_products.test`, `http://localhost/api_products/public`.
 
+3. Muốn thử điểm, đơn hàng và đặt hàng: trong trang quản trị mở **Bán lẻ → Cài đặt cửa hàng → Đăng nhập thử trên máy**, bấm **Tạo access token thử**, chép rồi dán vào cửa sổ `chay-local.bat`. Bấm Enter thì chỉ xem hàng.
+
+Với token thử, nút Quan tâm Zalo OA, bảng xin đọc tên và màn hình thanh toán là hộp hỏi giả lập. Đăng nhập, đơn hàng và điểm chạy thật trên máy chủ của bạn. Muốn thấy điểm tăng: đặt một đơn, rồi trong trang quản trị bấm **Đã nhận tiền** và chuyển đơn tới **Đã giao xong**. Mỗi token là một khách mới. Token thử không nằm trong bản tải lên Zalo.
+
 Trang mở ra chỉ xem được trên máy này. Bản tải lên Zalo chạy trên điện thoại của khách nên cần địa chỉ `https://` công khai, không dùng được địa chỉ trên máy.
 
 ## Sửa code
@@ -61,7 +65,7 @@ npm run may-chu-gia      # máy chủ giả lập, cửa sổ thứ nhất
 npm start                # mở http://localhost:5173, cửa sổ thứ hai
 ```
 
-Trình duyệt máy tính không có nút Quan tâm Zalo OA, đăng nhập Zalo, bộ nhớ giỏ hàng và thanh toán. Các tab Đơn hàng, Điểm và bước đặt hàng chỉ thử được trong ứng dụng Zalo.
+Không có access token thử thì trình duyệt máy tính không có nút Quan tâm Zalo OA, đăng nhập Zalo, bộ nhớ giỏ hàng và thanh toán. Các tab Đơn hàng, Điểm và bước đặt hàng chỉ thử được trong ứng dụng Zalo.
 
 - `src/api.ts` chép nguyên từ mục 4 của `docs/ZALO_MINI_APP.md`. Đổi thì sửa cả hai nơi.
 - `src/ui.tsx`: phần dùng chung (tải dữ liệu, khung màn hình, báo lỗi). `src/cart.tsx`: giỏ hàng. `src/member.tsx`: quan tâm Zalo OA và đăng nhập. Mỗi màn hình một file trong `src/pages`.
