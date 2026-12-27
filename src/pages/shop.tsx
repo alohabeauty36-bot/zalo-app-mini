@@ -4,6 +4,7 @@ import { getBanners, getPoints, type Banner, type Points, type ProductCard } fro
 import { Banners } from "../banners";
 import { lineClass, LINE_NAMES, lineOf, plain, useCatalog } from "../catalog";
 import { Icon } from "../icons";
+import logo from "../logo.png";
 import { useMember } from "../member";
 import { ProductTile } from "../tile";
 import { isClosed, Loading, LoadError, loadStore, messageOf, money, Notice, number, PartError, Screen, useLoad } from "../ui";
@@ -46,8 +47,13 @@ export function ShopPage() {
 
   const head = (
     <div className="shop-head">
-      <h1>{store.data?.name || "Cửa hàng"}</h1>
-      <p>Giao tận nơi{store.data && (store.data.shipping_fee ? `, phí ${money(store.data.shipping_fee)} mọi đơn` : ", không tính phí giao")}</p>
+      <div className="shop-name">
+        <img src={logo} alt="" />
+        <div>
+          <h1>{store.data?.name || "Cửa hàng"}</h1>
+          <p>Giao tận nơi{store.data && (store.data.shipping_fee ? `, phí ${money(store.data.shipping_fee)} mọi đơn` : ", không tính phí giao")}</p>
+        </div>
+      </div>
       <label className="search">
         <Icon name="search" size={20} />
         <input

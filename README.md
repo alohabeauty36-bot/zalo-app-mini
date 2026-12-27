@@ -71,5 +71,6 @@ Không có access token thử thì trình duyệt máy tính không có nút Qua
 
 - `src/api.ts` chép nguyên từ mục 4 của `docs/ZALO_MINI_APP.md`. Đổi thì sửa cả hai nơi.
 - `src/ui.tsx`: phần dùng chung (tải dữ liệu, khung màn hình, báo lỗi). `src/cart.tsx`: giỏ hàng. `src/member.tsx`: quan tâm Zalo OA và đăng nhập. `src/catalog.ts`: danh sách sản phẩm, kệ hàng, tìm kiếm. `src/favorites.tsx`: yêu thích. `src/storage.ts`: đọc ghi bộ nhớ trên điện thoại. Mỗi màn hình một file trong `src/pages`.
+- Logo ở đầu trang chủ là `src/logo.png`. Muốn đổi thì thay file này, giữ nguyên tên; nên dùng ảnh PNG vuông nền trong suốt, từ 320 x 320.
 - Màu và khoảng cách ở `src/app.css`. Font Phudu và Be Vietnam Pro (giấy phép OFL) đóng gói cùng app, khai ở `src/fonts.css`.
 - API máy chủ còn thiếu: [docs/API_CAN_VIET.md](docs/API_CAN_VIET.md). `MAY_CHU_CU=1 npm run may-chu-gia` để thử app với máy chủ chưa có các API đó.
