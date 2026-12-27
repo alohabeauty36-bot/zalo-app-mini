@@ -29,7 +29,7 @@ export function OrdersPage() {
   const pick = (f: Filter) => navigate(`/don-hang${f.id && `?loc=${f.id}`}`, { replace: true, animate: false });
   return (
     <Screen title={filter.id === "da-giao" ? "Lịch sử mua hàng" : "Đơn hàng"} tabs>
-      <div className="chips tight">
+      <div className="chips">
         {FILTERS.map((f) => (
           <button key={f.id} type="button" className="chip" aria-pressed={f === filter} onClick={() => pick(f)}>
             {f.name}

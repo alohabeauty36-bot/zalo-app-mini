@@ -64,8 +64,6 @@ Khách quét mã QR trên thẻ thì mở Mini App ở trang Cửa hàng. Mọi 
 | `GET /store/orders?page=&status=` | `getOrders`, mới nhất trước | Có |
 | `GET /store/orders/{code}` | `getOrder` | Có |
 
-**Chưa có trên máy chủ:** `GET /store/banners`, tham số `status` và trường `counts` của `GET /store/orders`. Mini App chạy được khi thiếu chúng. Cách viết: `docs/API_CAN_VIET.md` ở repo `zalo-app-mini`.
-
 Kiểu dữ liệu nằm cuối `api.ts`. Những điều cần biết thêm:
 
 - Danh sách trả 20 mục mỗi trang. Trang chủ tải lần lượt mọi trang sản phẩm để xếp kệ và tìm kiếm.
@@ -74,6 +72,7 @@ Kiểu dữ liệu nằm cuối `api.ts`. Những điều cần biết thêm:
 - `image`, `images` đặt thẳng vào `<img>`. Ảnh lấy từ Google Drive có lúc không tải được, nên `image` trống hoặc lỗi thì hiện ảnh thay thế.
 - `description` là chữ thường có xuống dòng: hiện bằng `white-space: pre-line`, không dùng `dangerouslySetInnerHTML`.
 - `product_line` là `Trà`, `Cà phê`, `Ngũ cốc` hoặc `Khác`. Trường chữ không có dữ liệu là `""`, khi đó ẩn dòng đó.
+- `logo` là link ảnh đặt thẳng vào `<img>`, đổi ở trang quản trị. Trống hoặc không tải được thì dùng logo đi kèm trong app (`src/logo.png`).
 - `shipping_fee` là một mức cố định cho mọi đơn.
 - `quantity` từ 1 đến 99, mỗi đơn tối đa 50 sản phẩm khác nhau.
 - `receiver.name` tối đa 100 ký tự, `address` 300, `note` 300. `phone` là số Việt Nam 10 chữ số, bắt đầu bằng 0.
@@ -198,7 +197,8 @@ export const createOrder = (order: NewOrder) => callAsBuyer<Order>("POST", "/sto
 export const pay = (checkout: Checkout) => CheckoutSDK.createOrder(checkout);
 
 export type Page<T> = { page: number; total_pages: number; items: T[] };
-export type Store = { name: string; phone: string; shipping_fee: number };
+/** logo: link ảnh, trống là chưa đặt. Máy chủ bản cũ không có trường này. */
+export type Store = { name: string; logo?: string; phone: string; shipping_fee: number };
 export type ProductCard = { id: string; name: string; image: string; price: number; in_stock: boolean; product_line: string };
 export type ProductDetail = ProductCard & {
   description: string; images: string[];

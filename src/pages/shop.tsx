@@ -4,6 +4,7 @@ import { getBanners, getPoints, type Banner, type Points, type ProductCard } fro
 import { Banners } from "../banners";
 import { lineClass, LINE_NAMES, lineOf, plain, useCatalog } from "../catalog";
 import { Icon } from "../icons";
+import ownLogo from "../logo.png";
 import { useMember } from "../member";
 import { ProductTile } from "../tile";
 import { isClosed, Loading, LoadError, loadStore, messageOf, money, Notice, number, PartError, Screen, useLoad } from "../ui";
@@ -46,8 +47,13 @@ export function ShopPage() {
 
   const head = (
     <div className="shop-head">
-      <h1>{store.data?.name || "Cửa hàng"}</h1>
-      <p>Giao tận nơi{store.data && (store.data.shipping_fee ? `, phí ${money(store.data.shipping_fee)} mọi đơn` : ", không tính phí giao")}</p>
+      <div className="shop-name">
+        <Logo src={store.data?.logo} waiting={store.loading} />
+        <div>
+          <h1>{store.data?.name || "Cửa hàng"}</h1>
+          <p>Giao tận nơi{store.data && (store.data.shipping_fee ? `, phí ${money(store.data.shipping_fee)} mọi đơn` : ", không tính phí giao")}</p>
+        </div>
+      </div>
       <label className="search">
         <Icon name="search" size={20} />
         <input
@@ -91,7 +97,7 @@ export function ShopPage() {
     <>
       <div className="chips">
         {["", ...lines].map((name) => (
-          <button key={name} type="button" className={`chip ${name && lineClass(name)}`} aria-pressed={line === name} onClick={() => find({ line: name })}>
+          <button key={name} type="button" className="chip" aria-pressed={line === name} onClick={() => find({ line: name })}>
             {name || "Tất cả"}
           </button>
         ))}
@@ -135,6 +141,12 @@ export function ShopPage() {
       )}
     </>,
   );
+}
+
+/** Logo đặt ở trang quản trị. Chưa đặt hoặc không tải được thì dùng logo đi kèm; đang hỏi máy chủ thì để trống cho khỏi nháy. */
+function Logo({ src, waiting }: { src?: string; waiting: boolean }) {
+  const [broken, setBroken] = useState("");
+  return <span className="logo">{!waiting && <img src={src && broken !== src ? src : ownLogo} alt="" onError={() => src && setBroken(src)} />}</span>;
 }
 
 const ON_SHELF = 10;
