@@ -1,6 +1,7 @@
 import { App as ZaloApp, BottomNavigation, Icon, Route, SnackbarProvider, useLocation, useNavigate, ZMPRouter } from "zmp-ui";
 import { Routes } from "react-router-dom";
 import { CartProvider, useCart } from "./cart";
+import { MemberProvider } from "./member";
 import { CartPage } from "./pages/cart";
 import { CheckoutPage } from "./pages/checkout";
 import { OrderPage } from "./pages/order";
@@ -14,22 +15,24 @@ export function App() {
   return (
     <ZaloApp theme="light">
       <SnackbarProvider>
-        <CartProvider>
-          <ZMPRouter>
-            <Routes>
-              <Route path="/" element={<ShopPage />} />
-              <Route path="/san-pham/:id" element={<ProductPage />} />
-              <Route path="/gio-hang" element={<CartPage />} />
-              <Route path="/dat-hang" element={<CheckoutPage />} />
-              <Route path="/don-hang" element={<OrdersPage />} />
-              <Route path="/don-hang/:code" element={<OrderPage />} />
-              <Route path="/diem" element={<PointsPage />} />
-              <Route path="/chinh-sach" element={<PolicyPage />} />
-              <Route path="*" element={<ShopPage />} />
-            </Routes>
-            <Tabs />
-          </ZMPRouter>
-        </CartProvider>
+        <MemberProvider>
+          <CartProvider>
+            <ZMPRouter>
+              <Routes>
+                <Route path="/" element={<ShopPage />} />
+                <Route path="/san-pham/:id" element={<ProductPage />} />
+                <Route path="/gio-hang" element={<CartPage />} />
+                <Route path="/dat-hang" element={<CheckoutPage />} />
+                <Route path="/don-hang" element={<OrdersPage />} />
+                <Route path="/don-hang/:code" element={<OrderPage />} />
+                <Route path="/diem" element={<PointsPage />} />
+                <Route path="/chinh-sach" element={<PolicyPage />} />
+                <Route path="*" element={<ShopPage />} />
+              </Routes>
+              <Tabs />
+            </ZMPRouter>
+          </CartProvider>
+        </MemberProvider>
       </SnackbarProvider>
     </ZaloApp>
   );

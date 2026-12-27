@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Input, useNavigate, useSnackbar } from "zmp-ui";
-import { ApiError, createOrder, getPoints, pay, type NewOrder } from "../api";
+import { ApiError, createOrder, getPoints, pay, type NewOrder, type Points } from "../api";
 import { useCart } from "../cart";
+import { FollowOA, useMember } from "../member";
 import { Loading, LoadError, loadCart, loadStore, messageOf, money, Notice, Row, Screen, useLoad } from "../ui";
 
 const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -20,12 +21,17 @@ export function CheckoutPage() {
   const { openSnackbar } = useSnackbar();
   const { items, clear } = useCart();
   const cart = useLoad(() => Promise.all([loadCart(items), loadStore()]));
-  const points = useLoad(getPoints);
+  const { followed, name, markOrdered } = useMember();
+  // Chưa quan tâm Zalo OA thì không hỏi điểm, vì hỏi điểm là đăng nhập.
+  const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed]);
   const [form, setForm] = useState({ name: "", phone: "", address: "", note: "" });
   const [method, setMethod] = useState<NewOrder["method"]>("cod");
   const [rewardId, setRewardId] = useState<number>();
   const [fields, setFields] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
+  useEffect(() => {
+    if (name) setForm((f) => (f.name ? f : { ...f, name: name.slice(0, 100) }));
+  }, [name]);
 
   if (!cart.data) {
     return (
@@ -68,6 +74,7 @@ export function CheckoutPage() {
     try {
       const order = await createOrder({ ref, method, items, receiver, note: form.note.trim(), ...(reward && { reward_id: reward.id }) });
       ref = newRef();
+      markOrdered();
       clear();
       navigate(`/don-hang/${order.code}`, { replace: true });
       // Đóng hay lỗi màn hình thanh toán thì đơn vẫn còn, chi tiết đơn có nút Tiếp tục thanh toán.
@@ -121,7 +128,9 @@ export function CheckoutPage() {
 
       <section>
         <h2>Đổi điểm</h2>
-        {points.data ? (
+        {!followed ? (
+          <FollowOA text="Quan tâm Zalo OA để dùng điểm, đổi quà và voucher. Không quan tâm vẫn đặt hàng được." />
+        ) : points.data ? (
           <>
             <p className="hint">Bạn có {points.data.points.toLocaleString("vi-VN")} điểm. Mỗi đơn đổi được một món.</p>
             {!points.data.rewards.length && <p className="hint">Cửa hàng chưa có quà để đổi.</p>}

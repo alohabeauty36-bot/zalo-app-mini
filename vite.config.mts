@@ -4,7 +4,7 @@ import zaloMiniApp from "zmp-vite-plugin";
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd());
-  const missing = ["VITE_API_URL", "VITE_DON_VI", "VITE_DIA_CHI"].filter((key) => !env[key]);
+  const missing = ["VITE_API_URL", "VITE_DON_VI", "VITE_DIA_CHI", "VITE_OA_ID"].filter((key) => !env[key]);
   if (command === "build" && missing.length) {
     throw new Error(`Thiếu ${missing.join(", ")}. Chạy "npm run tai-len" để điền, hoặc xem README.md.`);
   }

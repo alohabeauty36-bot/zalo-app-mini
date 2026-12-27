@@ -1,9 +1,20 @@
 import { useState } from "react";
 import { Button, useNavigate } from "zmp-ui";
 import { getOrders, type Order } from "../api";
+import { FollowOA, useMember } from "../member";
 import { Loading, LoadError, messageOf, money, Notice, Screen, StatusTag, useLoad } from "../ui";
 
 export function OrdersPage() {
+  const { known } = useMember();
+  if (known) return <Orders />;
+  return (
+    <Screen title="Đơn hàng" tabs>
+      <FollowOA text="Đơn bạn đặt sẽ hiện ở đây. Đã đặt hàng trước đó thì bấm Quan tâm Zalo OA để xem lại đơn." />
+    </Screen>
+  );
+}
+
+function Orders() {
   const navigate = useNavigate();
   const first = useLoad(getOrders);
   const [more, setMore] = useState<{ items: Order[]; page: number }>({ items: [], page: 1 });

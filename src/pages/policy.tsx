@@ -22,6 +22,7 @@ export function PolicyPage() {
       <section>
         <h2>Bảo vệ thông tin cá nhân</h2>
         <p>Cửa hàng lưu mã tài khoản Zalo của bạn trong ứng dụng này, tên, số điện thoại, địa chỉ, ghi chú và nội dung đơn hàng.</p>
+        <p>Bạn xem hàng không cần đăng nhập. Ứng dụng chỉ nhận mã tài khoản khi bạn bấm Quan tâm Zalo OA hoặc Đặt hàng. Khi bạn đồng ý, tên Zalo được dùng để điền sẵn tên người nhận.</p>
         <p>Thông tin dùng để giao hàng, liên hệ về đơn và tính điểm. Cửa hàng chỉ đưa tên, số điện thoại, địa chỉ cho bên giao hàng.</p>
         <p>Muốn xem, sửa hoặc xóa thông tin, bạn gọi số điện thoại của cửa hàng.</p>
       </section>
