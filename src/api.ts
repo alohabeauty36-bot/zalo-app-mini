@@ -50,6 +50,8 @@ export const getProducts = (page = 1) => call<Page<ProductCard>>("GET", `/store/
 export const getProduct = (id: string) => call<ProductDetail>("GET", `/store/products/${id}`);
 /** Máy chủ chưa có API này thì trả lỗi, trang chủ tự ẩn banner. */
 export const getBanners = () => call<{ items: Banner[] }>("GET", "/store/banners");
+/** Menu trang chủ, đúng thứ tự cửa hàng đặt. Máy chủ bản cũ chưa có API này thì trả lỗi. */
+export const getCategories = () => call<{ items: Category[] }>("GET", "/store/categories");
 export const getPoints = () => callAsBuyer<Points>("GET", "/store/points");
 /** status: các trạng thái cách nhau dấu phẩy, trống là mọi đơn. */
 export const getOrders = (page = 1, status = "") =>
@@ -65,6 +67,8 @@ export const pay = (checkout: Checkout) => CheckoutSDK.createOrder(checkout);
 export type Page<T> = { page: number; total_pages: number; items: T[] };
 /** logo: link ảnh, trống là chưa đặt. Máy chủ bản cũ không có trường này. */
 export type Store = { name: string; logo?: string; phone: string; shipping_fee: number };
+export type Category = { id: number; name: string };
+/** product_line: tên danh mục, trống là chưa xếp. */
 export type ProductCard = { id: string; name: string; image: string; price: number; in_stock: boolean; product_line: string };
 export type ProductDetail = ProductCard & {
   description: string; images: string[];

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { getProducts, type ProductCard } from "./api";
+import { getCategories, getProducts, type ProductCard } from "./api";
 
-type Catalog = { items: ProductCard[]; page: number; total: number; error?: unknown };
+// categories trống khi chưa hỏi xong, hoặc máy chủ bản cũ chưa có API danh mục.
+type Catalog = { categories: string[]; items: ProductCard[]; page: number; total: number; error?: unknown };
 
 // Kệ hàng và ô tìm kiếm cần đủ sản phẩm nên tải lần lượt mọi trang, giữ trong bộ nhớ để chuyển tab không phải tải lại.
-let catalog: Catalog = { items: [], page: 0, total: 1 };
+let catalog: Catalog = { categories: [], items: [], page: 0, total: 1 };
 let busy = false;
 let listener: (() => void) | null = null;
 
@@ -17,11 +18,15 @@ async function load() {
   if (busy) return;
   busy = true;
   if (catalog.error) set({ ...catalog, error: undefined });
+  if (!catalog.categories.length) {
+    // Không chờ: chưa có danh mục thì menu xếp theo sản phẩm đã tải.
+    getCategories().then((r) => set({ ...catalog, categories: r.items.map((c) => c.name) }), () => {});
+  }
   try {
     while (catalog.page < catalog.total) {
       const next = await getProducts(catalog.page + 1);
       const known = new Set(catalog.items.map((p) => p.id));
-      set({ items: [...catalog.items, ...next.items.filter((p) => !known.has(p.id))], page: next.page, total: next.total_pages });
+      set({ ...catalog, items: [...catalog.items, ...next.items.filter((p) => !known.has(p.id))], page: next.page, total: next.total_pages });
     }
   } catch (error) {
     set({ ...catalog, error });
@@ -45,10 +50,16 @@ export function useCatalog() {
 }
 
 const LINES: Record<string, string> = { Trà: "tra", "Cà phê": "ca-phe", "Ngũ cốc": "ngu-coc" };
-export const LINE_NAMES = [...Object.keys(LINES), "Khác"];
-/** Loại hàng lạ hoặc trống thì xếp vào kệ Khác. */
-export const lineOf = (p: { product_line: string }) => (LINES[p.product_line] ? p.product_line : "Khác");
-/** Lớp CSS mang màu của kệ. */
+const OTHER = "Khác";
+/** Danh mục của sản phẩm. Chưa xếp thì vào kệ Khác. */
+export const lineOf = (p: { product_line: string }) => p.product_line || OTHER;
+/** Menu trang chủ: danh mục theo thứ tự cửa hàng đặt, rồi danh mục chỉ thấy ở sản phẩm, kệ Khác tự thêm thì đứng cuối. */
+export const lineNames = ({ categories, items }: Pick<Catalog, "categories" | "items">) => {
+  const used = new Set(items.map(lineOf));
+  const other = used.delete(OTHER) ? [OTHER] : [];
+  return [...new Set([...(categories.length ? categories : Object.keys(LINES).filter((name) => used.has(name))), ...used, ...other])];
+};
+/** Lớp CSS mang màu của kệ. Danh mục cửa hàng tự đặt dùng chung màu với kệ Khác. */
 export const lineClass = (line: string) => `line-${LINES[line] ?? "khac"}`;
 
 /** Bỏ dấu để gõ "tra sen" vẫn ra "Trà sen". */
