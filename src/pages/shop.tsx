@@ -91,7 +91,7 @@ export function ShopPage() {
     <>
       <div className="chips">
         {["", ...lines].map((name) => (
-          <button key={name} type="button" className={`chip ${name && lineClass(name)}`} aria-pressed={line === name} onClick={() => find({ line: name })}>
+          <button key={name} type="button" className="chip" aria-pressed={line === name} onClick={() => find({ line: name })}>
             {name || "Tất cả"}
           </button>
         ))}
