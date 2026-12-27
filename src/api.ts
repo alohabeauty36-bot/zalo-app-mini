@@ -63,7 +63,8 @@ export const createOrder = (order: NewOrder) => callAsBuyer<Order>("POST", "/sto
 export const pay = (checkout: Checkout) => CheckoutSDK.createOrder(checkout);
 
 export type Page<T> = { page: number; total_pages: number; items: T[] };
-export type Store = { name: string; phone: string; shipping_fee: number };
+/** logo: link ảnh, trống là chưa đặt. Máy chủ bản cũ không có trường này. */
+export type Store = { name: string; logo?: string; phone: string; shipping_fee: number };
 export type ProductCard = { id: string; name: string; image: string; price: number; in_stock: boolean; product_line: string };
 export type ProductDetail = ProductCard & {
   description: string; images: string[];

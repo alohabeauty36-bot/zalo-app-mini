@@ -136,7 +136,8 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 .shop-head h1 { overflow: hidden; padding-right: 96px; font-weight: 800; font-size: 28px; line-height: 34px; text-overflow: ellipsis; white-space: nowrap; }
 .shop-head p { overflow: hidden; font-size: 13px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
 .shop-name { display: flex; align-items: center; gap: 12px; }
-.shop-name img { flex: none; width: 52px; height: 52px; padding: 7px; border-radius: 50%; background: #fff; object-fit: contain; }
+.logo { flex: none; width: 52px; height: 52px; padding: 7px; border-radius: 50%; background: #fff; }
+.logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .shop-name div { flex: 1; min-width: 0; }
 .search { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 12px; padding: 0 14px; border-radius: 12px; background: #fff; color: var(--muted); }
 .search:focus-within { outline: 2px solid var(--sun); }

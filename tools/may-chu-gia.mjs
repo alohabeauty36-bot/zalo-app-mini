@@ -23,7 +23,7 @@ const banners = [
   { id: 2, image: `http://127.0.0.1:${PORT}/banner/2.svg`, alt: "Cà phê rang mộc", link: { type: "product", value: "SP1" } },
   { id: 3, image: `http://127.0.0.1:${PORT}/banner/3.svg`, alt: "Đổi điểm lấy quà", link: { type: "points", value: "" } },
 ];
-// MAY_CHU_CU=1 để thử với máy chủ chưa có các API trong docs/API_CAN_VIET.md.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có banner, logo, lọc và đếm đơn.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const orders = [];
 let points = 120;
@@ -69,7 +69,7 @@ function listOrders(query) {
 
 function answer(method, path, query, data, token) {
   const id = decodeURIComponent(path.split("/").pop());
-  if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", phone: "0900000000", shipping_fee: 25000 }];
+  if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: 25000 }];
   if (path === "/v1/store/banners" && !OLD_SERVER) return [200, { items: banners }];
   if (path === "/v1/store/products") return page(products, Number(query.get("page") ?? 1));
   if (path.startsWith("/v1/store/products/")) {

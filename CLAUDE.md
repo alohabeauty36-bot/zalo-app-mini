@@ -2,7 +2,7 @@
 
 React 18, TypeScript, Vite 5 (plugin của Zalo chưa hỗ trợ bản mới hơn), `zmp-ui`, `zmp-sdk`. Máy chủ ở repo `api_products`, chỉ dùng API `/v1/store`. Cách tải lên Zalo: README.md.
 
-- Hợp đồng API, luồng mua hàng và quy định Zalo: `docs/ZALO_MINI_APP.md`, chép từ `api_products`. Đổi API thì sửa cả hai repo. `src/api.ts` phải giống mục 4 của tài liệu. API app đã gọi nhưng máy chủ chưa có: `docs/API_CAN_VIET.md`, app phải chạy được khi thiếu chúng.
+- Hợp đồng API, luồng mua hàng và quy định Zalo: `docs/ZALO_MINI_APP.md`, chép từ `api_products`. Đổi API thì sửa cả hai repo. `src/api.ts` phải giống mục 4 của tài liệu. App phải chạy được với máy chủ bản cũ (`MAY_CHU_CU=1`).
 - Giỏ hàng, yêu thích, thông tin nhận hàng chỉ lưu trên điện thoại khách, đọc ghi qua `src/storage.ts`.
 - Giao diện, chú thích, commit, tài liệu: tiếng Việt. Người dùng không rành kỹ thuật, câu báo lỗi phải nói được cách xử lý.
 - Xem hàng không cần đăng nhập. Chỉ đăng nhập khi khách bấm Quan tâm Zalo OA hoặc Đặt hàng (`src/member.tsx`): màn hình nào gọi `getPoints`, `getOrders` phải kiểm tra `followed`, `known` trước. Không quan tâm vẫn phải đặt hàng được, theo bài tổng hợp của bên thứ ba thì Zalo không cho ép quan tâm.
