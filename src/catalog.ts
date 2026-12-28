@@ -52,6 +52,17 @@ export function useCatalog() {
   return { ...state, done: state.page >= state.total, reload: load };
 }
 
+type Picked<T> = T & { variant_id?: number };
+/**
+ * Món với đúng tên, giá, tình trạng của loại khách chọn. Chưa chọn thì lấy loại rẻ nhất còn hàng, giống máy chủ.
+ * null là loại đó không còn bán.
+ */
+export function pick<T extends ProductCard>(p: T, variantId?: number): Picked<T> | null {
+  if (!p.variants?.length) return variantId ? null : p;
+  const v = variantId ? p.variants.find((v) => v.id === variantId) : [...p.variants].sort((a, b) => Number(b.in_stock) - Number(a.in_stock) || a.price - b.price)[0];
+  return v ? { ...p, ...v, id: p.id, name: `${p.name} (${v.name})`, variant_id: v.id, variants: undefined } : null;
+}
+
 const LINES: Record<string, string> = { Trà: "tra", "Cà phê": "ca-phe", "Ngũ cốc": "ngu-coc" };
 const OTHER = "Khác";
 /** Danh mục của sản phẩm. Chưa xếp thì vào kệ Khác. */

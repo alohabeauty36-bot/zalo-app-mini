@@ -1,15 +1,16 @@
 import { useNavigate } from "zmp-ui";
+import { cardOf } from "../catalog";
 import { Heart, useFavorites } from "../favorites";
 import { useAddToCart } from "../tile";
-import { Bones, LoadError, loadCart, Notice, Photo, Price, productOf, Screen, useLoad } from "../ui";
+import { Bones, LoadError, loadProduct, Notice, Photo, Price, Screen, useLoad } from "../ui";
 
 export function FavoritesPage() {
   const navigate = useNavigate();
   const addToCart = useAddToCart();
   const { ids } = useFavorites();
   // Hỏi giá và tình trạng còn hàng mỗi lần mở; bỏ tim thì không cần tải lại.
-  const { data, error, reload } = useLoad(() => loadCart(ids.map((product_id) => ({ product_id, quantity: 1 }))), [], "favorites");
-  const shown = ids.map((id) => ({ id, p: productOf(data, id) }));
+  const { data, error, reload } = useLoad(async () => new Map(await Promise.all(ids.map(async (id) => [id, await loadProduct(id)] as const))), [], "favorites");
+  const shown = ids.map((id) => ({ id, p: data?.has(id) ? data.get(id) : cardOf(id) }));
   if (!ids.length || (!data && error) || shown.some((l) => l.p === undefined)) {
     return (
       <Screen title="Yêu thích" back>
@@ -45,8 +46,8 @@ export function FavoritesPage() {
                 <div className="line-tools">
                   {p && <Price of={p} />}
                   {p?.in_stock ? (
-                    <button type="button" className="btn second small" onClick={(e) => addToCart(id, e.currentTarget)}>
-                      Thêm vào giỏ
+                    <button type="button" className="btn second small" onClick={(e) => (p.variants?.length ? navigate(`/san-pham/${encodeURIComponent(id)}`) : addToCart(id, e.currentTarget))}>
+                      {p.variants?.length ? "Chọn loại" : "Thêm vào giỏ"}
                     </button>
                   ) : (
                     <span className="error">{p ? "Tạm hết hàng" : "Bấm trái tim để bỏ khỏi danh sách."}</span>

@@ -42,6 +42,7 @@ small { display: block; }
 small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-weight: 400; }
 .icon { flex: none; display: block; }
 .price-now { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+.price-now small { color: var(--muted); font-size: 13px; }
 .price-now s { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .error { color: var(--alert); font-size: 14px; line-height: 20px; }
@@ -244,6 +245,13 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 .product-head { display: flex; flex-direction: column; gap: 6px; position: relative; margin-top: -20px; padding: 20px 16px 16px; border-radius: 20px 20px 0 0; background: #fff; }
 .product-head h2 { font: 600 18px/25px var(--body); overflow-wrap: anywhere; }
 .product-head .price { font-size: 22px; line-height: 30px; }
+.variants { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.variants > span { flex: 1 0 100%; font-weight: 600; font-size: 14px; line-height: 20px; }
+.variants button { display: flex; flex-direction: column; justify-content: center; min-width: 88px; min-height: 52px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; text-align: center; overflow-wrap: anywhere; }
+.variants b { font-weight: 600; font-size: 15px; line-height: 20px; }
+.variants small { color: var(--muted); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.variants [aria-pressed="true"] { border-color: var(--leaf); background: #eef5f0; color: var(--leaf); }
+.variants :disabled { opacity: .5; }
 .line-name { color: var(--shelf); font-weight: 600; font-size: 14px; line-height: 20px; }
 .prose { display: block; white-space: pre-line; }
 .prose.short { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }

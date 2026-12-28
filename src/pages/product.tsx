@@ -2,11 +2,11 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "zmp-ui";
 import { getProduct, type ProductCard, type ProductDetail } from "../api";
 import { MAX_QUANTITY } from "../cart";
-import { cardOf, lineClass, lineOf, saleEnds } from "../catalog";
+import { cardOf, lineClass, lineOf, pick, saleEnds } from "../catalog";
 import { Heart } from "../favorites";
 import { Icon } from "../icons";
 import { useAddToCart } from "../tile";
-import { Bones, Loading, LoadError, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useShare, useSlides } from "../ui";
+import { Bones, Loading, LoadError, money, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useShare, useSlides } from "../ui";
 import { openLine } from "./shop";
 
 export function ProductPage() {
@@ -28,6 +28,8 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
   const share = useShare();
   const addToCart = useAddToCart();
   const [quantity, setQuantity] = useState(1);
+  const [variantId, setVariantId] = useState<number>();
+  const chosen = pick(p, variantId) ?? pick(p)!; // loại vừa bị xóa thì về loại mặc định
   const { track, index, onScroll, show } = useSlides();
   const images = full?.images.length ? full.images : [p.image];
   const line = lineOf(p);
@@ -50,10 +52,10 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
       back
       tabs
       footer={
-        p.in_stock ? (
+        chosen.in_stock ? (
           <>
             <Stepper value={quantity} max={MAX_QUANTITY} onChange={setQuantity} />
-            <button type="button" className="btn grow" onClick={(e) => addToCart(p.id, e.currentTarget, quantity) && setQuantity(1)}>
+            <button type="button" className="btn grow" onClick={(e) => addToCart(p.id, e.currentTarget, quantity, chosen.variant_id) && setQuantity(1)}>
               Thêm vào giỏ
             </button>
           </>
@@ -97,8 +99,19 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
         <div className="product-head">
           <span className="line-name">{line}</span>
           <h2>{p.name}</h2>
-          <Price of={p} />
-          {p.in_stock && saleEnds(p) && <span className="ends">Giá giảm: {saleEnds(p).toLowerCase()}</span>}
+          <Price of={chosen} />
+          {chosen.in_stock && saleEnds(chosen) && <span className="ends">Giá giảm: {saleEnds(chosen).toLowerCase()}</span>}
+          {!!p.variants?.length && (
+            <div className="variants" role="group" aria-label={p.variant_name || "Phân loại"}>
+              <span>{p.variant_name || "Phân loại"}</span>
+              {p.variants.map((v) => (
+                <button key={v.id} type="button" aria-pressed={v.id === chosen.variant_id} disabled={!v.in_stock} onClick={() => setVariantId(v.id)}>
+                  <b>{v.name}</b>
+                  <small>{v.in_stock ? money(v.price) : "Hết hàng"}</small>
+                </button>
+              ))}
+            </div>
+          )}
           {!p.in_stock && <span className="error">Tạm hết hàng, bạn xem món khác cùng kệ nhé.</span>}
         </div>
       </div>
@@ -115,7 +128,7 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
             ))}
           </div>
         )}
-        <button type="button" className="btn second" onClick={() => chat(`Mình muốn hỏi về ${p.name}.`)}>
+        <button type="button" className="btn second" onClick={() => chat(`Mình muốn hỏi về ${chosen.name}.`)}>
           <Icon name="chat" size={20} /> Nhắn cửa hàng về món này
         </button>
       </div>

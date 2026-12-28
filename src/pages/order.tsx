@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { events, EventName } from "zmp-sdk/apis";
 import { useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
 import { getOrder, pay, type Order } from "../api";
+import { cartKey } from "../cart";
 import { Icon } from "../icons";
 import { Bones, callStore, feeText, isOver, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
 
@@ -126,7 +127,7 @@ export function OrderPage() {
         <div className="card">
           <h2>Món đã đặt</h2>
           {order.items.map((i) => (
-            <div key={i.product_id} className="order-item">
+            <div key={cartKey(i)} className="order-item">
               <Photo src={i.image} />
               <span>
                 {i.name}

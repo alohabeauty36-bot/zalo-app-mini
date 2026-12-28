@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSnackbar } from "zmp-ui";
 import { addressText, AddressFields, checkPlace, loadPlace } from "../address";
 import { ApiError, createOrder, getPoints, pay, type NewOrder, type Points } from "../api";
-import { useCart } from "../cart";
+import { cartKey, useCart } from "../cart";
 import { Icon } from "../icons";
 import { FollowButton, useMember } from "../member";
 import { Count } from "../motion";
@@ -202,7 +202,7 @@ export function CheckoutPage() {
         <div className="card">
           <h2>Đơn của bạn</h2>
           {lines.map((l) => (
-            <Row key={l.product_id} className="dark" label={`${l.product?.name ?? "Sản phẩm không còn bán"} x ${l.quantity}`}>
+            <Row key={cartKey(l)} className="dark" label={`${l.product?.name ?? "Sản phẩm không còn bán"} x ${l.quantity}`}>
               {l.product && money(l.product.price * l.quantity)}
             </Row>
           ))}

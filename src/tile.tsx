@@ -12,8 +12,8 @@ export function useAddToCart() {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const { add } = useCart();
-  return (product_id: string, from: Element, quantity = 1) => {
-    const problem = add([{ product_id, quantity }]);
+  return (product_id: string, from: Element, quantity = 1, variant_id?: number) => {
+    const problem = add([{ product_id, variant_id, quantity }]);
     if (problem) openSnackbar({ type: "warning", text: problem });
     else {
       flyToBag(from);
@@ -32,10 +32,12 @@ export function ProductTile({ product: p }: { product: ProductCard }) {
   const navigate = useNavigate();
   const addToCart = useAddToCart();
   const off = saleOff(p);
+  const open = () => navigate(`/san-pham/${encodeURIComponent(p.id)}`);
+  const choose = !!p.variants?.length; // phải chọn loại trước nên mở trang sản phẩm
   const ends = p.in_stock && saleEnds(p);
   return (
     <div className={`tile ${lineClass(lineOf(p))}${p.in_stock ? "" : " out"}`}>
-      <button type="button" className="tile-open" onClick={() => navigate(`/san-pham/${encodeURIComponent(p.id)}`)}>
+      <button type="button" className="tile-open" onClick={open}>
         <Photo src={p.image} id={p.id} />
         {ends && <span className="sale-ends">{ends}</span>}
         {!p.in_stock ? <span className="sold-out">Hết hàng</span> : off > 0 && <span className="sale">-{off}%</span>}
@@ -45,7 +47,7 @@ export function ProductTile({ product: p }: { product: ProductCard }) {
       <div className="tile-foot">
         <Price of={p} />
         {p.in_stock && (
-          <button type="button" className="quick-add" aria-label={`Thêm ${p.name} vào giỏ`} onClick={(e) => addToCart(p.id, e.currentTarget)}>
+          <button type="button" className="quick-add" aria-label={choose ? `Chọn loại ${p.name}` : `Thêm ${p.name} vào giỏ`} onClick={(e) => (choose ? open() : addToCart(p.id, e.currentTarget))}>
             <span>
               <Icon name="plus" size={20} />
             </span>

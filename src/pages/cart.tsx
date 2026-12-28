@@ -1,6 +1,6 @@
 import { useNavigate, useSnackbar } from "zmp-ui";
 import { getPoints, type Points } from "../api";
-import { MAX_QUANTITY, useCart } from "../cart";
+import { cartKey, MAX_QUANTITY, useCart } from "../cart";
 import { Icon } from "../icons";
 import { useMember } from "../member";
 import { collapse, Count } from "../motion";
@@ -14,7 +14,7 @@ export function CartPage() {
   const { data, error, reload } = useLoad(() => Promise.all([loadCart(items), loadStore()]), [], "cart");
   const member = useMember();
   const points = useLoad<Points | null>(() => (member.followed ? getPoints() : Promise.resolve(null)), [member.followed], member.followed ? "points" : "");
-  const shown = items.map((item) => ({ ...item, product: productOf(data?.[0], item.product_id) }));
+  const shown = items.map((item) => ({ ...item, product: productOf(data?.[0], item) }));
 
   const store = data?.[1];
   if (!items.length || !store || shown.some((l) => l.product === undefined)) {
@@ -36,10 +36,10 @@ export function CartPage() {
     );
   }
 
-  const remove = async (button: Element, id: string, quantity: number) => {
+  const remove = async (button: Element, item: (typeof items)[number]) => {
     await collapse(button.closest<HTMLElement>(".line"));
-    setQuantity(id, 0);
-    openSnackbar({ type: "success", text: "Đã bỏ khỏi giỏ", action: { text: "Hoàn tác", close: true, onClick: () => setQuantity(id, quantity) } });
+    setQuantity(item, 0);
+    openSnackbar({ type: "success", text: "Đã bỏ khỏi giỏ", action: { text: "Hoàn tác", close: true, onClick: () => setQuantity(item, item.quantity) } });
   };
   const blocked = shown.some((l) => !l.product?.in_stock);
   const goods = shown.reduce((sum, l) => sum + (l.product?.price ?? 0) * l.quantity, 0);
@@ -70,16 +70,16 @@ export function CartPage() {
     >
       <div className="stack">
         <div className="card list">
-          {shown.map(({ product_id, quantity, product }) => (
-            <div key={product_id} className={`line${product?.in_stock ? "" : " out"}`}>
+          {shown.map(({ product, ...item }) => (
+            <div key={cartKey(item)} className={`line${product?.in_stock ? "" : " out"}`}>
               <Photo src={product?.image ?? ""} />
               <div className="line-body">
                 <span>{product?.name ?? "Sản phẩm không còn bán"}</span>
                 {product && <Price of={product} />}
                 {!product?.in_stock && <span className="error">{product ? "Vừa hết hàng. " : ""}Bỏ món này để đặt các món còn lại.</span>}
                 <div className="line-tools">
-                  {product?.in_stock && <Stepper value={quantity} max={MAX_QUANTITY} onChange={(n) => setQuantity(product_id, n)} />}
-                  <button type="button" className="icon-btn" aria-label={`Bỏ ${product?.name ?? "sản phẩm này"}`} onClick={(e) => remove(e.currentTarget, product_id, quantity)}>
+                  {product?.in_stock && <Stepper value={item.quantity} max={MAX_QUANTITY} onChange={(n) => setQuantity(item, n)} />}
+                  <button type="button" className="icon-btn" aria-label={`Bỏ ${product?.name ?? "sản phẩm này"}`} onClick={(e) => remove(e.currentTarget, item)}>
                     <Icon name="bin" size={22} />
                   </button>
                 </div>
