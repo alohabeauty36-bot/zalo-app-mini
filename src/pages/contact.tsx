@@ -12,7 +12,7 @@ const TOPICS = [
 export function ContactPage() {
   const { known } = useMember();
   const chat = useChat();
-  const store = useLoad(loadStore);
+  const store = useLoad(loadStore, [], "store");
   // Đơn đang giao dở lên đầu cho nhanh. Không tải được thì vẫn còn các mục chung.
   const orders = useLoad<Order[]>(() => (known ? getOrders().then((r) => r.items) : Promise.resolve([])), [known]);
   const open = (orders.data ?? []).filter((o) => !isOver(o)).slice(0, 2);

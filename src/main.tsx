@@ -6,4 +6,6 @@ import "./fonts.css";
 import "./app.css";
 
 window.APP_CONFIG ??= appConfig;
+// iPhone chỉ đổi kiểu nút lúc đang bấm khi trang có lắng nghe chạm.
+document.addEventListener("touchstart", () => {}, { passive: true });
 createRoot(document.getElementById("app")!).render(<App />);

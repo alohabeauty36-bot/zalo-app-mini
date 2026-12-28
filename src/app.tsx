@@ -1,9 +1,10 @@
 import { Routes } from "react-router-dom";
-import { App as ZaloApp, Route, SnackbarProvider, useLocation, useNavigate, ZMPRouter } from "zmp-ui";
-import { CartProvider, useCart } from "./cart";
+import { App as ZaloApp, Route, SnackbarProvider, useNavigate, ZMPRouter } from "zmp-ui";
+import { BagBadge, CartProvider } from "./cart";
 import { FavoritesProvider } from "./favorites";
 import { Icon, type IconName } from "./icons";
 import { MemberProvider } from "./member";
+import { TAB_PATHS, useShownLocation } from "./motion";
 import { AccountPage } from "./pages/account";
 import { CartPage } from "./pages/cart";
 import { CheckoutPage } from "./pages/checkout";
@@ -25,28 +26,37 @@ export function App() {
           <CartProvider>
             <FavoritesProvider>
               <ZMPRouter>
-                <Routes>
-                  <Route path="/" element={<ShopPage />} />
-                  <Route path="/san-pham/:id" element={<ProductPage />} />
-                  <Route path="/gio-hang" element={<CartPage />} />
-                  <Route path="/dat-hang" element={<CheckoutPage />} />
-                  <Route path="/don-hang" element={<OrdersPage />} />
-                  <Route path="/don-hang/:code" element={<OrderPage />} />
-                  <Route path="/tai-khoan" element={<AccountPage />} />
-                  <Route path="/diem" element={<PointsPage />} />
-                  <Route path="/yeu-thich" element={<FavoritesPage />} />
-                  <Route path="/nhan-tin" element={<ContactPage />} />
-                  <Route path="/nguoi-nhan" element={<ReceiverPage />} />
-                  <Route path="/chinh-sach" element={<PolicyPage />} />
-                  <Route path="*" element={<ShopPage />} />
-                </Routes>
-                <Tabs />
+                <Stage />
               </ZMPRouter>
             </FavoritesProvider>
           </CartProvider>
         </MemberProvider>
       </SnackbarProvider>
     </ZaloApp>
+  );
+}
+
+function Stage() {
+  const shown = useShownLocation();
+  return (
+    <>
+      <Routes location={shown}>
+        <Route path="/" element={<ShopPage />} />
+        <Route path="/san-pham/:id" element={<ProductPage />} />
+        <Route path="/gio-hang" element={<CartPage />} />
+        <Route path="/dat-hang" element={<CheckoutPage />} />
+        <Route path="/don-hang" element={<OrdersPage />} />
+        <Route path="/don-hang/:code" element={<OrderPage />} />
+        <Route path="/tai-khoan" element={<AccountPage />} />
+        <Route path="/diem" element={<PointsPage />} />
+        <Route path="/yeu-thich" element={<FavoritesPage />} />
+        <Route path="/nhan-tin" element={<ContactPage />} />
+        <Route path="/nguoi-nhan" element={<ReceiverPage />} />
+        <Route path="/chinh-sach" element={<PolicyPage />} />
+        <Route path="*" element={<ShopPage />} />
+      </Routes>
+      <Tabs pathname={shown.pathname} />
+    </>
   );
 }
 
@@ -58,19 +68,18 @@ const TABS: [string, string, IconName][] = [
   ["/tai-khoan", "Tài khoản", "user"],
 ];
 
-function Tabs() {
-  const { pathname } = useLocation();
+function Tabs({ pathname }: { pathname: string }) {
   const navigate = useNavigate();
-  const { items } = useCart();
-  const count = items.reduce((sum, i) => sum + i.quantity, 0);
-  if (!TABS.some(([path]) => path === pathname)) return null;
+  if (!TAB_PATHS.includes(pathname)) return null;
   return (
     <nav className="tabs" aria-label="Mục chính">
       {TABS.map(([path, name, icon]) => (
         <button key={path} type="button" aria-current={path === pathname ? "page" : undefined} onClick={() => navigate(path, { replace: true, animate: false })}>
-          <Icon name={icon} />
+          <span className="tab-icon" data-bag={path === "/gio-hang" || undefined}>
+            <Icon name={icon} />
+            {path === "/gio-hang" && <BagBadge />}
+          </span>
           {name}
-          {path === "/gio-hang" && count > 0 && <b className="badge">{count > 99 ? "99+" : count}</b>}
         </button>
       ))}
     </nav>

@@ -70,7 +70,7 @@ npm start                # mở http://localhost:5173, cửa sổ thứ hai
 Không có access token thử thì trình duyệt máy tính không có nút Quan tâm Zalo OA, đăng nhập Zalo, bộ nhớ giỏ hàng và thanh toán. Đơn hàng, điểm và bước đặt hàng chỉ thử được trong ứng dụng Zalo.
 
 - `src/api.ts` chép nguyên từ mục 4 của `docs/ZALO_MINI_APP.md`. Đổi thì sửa cả hai nơi.
-- `src/ui.tsx`: phần dùng chung (tải dữ liệu, khung màn hình, báo lỗi). `src/cart.tsx`: giỏ hàng. `src/member.tsx`: quan tâm Zalo OA và đăng nhập. `src/catalog.ts`: danh sách sản phẩm, kệ hàng, tìm kiếm. `src/favorites.tsx`: yêu thích. `src/storage.ts`: đọc ghi bộ nhớ trên điện thoại. Mỗi màn hình một file trong `src/pages`.
+- `src/ui.tsx`: phần dùng chung (tải dữ liệu, khung màn hình, báo lỗi). `src/cart.tsx`: giỏ hàng. `src/member.tsx`: quan tâm Zalo OA và đăng nhập. `src/catalog.ts`: danh sách sản phẩm, kệ hàng, tìm kiếm. `src/favorites.tsx`: yêu thích. `src/storage.ts`: đọc ghi bộ nhớ trên điện thoại. `src/motion.tsx`: hiệu ứng chuyển màn hình, bay vào giỏ, số chạy. Mỗi màn hình một file trong `src/pages`.
 - Logo ở đầu trang chủ đặt ở trang quản trị. `src/logo.png` là logo dự phòng khi chưa đặt hoặc không tải được.
 - Màu và khoảng cách ở `src/app.css`. Font Phudu và Be Vietnam Pro (giấy phép OFL) đóng gói cùng app, khai ở `src/fonts.css`.
 - `MAY_CHU_CU=1 npm run may-chu-gia` để thử app với máy chủ bản cũ, chưa có banner, logo, lọc và đếm đơn.

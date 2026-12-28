@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { NewOrder } from "./api";
+import { pop } from "./motion";
 import { read, write } from "./storage";
 
 type CartItem = NewOrder["items"][number];
@@ -44,4 +45,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   return <Context.Provider value={{ items, setQuantity, add, clear: () => setItems([]) }}>{children}</Context.Provider>;
+}
+
+/** Số món trên biểu tượng giỏ, nảy lên khi ảnh món vừa bay tới. */
+export function BagBadge() {
+  const { items } = useCart();
+  const count = items.reduce((sum, i) => sum + i.quantity, 0);
+  const badge = useRef<HTMLElement>(null);
+  const last = useRef(count);
+  useEffect(() => {
+    if (count > last.current) pop(badge.current, 460);
+    last.current = count;
+  }, [count]);
+  return count > 0 ? (
+    <b className="badge" ref={badge}>
+      {count > 99 ? "99+" : count}
+    </b>
+  ) : null;
 }

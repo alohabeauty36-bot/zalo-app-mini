@@ -1,15 +1,19 @@
-import { useNavigate } from "zmp-ui";
+import { useNavigate, useSnackbar } from "zmp-ui";
 import { MAX_QUANTITY, useCart } from "../cart";
 import { Icon } from "../icons";
-import { feeText, Loading, LoadError, loadCart, loadStore, money, Notice, Photo, Price, Row, Screen, shippingFee, Stepper, useLoad } from "../ui";
+import { collapse, Count } from "../motion";
+import { Bones, feeText, LoadError, loadCart, loadStore, money, Notice, Photo, Price, productOf, Row, Screen, shippingFee, Stepper, useLoad } from "../ui";
 
 export function CartPage() {
   const navigate = useNavigate();
+  const { openSnackbar } = useSnackbar();
   const { items, setQuantity } = useCart();
   // Lấy lại giá mỗi lần mở giỏ; đổi số lượng thì không cần tải lại.
-  const { data, error, reload } = useLoad(() => Promise.all([loadCart(items), loadStore()]));
+  const { data, error, reload } = useLoad(() => Promise.all([loadCart(items), loadStore()]), [], "cart");
+  const shown = items.map((item) => ({ ...item, product: productOf(data?.[0], item.product_id) }));
 
-  if (!items.length || !data) {
+  const store = data?.[1];
+  if (!items.length || !store || shown.some((l) => l.product === undefined)) {
     return (
       <Screen title="Giỏ hàng" tabs>
         {!items.length ? (
@@ -22,14 +26,17 @@ export function CartPage() {
         ) : error ? (
           <LoadError error={error} onRetry={reload} />
         ) : (
-          <Loading />
+          <Bones />
         )}
       </Screen>
     );
   }
 
-  const [lines, store] = data;
-  const shown = items.map((item) => ({ ...item, product: lines.find((l) => l.product_id === item.product_id)?.product ?? null }));
+  const remove = async (button: Element, id: string, quantity: number) => {
+    await collapse(button.closest<HTMLElement>(".line"));
+    setQuantity(id, 0);
+    openSnackbar({ type: "success", text: "Đã bỏ khỏi giỏ", action: { text: "Hoàn tác", close: true, onClick: () => setQuantity(id, quantity) } });
+  };
   const blocked = shown.some((l) => !l.product?.in_stock);
   const goods = shown.reduce((sum, l) => sum + (l.product?.price ?? 0) * l.quantity, 0);
   const fee = shippingFee(store, goods);
@@ -44,7 +51,9 @@ export function CartPage() {
         <>
           <span className="sum">
             <small>{byZone ? "Chưa gồm phí giao" : "Tổng cộng"}</small>
-            <b>{money(goods + (byZone ? 0 : fee))}</b>
+            <b>
+              <Count value={goods + (byZone ? 0 : fee)} format={money} />
+            </b>
           </span>
           <button type="button" className="btn" disabled={blocked} onClick={() => navigate("/dat-hang")}>
             Đặt hàng
@@ -63,7 +72,7 @@ export function CartPage() {
                 {!product?.in_stock && <span className="error">{product ? "Vừa hết hàng. " : ""}Bỏ món này để đặt các món còn lại.</span>}
                 <div className="line-tools">
                   {product?.in_stock && <Stepper value={quantity} max={MAX_QUANTITY} onChange={(n) => setQuantity(product_id, n)} />}
-                  <button type="button" className="icon-btn" aria-label={`Bỏ ${product?.name ?? "sản phẩm này"}`} onClick={() => setQuantity(product_id, 0)}>
+                  <button type="button" className="icon-btn" aria-label={`Bỏ ${product?.name ?? "sản phẩm này"}`} onClick={(e) => remove(e.currentTarget, product_id, quantity)}>
                     <Icon name="bin" size={22} />
                   </button>
                 </div>
@@ -74,7 +83,14 @@ export function CartPage() {
         <div className="card">
           <Row label="Tạm tính">{money(goods)}</Row>
           <Row label="Phí giao hàng">{byZone ? "Tùy khu vực" : feeText(fee)}</Row>
-          {missing > 0 && <p className="hint">Mua thêm {money(missing)} để được miễn phí giao hàng.</p>}
+          {missing > 0 && (
+            <div className="free-ship">
+              <p className="hint">Mua thêm {money(missing)} để được miễn phí giao hàng.</p>
+              <i>
+                <i style={{ transform: `scaleX(${goods / store.free_ship_from!})` }} />
+              </i>
+            </div>
+          )}
         </div>
       </div>
     </Screen>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "zmp-ui";
 import { getOrders, type Order } from "../api";
 import { Invite, useMember } from "../member";
-import { isOver, Loading, LoadError, messageOf, money, Notice, Photo, Screen, StatusTag, useLoad, useReorder } from "../ui";
+import { Bones, Chips, isOver, keepSeen, LoadError, messageOf, money, Notice, Photo, Screen, StatusTag, useLoad, useReorder } from "../ui";
 
 type Filter = { id: string; name: string; statuses: Order["status"][] };
 const FILTERS: Filter[] = [
@@ -26,16 +26,10 @@ export function OrdersPage() {
   }
   const id = new URLSearchParams(search).get("loc") ?? "";
   const filter = FILTERS.find((f) => f.id === id) ?? FILTERS[0];
-  const pick = (f: Filter) => navigate(`/don-hang${f.id && `?loc=${f.id}`}`, { replace: true, animate: false });
+  const pick = (to: string) => navigate(`/don-hang${to && `?loc=${to}`}`, { replace: true, animate: false });
   return (
     <Screen title={filter.id === "da-giao" ? "Lịch sử mua hàng" : "Đơn hàng"} tabs>
-      <div className="chips">
-        {FILTERS.map((f) => (
-          <button key={f.id} type="button" className="chip" aria-pressed={f === filter} onClick={() => pick(f)}>
-            {f.name}
-          </button>
-        ))}
-      </div>
+      <Chips items={FILTERS} value={filter.id} onPick={pick} />
       <Orders key={filter.id} filter={filter} />
     </Screen>
   );
@@ -44,7 +38,7 @@ export function OrdersPage() {
 function Orders({ filter }: { filter: Filter }) {
   const navigate = useNavigate();
   const load = (page: number) => getOrders(page, filter.statuses.join(","));
-  const first = useLoad(() => load(1));
+  const first = useLoad(() => load(1), [], `orders:${filter.id}`);
   const [more, setMore] = useState<{ items: Order[]; page: number }>({ items: [], page: 1 });
   const [moreState, setMoreState] = useState({ loading: false, error: "" });
 
@@ -59,7 +53,7 @@ function Orders({ filter }: { filter: Filter }) {
     }
   };
 
-  if (!first.data) return first.error ? <LoadError error={first.error} onRetry={first.reload} /> : <Loading />;
+  if (!first.data) return first.error ? <LoadError error={first.error} onRetry={first.reload} /> : <Bones />;
   // Có đơn mới giữa hai lần tải thì trang sau lặp lại đơn cuối trang trước.
   const all = [...new Map([...first.data.items, ...more.items].map((o) => [o.code, o])).values()];
   // Máy chủ chưa hỗ trợ lọc thì trả mọi đơn, nên lọc lại ở đây.
@@ -76,7 +70,7 @@ function Orders({ filter }: { filter: Filter }) {
     );
   }
   return (
-    <div className="stack">
+    <div className="stack arrive">
       {!orders.length && <p className="none">{hasMore ? "Chưa thấy đơn nào ở mục này trong các đơn gần đây." : "Không có đơn nào ở mục này."}</p>}
       {orders.map((o) => (
         <OrderCard key={o.code} order={o} />
@@ -100,7 +94,10 @@ function OrderCard({ order: o }: { order: Order }) {
   const { reorder, busy } = useReorder();
   return (
     <div className="card order">
-      <button type="button" onClick={() => navigate(`/don-hang/${o.code}`)}>
+      <button type="button" onClick={() => {
+          keepSeen(`order:${o.code}`, o);
+          navigate(`/don-hang/${o.code}`);
+        }}>
         <span className="order-top">
           <strong>{o.code}</strong>
           <StatusTag status={o.status} />

@@ -1,10 +1,10 @@
 import QRCode from "qrcode";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { events, EventName } from "zmp-sdk/apis";
 import { useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
 import { getOrder, pay, type Order } from "../api";
 import { Icon } from "../icons";
-import { callStore, feeText, isOver, Loading, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
+import { Bones, callStore, feeText, isOver, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
 
 const paymentText = (o: Order) =>
   o.payment === "paid" ? "Đã thanh toán"
@@ -26,8 +26,8 @@ export function OrderPage() {
   const { code = "" } = useParams();
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
-  const { data: order, error, loading, reload } = useLoad(() => getOrder(code), [code]);
-  const store = useLoad(loadStore);
+  const { data: order, error, loading, reload } = useLoad(() => getOrder(code), [code], `order:${code}`);
+  const store = useLoad(loadStore, [], "store");
   const { state } = useLocation();
   const chat = useChat();
   const { reorder, busy } = useReorder();
@@ -57,7 +57,7 @@ export function OrderPage() {
   if (!order) {
     return (
       <Screen title={`Đơn ${code}`} back={back}>
-        {error ? <LoadError error={error} onRetry={reload} /> : <Loading />}
+        {error ? <LoadError error={error} onRetry={reload} /> : <Bones />}
       </Screen>
     );
   }
@@ -77,7 +77,7 @@ export function OrderPage() {
             {busy ? "Đang thêm vào giỏ" : "Mua lại đơn này"}
           </button>
         ) : checkout ? (
-          <button type="button" className="btn grow" onClick={askPay}>
+          <button type="button" className="btn grow" disabled={loading} onClick={askPay}>
             Tiếp tục thanh toán
           </button>
         ) : (
@@ -88,12 +88,17 @@ export function OrderPage() {
       }
     >
       <div className="order-head">
+        {state?.placed && order.status === "new" && (
+          <span className="cheer" aria-hidden="true">
+            <Icon name="check" size={34} />
+          </span>
+        )}
         <h2>{head}</h2>
         <p>{checkout ? "Còn một bước xác nhận thanh toán trên Zalo." : order.cancel_reason ? `Lý do: ${order.cancel_reason}.` : sub}</p>
         {step >= 0 && (
           <ol className="progress">
             {STEPS.map((s, i) => (
-              <li key={s} className={i <= step ? "passed" : ""} aria-current={i === step ? "step" : undefined}>
+              <li key={s} style={{ "--i": i } as CSSProperties} className={i <= step ? "passed" : ""} aria-current={i === step ? "step" : undefined}>
                 <i>{i <= step && <Icon name="check" size={14} />}</i>
                 {STATUS[s]}
               </li>
