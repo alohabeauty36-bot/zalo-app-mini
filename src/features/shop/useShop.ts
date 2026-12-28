@@ -1,0 +1,15 @@
+import { useLoad } from "../../hooks/useLoad";
+import { getBanners, getBestSellers, type Banner, type ProductCard } from "../../services/api";
+import { useCatalog } from "../product/catalog";
+import { usePoints } from "../points/usePoints";
+import { useStore } from "../store/useStore";
+
+/** Mọi thứ trang chủ cần tải. Banner và bán chạy lỗi hoặc máy chủ chưa có thì coi như trống, phần còn lại vẫn chạy. */
+export function useShop() {
+  const store = useStore();
+  const catalog = useCatalog();
+  const banners = useLoad<Banner[]>(() => getBanners().then((r) => r.items, () => []), [], "banners");
+  const points = usePoints();
+  const best = useLoad<ProductCard[]>(() => getBestSellers().then((r) => r.items, () => []), [], "best");
+  return { store, catalog, banners: banners.data, points: points.data, best: best.data };
+}

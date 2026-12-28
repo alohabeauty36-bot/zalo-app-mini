@@ -1,32 +1,11 @@
-import { useNavigate, useSnackbar } from "zmp-ui";
+import { useNavigate } from "zmp-ui";
 import { Icon } from "../../components/Icon";
-import { flyToBag } from "../../components/motion";
 import { Photo } from "../../components/Photo";
 import type { ProductCard } from "../../services/api";
-import { useCart } from "../cart/CartProvider";
 import { Heart } from "../favorites/FavoritesProvider";
 import { lineClass, lineOf, saleEnds, saleOff } from "./catalog";
 import { Price } from "./Price";
-
-/** Bỏ vào giỏ rồi báo cho khách, kèm nút mở giỏ. */
-export function useAddToCart() {
-  const navigate = useNavigate();
-  const { openSnackbar } = useSnackbar();
-  const { add } = useCart();
-  return (product_id: string, from: Element, quantity = 1, variant_id?: number) => {
-    const problem = add([{ product_id, variant_id, quantity }]);
-    if (problem) openSnackbar({ type: "warning", text: problem });
-    else {
-      flyToBag(from);
-      openSnackbar({
-        type: "success",
-        text: quantity > 1 ? `Đã thêm ${quantity} món vào giỏ` : "Đã thêm vào giỏ",
-        action: { text: "Xem giỏ", close: true, onClick: () => navigate("/gio-hang", { animate: false }) },
-      });
-    }
-    return !problem;
-  };
-}
+import { useAddToCart } from "./useAddToCart";
 
 /** Một món trên kệ hoặc trong lưới. */
 export function ProductTile({ product: p }: { product: ProductCard }) {
