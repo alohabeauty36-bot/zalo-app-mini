@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { configAppView, openChat, openPhone } from "zmp-sdk/apis";
 import { Page, useNavigate, useSnackbar } from "zmp-ui";
-import { ApiError, getProduct, getStore, type Order, type Points, type ProductDetail, type Store } from "./api";
+import { ApiError, getProduct, getStore, type Order, type Points, type ProductCard, type ProductDetail, type Store } from "./api";
 import { useCart } from "./cart";
 import { Icon, type IconName } from "./icons";
 
@@ -207,6 +207,19 @@ export function Field({ label, error, help, ...input }: { label: string; error?:
     </label>
   );
 }
+
+/** Giá bán, kèm giá gốc gạch ngang khi đang giảm. */
+export const Price = ({ of: p }: { of: ProductCard }) => (
+  <span className="price-now">
+    <b className="price">{money(p.price)}</b>
+    {!!p.old_price && <s aria-label={`Giá gốc ${money(p.old_price)}`}>{money(p.old_price)}</s>}
+  </span>
+);
+
+/** Phí giao để xem trước, cùng cách tính với máy chủ. goods: tiền hàng sau khi trừ voucher. */
+export const shippingFee = (store: Store, goods: number, zone = "") =>
+  store.free_ship_from && goods >= store.free_ship_from ? 0 : (store.shipping_zones?.find((z) => z.name === zone)?.fee ?? store.shipping_fee);
+export const feeText = (fee: number) => (fee ? money(fee) : "Miễn phí");
 
 export function Stepper({ value, max, onChange }: { value: number; max: number; onChange: (value: number) => void }) {
   return (

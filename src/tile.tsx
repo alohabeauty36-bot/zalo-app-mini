@@ -4,7 +4,7 @@ import { useCart } from "./cart";
 import { lineClass, lineOf } from "./catalog";
 import { Heart } from "./favorites";
 import { Icon } from "./icons";
-import { money, Photo } from "./ui";
+import { Photo, Price } from "./ui";
 
 /** Bỏ vào giỏ rồi báo cho khách, kèm nút mở giỏ. */
 export function useAddToCart() {
@@ -38,7 +38,7 @@ export function ProductTile({ product: p }: { product: ProductCard }) {
       </button>
       <Heart id={p.id} name={p.name} />
       <div className="tile-foot">
-        <b className="price">{money(p.price)}</b>
+        <Price of={p} />
         {p.in_stock && (
           <button type="button" className="quick-add" aria-label={`Thêm ${p.name} vào giỏ`} onClick={() => addToCart(p.id)}>
             <span>

@@ -2,10 +2,13 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn.
+const OLD_SERVER = process.env.MAY_CHU_CU === "1";
+const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Nội thành Hà Nội", fee: 15000 }, { name: "Miền Nam", fee: 40000 }];
 const LINES = ["Trà", "Cà phê", "Bánh kẹo", ""]; // trống là chưa xếp danh mục
 const product = (n) => ({
   id: `SP${n}`, name: `${LINES[n % 4] || "Quà"} mẫu số ${n} gói 500g`, image: n % 5 ? `http://127.0.0.1:${PORT}/anh/${n}.svg` : "",
-  price: 45000 + n * 5000, in_stock: n !== 3, product_line: LINES[n % 4],
+  price: 45000 + n * 5000, ...(!OLD_SERVER && { old_price: n % 4 === 1 ? 60000 + n * 5000 : null }), in_stock: n !== 3, product_line: LINES[n % 4],
 });
 const products = Array.from({ length: 27 }, (_, i) => product(i + 1));
 const detail = (p) => ({
@@ -23,8 +26,6 @@ const banners = [
   { id: 2, image: `http://127.0.0.1:${PORT}/banner/2.svg`, alt: "Cà phê rang mộc", link: { type: "product", value: "SP1" } },
   { id: 3, image: `http://127.0.0.1:${PORT}/banner/3.svg`, alt: "Đổi điểm lấy quà", link: { type: "points", value: "" } },
 ];
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có banner, danh mục, logo, lọc và đếm đơn.
-const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const orders = [];
 let points = 120;
 
@@ -44,11 +45,13 @@ function create(data) {
   if (reward && (reward.points > points || reward.discount >= goods)) return fail(409, "REWARD_UNAVAILABLE", "Bạn chưa đủ điểm để đổi món này. Chọn món ít điểm hơn hoặc đặt hàng không đổi điểm.");
   points -= reward?.points ?? 0;
   const code = `DH${orders.length + 1001}`;
-  const total = goods - (reward?.discount ?? 0) + 25000;
+  const paid = goods - (reward?.discount ?? 0);
+  const fee = OLD_SERVER ? FEE : paid >= FREE_FROM ? 0 : (ZONES.find((z) => z.name === data.zone)?.fee ?? FEE);
+  const total = paid + fee;
   const order = {
     ref: data.ref, code, created_at: new Date().toISOString(), status: "new", method: data.method, payment: "unpaid",
     items: items.map(({ product_id, name, image, price, quantity }) => ({ product_id, name, image, price, quantity })),
-    shipping_fee: 25000, total, points: Math.floor((total - 25000) / 10000), points_used: reward?.points ?? 0,
+    shipping_fee: fee, total, ...(!OLD_SERVER && { zone: data.zone ?? "", carrier: "", tracking_code: "", cancel_reason: "" }), points: Math.floor(paid / 10000), points_used: reward?.points ?? 0,
     reward: reward && { id: reward.id, name: reward.name, discount: reward.discount }, receiver: data.receiver, note: data.note,
     checkout: { amount: total, desc: `Đơn hàng ${code}`, item: [], extradata: "{}", method: "{}", mac: "mau" },
     bank: data.method === "bank" ? { bank: "Vietcombank", account_no: "0123456789", account_name: "CUA HANG MAU", content: code, qr: `MA QR MAU ${code} ${total}` } : null,
@@ -69,7 +72,7 @@ function listOrders(query) {
 
 function answer(method, path, query, data, token) {
   const id = decodeURIComponent(path.split("/").pop());
-  if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: 25000 }];
+  if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: FEE, ...(!OLD_SERVER && { free_ship_from: FREE_FROM, shipping_zones: ZONES }) }];
   if (path === "/v1/store/banners" && !OLD_SERVER) return [200, { items: banners }];
   if (path === "/v1/store/categories" && !OLD_SERVER) return [200, { items: ["Bánh kẹo", "Trà", "Cà phê"].map((name, i) => ({ id: i + 1, name })) }];
   if (path === "/v1/store/products") return page(products, Number(query.get("page") ?? 1));
@@ -103,7 +106,8 @@ createServer(async (req, res) => {
   const [, tool, orderCode, next] = url.pathname.split("/");
   if (tool === "doi-trang-thai") {
     const order = orders.find((o) => o.code === orderCode);
-    if (order) Object.assign(order, { status: next, checkout: null }, next === "done" && { payment: "paid", bank: null });
+    if (order) Object.assign(order, { status: next, checkout: null }, next === "done" && { payment: "paid", bank: null }, !OLD_SERVER && next === "shipping" && { carrier: "Viettel Post", tracking_code: "VTP123456789" },
+      !OLD_SERVER && next === "canceled" && { cancel_reason: "Khách đổi ý", bank: null });
     res.end(order ? "Xong" : "Không có đơn này");
     return;
   }
