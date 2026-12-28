@@ -1,10 +1,10 @@
 import { useNavigate, useSnackbar } from "zmp-ui";
-import type { ProductCard } from "./api";
 import { useCart } from "./cart";
 import { lineClass, lineOf, saleEnds, saleOff } from "./catalog";
 import { Heart } from "./favorites";
 import { Icon } from "./icons";
 import { flyToBag } from "./motion";
+import type { ProductCard } from "./services/api";
 import { Photo, Price } from "./ui";
 
 /** Bỏ vào giỏ rồi báo cho khách, kèm nút mở giỏ. */

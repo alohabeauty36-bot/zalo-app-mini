@@ -1,7 +1,8 @@
-import { getOrders, type Order } from "../api";
 import { Icon } from "../icons";
 import { useMember } from "../member";
-import { callStore, isOver, loadStore, money, Screen, STATUS, useChat, useLoad } from "../ui";
+import { getOrders, type Order } from "../services/api";
+import { callStore } from "../services/zalo";
+import { isOver, loadStore, money, Screen, STATUS, useChat, useLoad } from "../ui";
 
 const TOPICS = [
   ["Tư vấn chọn món", "Trà, cà phê, ngũ cốc hợp với bạn", "Nhờ cửa hàng tư vấn giúp mình chọn món."],

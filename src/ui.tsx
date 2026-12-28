@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { configAppView, openChat, openPhone, openShareSheet } from "zmp-sdk/apis";
 import { Page, useNavigate, useSnackbar } from "zmp-ui";
-import { ApiError, getProduct, getStore, type Order, type Points, type ProductCard, type ProductDetail, type Store } from "./api";
 import { cartKey, useCart } from "./cart";
 import { cardOf, pick } from "./catalog";
 import { Icon, type IconName } from "./icons";
 import { calm } from "./motion";
+import { ApiError, getProduct, getStore, type Order, type Points, type ProductCard, type ProductDetail, type Store } from "./services/api";
+import { isRefused, openStoreChat, setStatusBarText, shareLink } from "./services/zalo";
 
 export const number = (value: number) => value.toLocaleString("vi-VN");
 export const money = (value: number) => `${number(value)}đ`;
@@ -106,16 +106,16 @@ export function useReorder() {
   return { reorder, busy };
 }
 
-/** Mở khung chat với Zalo OA, tin soạn sẵn. Khách tự bấm gửi. */
+/** Mở khung chat với cửa hàng, không mở được thì báo cho khách. */
 export function useChat() {
   const { openSnackbar } = useSnackbar();
   return (message = "") =>
-    openChat({ type: "oa", id: import.meta.env.VITE_OA_ID, ...(message && { message }) }).catch(() =>
+    openStoreChat(message).catch(() =>
       openSnackbar({ type: "error", text: "Chưa mở được khung chat. Mở ứng dụng trong Zalo trên điện thoại, hoặc gọi cho cửa hàng.", duration: 5000 }),
     );
 }
 
-/** Mở bảng chia sẻ của Zalo. Người nhận bấm vào thì mở đúng món này trong Mini App. */
+/** Chia sẻ một món. Người nhận bấm vào thì mở đúng món này trong Mini App. */
 export function useShare() {
   const { openSnackbar } = useSnackbar();
   return async (p: ProductCard) => {
@@ -123,15 +123,13 @@ export function useShare() {
     const thumbnail = p.image || (await loadStore().then((s) => s.logo, () => "")) || "";
     const price = `${manyPrices(p) ? "Từ " : ""}${money(p.price)}${p.old_price ? `, giá gốc ${money(p.old_price)}` : ""}`;
     try {
-      await openShareSheet({ type: "zmp_deep_link", data: { title: p.name.slice(0, 100), description: price, thumbnail, path: `/san-pham/${encodeURIComponent(p.id)}` } });
+      await shareLink({ title: p.name.slice(0, 100), description: price, thumbnail, path: `/san-pham/${encodeURIComponent(p.id)}` });
     } catch (e) {
-      if ((e as { code?: number })?.code === -201) return; // khách tự đóng bảng chia sẻ
+      if (isRefused(e)) return; // khách tự đóng bảng chia sẻ
       openSnackbar({ type: "error", text: "Chưa mở được phần chia sẻ. Mở ứng dụng trong Zalo trên điện thoại, hoặc cập nhật Zalo rồi thử lại.", duration: 5000 });
     }
   };
 }
-
-export const callStore = (phone: string) => void openPhone({ phoneNumber: phone }).catch(() => {});
 
 /**
  * Khung một màn hình: thanh tiêu đề dính trên đầu, nội dung cuộn, chân trang dính dưới.
@@ -142,8 +140,8 @@ export function Screen({ title, back, tabs = false, green = false, compact = fal
 }) {
   const navigate = useNavigate();
   useEffect(() => {
-    // Chữ trên thanh trạng thái của điện thoại phải đọc được trên nền đang hiện. Zalo cũ không có thì bỏ qua.
-    configAppView({ headerTextColor: green ? "white" : "black" }).catch(() => {});
+    // Chữ trên thanh trạng thái của điện thoại phải đọc được trên nền đang hiện.
+    setStatusBarText(green ? "white" : "black");
   }, [green]);
   // Mở thẳng bằng link thì chưa có trang trước để quay lại.
   const goBack = () => (typeof back === "function" ? back() : window.history.state?.idx ? navigate(-1) : navigate("/", { replace: true }));

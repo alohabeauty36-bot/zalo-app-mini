@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "zmp-ui";
 import data from "./dia-gioi.json";
 import { Icon } from "./icons";
-import { loadReceiver, type Place } from "./storage";
+import { loadReceiver, type Place } from "./services/storage";
 import { Field } from "./ui";
 
 /** Địa giới hai cấp từ 1/7/2025: tỉnh thành rồi tới xã phường, không còn quận huyện. Cập nhật bằng tools/cap-nhat-dia-gioi.mjs. */

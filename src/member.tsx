@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { followOA, getUserInfo } from "zmp-sdk/apis";
 import { useSnackbar } from "zmp-ui";
-import { read, write } from "./storage";
+import { read, write } from "./services/storage";
+import { followStore, isRefused, readProfile } from "./services/zalo";
 
 /**
  * Khách vào xem hàng không cần đăng nhập. Chỉ đăng nhập khi khách bấm Quan tâm Zalo OA, hoặc bấm Đặt hàng.
@@ -22,13 +22,6 @@ type Member = {
 type Saved = { followed?: boolean; ordered?: boolean };
 
 const KEY = "khach";
-
-/** ask: hiện bảng xin phép của Zalo nếu khách chưa cho đọc tên. Khách từ chối thì vẫn đăng nhập được, chỉ không có tên. */
-const readProfile = (ask: boolean) =>
-  getUserInfo({ autoRequestPermission: ask }).then(
-    ({ userInfo }) => ({ name: userInfo.name ?? "", avatar: userInfo.avatar ?? "" }),
-    () => ({ name: "", avatar: "" }),
-  );
 
 const Context = createContext<Member>(null!);
 export const useMember = () => useContext(Context);
@@ -51,7 +44,7 @@ export function MemberProvider({ children }: { children: ReactNode }) {
     });
 
   const follow = async () => {
-    await followOA({ id: import.meta.env.VITE_OA_ID });
+    await followStore();
     setProfile(await readProfile(true));
     save({ followed: true });
   };
@@ -76,9 +69,8 @@ export function FollowButton({ secondary }: { secondary?: boolean }) {
     try {
       await follow();
     } catch (e) {
-      const refused = Number((e as { code?: unknown })?.code) === -201;
       openSnackbar(
-        refused
+        isRefused(e)
           ? { type: "info", text: "Bạn chưa quan tâm Zalo OA. Bạn vẫn xem và đặt hàng bình thường." }
           : { type: "error", text: "Chưa quan tâm được Zalo OA. Mở ứng dụng trong Zalo trên điện thoại rồi thử lại.", duration: 5000 },
       );

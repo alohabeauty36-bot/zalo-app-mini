@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useSnackbar } from "zmp-ui";
 import { Icon } from "./icons";
 import { pop } from "./motion";
-import { read, write } from "./storage";
+import { read, write } from "./services/storage";
 
 /** Sản phẩm yêu thích lưu trên điện thoại của khách, món mới lưu đứng đầu. Không cần đăng nhập. */
 const KEY = "yeu-thich";
