@@ -6,7 +6,7 @@ import { Icon } from "../icons";
 import { FollowButton, useMember } from "../member";
 import { Count } from "../motion";
 import { cleanPhone, loadReceiver, saveReceiver, validPhone, WRONG_PHONE } from "../storage";
-import { Bones, feeText, Field, keepSeen, Loading, LoadError, loadCart, loadStore, messageOf, money, number, PartError, rewardValue, Row, Screen, shippingFee, Ticket, useLoad } from "../ui";
+import { Bones, feeText, Field, firstOrder, keepSeen, Loading, LoadError, loadCart, loadStore, messageOf, money, number, PartError, rewardValue, Row, Screen, shippingFee, Ticket, useLoad } from "../ui";
 
 const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -24,7 +24,7 @@ export function CheckoutPage() {
   const { openSnackbar } = useSnackbar();
   const { items, clear } = useCart();
   const cart = useLoad(() => Promise.all([loadCart(items), loadStore()]));
-  const { followed, name, markOrdered } = useMember();
+  const { followed, known, name, markOrdered } = useMember();
   // Chưa quan tâm Zalo OA thì không hỏi điểm, vì hỏi điểm là đăng nhập.
   const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed], followed ? "points" : "");
   const [form, setForm] = useState(() => ({ ...loadReceiver(), note: "" }));
@@ -32,6 +32,7 @@ export function CheckoutPage() {
   const [method, setMethod] = useState<NewOrder["method"]>("cod");
   const [zone, setZone] = useState<string>(); // chưa chọn là undefined, Nơi khác là chuỗi trống
   const [rewardId, setRewardId] = useState<number>();
+  const [allowed, setAllowed] = useState<number>(); // máy chủ báo số tiền giảm đúng cho đơn đầu tiên, 0 là không được giảm
   const [fields, setFields] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   useEffect(() => {
@@ -51,7 +52,9 @@ export function CheckoutPage() {
   const [lines, store] = cart.data;
   const goods = lines.reduce((sum, l) => sum + (l.product?.price ?? 0) * l.quantity, 0);
   const reward = points.data?.rewards.find((r) => r.id === rewardId);
-  const paid = goods - (reward?.discount ?? 0);
+  const offer = firstOrder(store, { followed, known }, points.data);
+  const first = reward ? 0 : (allowed ?? (offer && goods >= offer.min_goods ? offer.discount : 0));
+  const paid = goods - (reward?.discount ?? first);
   const zones = store.shipping_zones ?? [];
   const fee = shippingFee(store, paid, zone);
   const askZone = zones.length > 0 && zone === undefined; // chưa chọn khu vực nên chưa biết phí
@@ -81,7 +84,7 @@ export function CheckoutPage() {
     }
     setSending(true);
     try {
-      const order = await createOrder({ ref, method, items, receiver, note: form.note.trim(), ...(zone && { zone }), ...(reward && { reward_id: reward.id }) });
+      const order = await createOrder({ ref, method, items, receiver, note: form.note.trim(), ...(zone && { zone }), ...(reward && { reward_id: reward.id }), ...(first && { first_discount: first }) });
       ref = newRef();
       keepSeen(`order:${order.code}`, order);
       markOrdered();
@@ -99,6 +102,8 @@ export function CheckoutPage() {
         setFields(Object.fromEntries(Object.entries(got).map(([k, v]) => [k, String(Array.isArray(v) ? v[0] : v)])));
       } else if (code === "OUT_OF_STOCK") {
         navigate(-1);
+      } else if (code === "FIRST_ORDER_CHANGED") {
+        setAllowed(Number((e as ApiError).extra.first_discount) || 0);
       } else if (code === "REWARD_UNAVAILABLE") {
         setRewardId(undefined);
         points.reload();
@@ -199,6 +204,11 @@ export function CheckoutPage() {
           {reward && (
             <Row className="gift" label={reward.name}>
               {rewardValue(reward.discount)}
+            </Row>
+          )}
+          {first > 0 && (
+            <Row className="gift" label="Ưu đãi đơn đầu tiên">
+              {rewardValue(first)}
             </Row>
           )}
           <Row label="Phí giao hàng">{askZone && fee ? "Chọn khu vực để tính" : feeText(fee)}</Row>

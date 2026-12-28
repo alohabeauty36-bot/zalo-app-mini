@@ -1,8 +1,10 @@
 import { useNavigate, useSnackbar } from "zmp-ui";
+import { getPoints, type Points } from "../api";
 import { MAX_QUANTITY, useCart } from "../cart";
 import { Icon } from "../icons";
+import { useMember } from "../member";
 import { collapse, Count } from "../motion";
-import { Bones, feeText, LoadError, loadCart, loadStore, money, Notice, Photo, Price, productOf, Row, Screen, shippingFee, Stepper, useLoad } from "../ui";
+import { Bones, feeText, firstOrder, LoadError, loadCart, loadStore, money, Notice, Photo, Price, productOf, Row, Screen, shippingFee, Stepper, useLoad } from "../ui";
 
 export function CartPage() {
   const navigate = useNavigate();
@@ -10,6 +12,8 @@ export function CartPage() {
   const { items, setQuantity } = useCart();
   // Lấy lại giá mỗi lần mở giỏ; đổi số lượng thì không cần tải lại.
   const { data, error, reload } = useLoad(() => Promise.all([loadCart(items), loadStore()]), [], "cart");
+  const member = useMember();
+  const points = useLoad<Points | null>(() => (member.followed ? getPoints() : Promise.resolve(null)), [member.followed], member.followed ? "points" : "");
   const shown = items.map((item) => ({ ...item, product: productOf(data?.[0], item.product_id) }));
 
   const store = data?.[1];
@@ -39,10 +43,13 @@ export function CartPage() {
   };
   const blocked = shown.some((l) => !l.product?.in_stock);
   const goods = shown.reduce((sum, l) => sum + (l.product?.price ?? 0) * l.quantity, 0);
-  const fee = shippingFee(store, goods);
+  const offer = firstOrder(store, member, points.data);
+  const discount = offer && goods >= offer.min_goods ? offer.discount : 0;
+  const paid = goods - discount;
+  const fee = shippingFee(store, paid);
   // Phí chưa biết khi còn phải chọn khu vực ở màn hình đặt hàng
   const byZone = fee > 0 && !!store.shipping_zones?.length;
-  const missing = (store.free_ship_from ?? 0) - goods;
+  const missing = (store.free_ship_from ?? 0) - paid;
   return (
     <Screen
       title="Giỏ hàng"
@@ -52,7 +59,7 @@ export function CartPage() {
           <span className="sum">
             <small>{byZone ? "Chưa gồm phí giao" : "Tổng cộng"}</small>
             <b>
-              <Count value={goods + (byZone ? 0 : fee)} format={money} />
+              <Count value={paid + (byZone ? 0 : fee)} format={money} />
             </b>
           </span>
           <button type="button" className="btn" disabled={blocked} onClick={() => navigate("/dat-hang")}>
@@ -82,12 +89,22 @@ export function CartPage() {
         </div>
         <div className="card">
           <Row label="Tạm tính">{money(goods)}</Row>
+          {offer &&
+            (discount ? (
+              <Row className="gift" label="Ưu đãi đơn đầu tiên">
+                -{money(discount)}
+              </Row>
+            ) : (
+              <p className="hint">
+                Mua thêm {money(offer.min_goods - goods)} để được giảm {money(offer.discount)} cho đơn đầu tiên.
+              </p>
+            ))}
           <Row label="Phí giao hàng">{byZone ? "Tùy khu vực" : feeText(fee)}</Row>
           {missing > 0 && (
             <div className="free-ship">
               <p className="hint">Mua thêm {money(missing)} để được miễn phí giao hàng.</p>
               <i>
-                <i style={{ transform: `scaleX(${goods / store.free_ship_from!})` }} />
+                <i style={{ transform: `scaleX(${paid / store.free_ship_from!})` }} />
               </i>
             </div>
           )}

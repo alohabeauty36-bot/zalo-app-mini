@@ -1,7 +1,7 @@
 import { useNavigate, useSnackbar } from "zmp-ui";
 import type { ProductCard } from "./api";
 import { useCart } from "./cart";
-import { lineClass, lineOf } from "./catalog";
+import { lineClass, lineOf, saleEnds, saleOff } from "./catalog";
 import { Heart } from "./favorites";
 import { Icon } from "./icons";
 import { flyToBag } from "./motion";
@@ -31,11 +31,13 @@ export function useAddToCart() {
 export function ProductTile({ product: p }: { product: ProductCard }) {
   const navigate = useNavigate();
   const addToCart = useAddToCart();
-  const off = p.old_price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+  const off = saleOff(p);
+  const ends = p.in_stock && saleEnds(p);
   return (
     <div className={`tile ${lineClass(lineOf(p))}${p.in_stock ? "" : " out"}`}>
       <button type="button" className="tile-open" onClick={() => navigate(`/san-pham/${encodeURIComponent(p.id)}`)}>
         <Photo src={p.image} id={p.id} />
+        {ends && <span className="sale-ends">{ends}</span>}
         {!p.in_stock ? <span className="sold-out">Hết hàng</span> : off > 0 && <span className="sale">-{off}%</span>}
         <span className="tile-name">{p.name}</span>
       </button>
