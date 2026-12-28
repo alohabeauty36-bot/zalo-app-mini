@@ -65,11 +65,14 @@ export const createOrder = (order: NewOrder) => callAsBuyer<Order>("POST", "/sto
 export const pay = (checkout: Checkout) => CheckoutSDK.createOrder(checkout);
 
 export type Page<T> = { page: number; total_pages: number; items: T[] };
-/** logo: link ảnh, trống là chưa đặt. Máy chủ bản cũ không có trường này. */
-export type Store = { name: string; logo?: string; phone: string; shipping_fee: number };
+/**
+ * logo: link ảnh, trống là chưa đặt. free_ship_from: tiền hàng được miễn phí giao, 0 là không có.
+ * shipping_fee là phí cho nơi không có trong shipping_zones. Máy chủ bản cũ không có các trường có dấu ?.
+ */
+export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number }[] };
 export type Category = { id: number; name: string };
-/** product_line: tên danh mục, trống là chưa xếp. */
-export type ProductCard = { id: string; name: string; image: string; price: number; in_stock: boolean; product_line: string };
+/** product_line: tên danh mục, trống là chưa xếp. old_price: giá gốc khi đang giảm, null là không giảm. */
+export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; in_stock: boolean; product_line: string };
 export type ProductDetail = ProductCard & {
   description: string; images: string[];
   ingredients: string; pack_spec: string; weight: string; brand: string; origin: string;
@@ -89,6 +92,7 @@ export type NewOrder = {
   items: { product_id: string; quantity: number }[];
   receiver: { name: string; phone: string; address: string };
   note: string;
+  zone?: string;
   reward_id?: number;
 };
 export type Order = {
@@ -100,6 +104,7 @@ export type Order = {
   shipping_fee: number; total: number;
   points: number; points_used: number; reward: { id: number; name: string; discount: number } | null;
   receiver: { name: string; phone: string; address: string }; note: string;
+  zone?: string; carrier?: string; tracking_code?: string; cancel_reason?: string;
   checkout: Checkout | null;
   bank: { bank: string; account_no: string; account_name: string; content: string; qr: string } | null;
 };

@@ -6,7 +6,7 @@ import { lineClass, lineOf } from "../catalog";
 import { Heart } from "../favorites";
 import { Icon } from "../icons";
 import { useAddToCart } from "../tile";
-import { Loading, LoadError, money, Photo, Row, Screen, Stepper, useChat, useLoad, useSlides } from "../ui";
+import { Loading, LoadError, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useSlides } from "../ui";
 import { openLine } from "./shop";
 
 export function ProductPage() {
@@ -88,7 +88,7 @@ function Detail({ product: p }: { product: ProductDetail }) {
         <div className="product-head">
           <span className="line-name">{line}</span>
           <h2>{p.name}</h2>
-          <b className="price">{money(p.price)}</b>
+          <Price of={p} />
           {!p.in_stock && <span className="error">Tạm hết hàng, bạn xem món khác cùng kệ nhé.</span>}
         </div>
       </div>

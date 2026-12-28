@@ -4,7 +4,7 @@ import { events, EventName } from "zmp-sdk/apis";
 import { useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
 import { getOrder, pay, type Order } from "../api";
 import { Icon } from "../icons";
-import { callStore, isOver, Loading, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
+import { callStore, feeText, isOver, Loading, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
 
 const paymentText = (o: Order) =>
   o.payment === "paid" ? "Đã thanh toán"
@@ -89,7 +89,7 @@ export function OrderPage() {
     >
       <div className="order-head">
         <h2>{head}</h2>
-        <p>{checkout ? "Còn một bước xác nhận thanh toán trên Zalo." : sub}</p>
+        <p>{checkout ? "Còn một bước xác nhận thanh toán trên Zalo." : order.cancel_reason ? `Lý do: ${order.cancel_reason}.` : sub}</p>
         {step >= 0 && (
           <ol className="progress">
             {STEPS.map((s, i) => (
@@ -103,6 +103,20 @@ export function OrderPage() {
       </div>
       <div className="stack">
         {order.bank && <Bank bank={order.bank} total={order.total} />}
+
+        {(order.carrier || order.tracking_code) && (
+          <div className="card">
+            <h2>Vận đơn</h2>
+            {order.carrier && <Row label="Đơn vị giao">{order.carrier}</Row>}
+            {order.tracking_code && (
+              <div className="copy-row">
+                <span>Mã vận đơn</span>
+                <b>{order.tracking_code}</b>
+                <CopyButton label="mã vận đơn" value={order.tracking_code} />
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="card">
           <h2>Món đã đặt</h2>
@@ -124,7 +138,7 @@ export function OrderPage() {
                 {rewardValue(order.reward.discount)}
               </Row>
             )}
-            <Row label="Phí giao hàng">{money(order.shipping_fee)}</Row>
+            <Row label={order.zone ? `Phí giao hàng, ${order.zone}` : "Phí giao hàng"}>{feeText(order.shipping_fee)}</Row>
             <Row className="total" label="Tổng cộng">
               {money(order.total)}
             </Row>
@@ -167,16 +181,11 @@ export function OrderPage() {
 }
 
 function Bank({ bank, total }: { bank: NonNullable<Order["bank"]>; total: number }) {
-  const { openSnackbar } = useSnackbar();
   const [qr, setQr] = useState("");
   useEffect(() => {
     QRCode.toDataURL(bank.qr, { width: 480, margin: 2 }).then(setQr, () => setQr(""));
   }, [bank.qr]);
 
-  const copy = async (label: string, value: string) => {
-    const ok = await copyText(value);
-    openSnackbar(ok ? { type: "success", text: `Đã chép ${label}` } : { type: "error", text: `Không chép được. ${value}` });
-  };
   const lines: [string, string, string][] = [
     ["Số tài khoản", bank.account_no, bank.account_no],
     ["Số tiền", String(total), money(total)],
@@ -197,9 +206,7 @@ function Bank({ bank, total }: { bank: NonNullable<Order["bank"]>; total: number
           <div key={label} className="copy-row">
             <span>{label}</span>
             <b>{shown}</b>
-            <button type="button" className="icon-btn" aria-label={`Chép ${label.toLowerCase()}`} onClick={() => copy(label.toLowerCase(), value)}>
-              <Icon name="copy" size={20} />
-            </button>
+            <CopyButton label={label.toLowerCase()} value={value} />
           </div>
         ))}
       </div>
@@ -207,6 +214,19 @@ function Bank({ bank, total }: { bank: NonNullable<Order["bank"]>; total: number
         Ghi đúng nội dung <b>{bank.content}</b> để cửa hàng nhận ra tiền của bạn.
       </p>
     </div>
+  );
+}
+
+function CopyButton({ label, value }: { label: string; value: string }) {
+  const { openSnackbar } = useSnackbar();
+  const copy = async () => {
+    const ok = await copyText(value);
+    openSnackbar(ok ? { type: "success", text: `Đã chép ${label}` } : { type: "error", text: `Không chép được. ${value}` });
+  };
+  return (
+    <button type="button" className="icon-btn" aria-label={`Chép ${label}`} onClick={copy}>
+      <Icon name="copy" size={20} />
+    </button>
   );
 }
 

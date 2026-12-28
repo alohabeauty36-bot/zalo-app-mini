@@ -1,7 +1,7 @@
 import { useNavigate } from "zmp-ui";
 import { Heart, useFavorites } from "../favorites";
 import { useAddToCart } from "../tile";
-import { Loading, LoadError, loadCart, money, Notice, Photo, Screen, useLoad } from "../ui";
+import { Loading, LoadError, loadCart, Price, Notice, Photo, Screen, useLoad } from "../ui";
 
 export function FavoritesPage() {
   const navigate = useNavigate();
@@ -44,7 +44,7 @@ export function FavoritesPage() {
                     <Heart id={id} name={p?.name ?? "sản phẩm này"} />
                   </div>
                   <div className="line-tools">
-                    {p && <b className="price">{money(p.price)}</b>}
+                    {p && <Price of={p} />}
                     {p?.in_stock ? (
                       <button type="button" className="btn second small" onClick={() => addToCart(id)}>
                         Thêm vào giỏ

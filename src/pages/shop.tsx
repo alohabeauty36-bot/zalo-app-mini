@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "zmp-ui";
-import { getBanners, getPoints, type Banner, type Points, type ProductCard } from "../api";
+import { getBanners, getPoints, type Banner, type Points, type ProductCard, type Store } from "../api";
 import { Banners } from "../banners";
 import { lineClass, lineNames, lineOf, plain, useCatalog } from "../catalog";
 import { Icon } from "../icons";
@@ -18,6 +18,15 @@ let lastBanners: Banner[] | undefined;
 /** Đặt sẵn kệ sẽ hiện khi mở trang chủ. */
 export const openLine = (line: string) => {
   view = { line, word: "", scroll: 0 };
+};
+
+const shippingText = ({ shipping_fee, shipping_zones = [], free_ship_from }: Store) => {
+  const fees = [shipping_fee, ...shipping_zones.map((z) => z.fee)];
+  const low = Math.min(...fees);
+  const high = Math.max(...fees);
+  if (!high) return ", không tính phí giao";
+  if (free_ship_from) return `, miễn phí giao từ ${money(free_ship_from)}`;
+  return low === high ? `, phí ${money(low)} mọi đơn` : `, phí từ ${money(low)}`;
 };
 
 export function ShopPage() {
@@ -51,7 +60,7 @@ export function ShopPage() {
         <Logo src={store.data?.logo} waiting={store.loading} />
         <div>
           <h1>{store.data?.name || "Cửa hàng"}</h1>
-          <p>Giao tận nơi{store.data && (store.data.shipping_fee ? `, phí ${money(store.data.shipping_fee)} mọi đơn` : ", không tính phí giao")}</p>
+          <p>Giao tận nơi{store.data && shippingText(store.data)}</p>
         </div>
       </div>
       <label className="search">
