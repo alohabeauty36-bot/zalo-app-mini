@@ -1,11 +1,12 @@
 import { useNavigate, useSnackbar } from "zmp-ui";
 import { useCart } from "./cart";
 import { lineClass, lineOf, saleEnds, saleOff } from "./catalog";
+import { Photo } from "./components/Photo";
 import { Heart } from "./favorites";
+import { Price } from "./features/product/Price";
 import { Icon } from "./icons";
 import { flyToBag } from "./motion";
 import type { ProductCard } from "./services/api";
-import { Photo, Price } from "./ui";
 
 /** Bỏ vào giỏ rồi báo cho khách, kèm nút mở giỏ. */
 export function useAddToCart() {

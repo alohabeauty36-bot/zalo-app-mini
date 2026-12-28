@@ -2,12 +2,24 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSnackbar } from "zmp-ui";
 import { addressText, AddressFields, checkPlace, loadPlace } from "../address";
 import { cartKey, useCart } from "../cart";
+import { Field } from "../components/Field";
+import { Bones, Loading } from "../components/Loading";
+import { LoadError, PartError } from "../components/Notice";
+import { Row } from "../components/Row";
+import { Screen } from "../components/Screen";
+import { loadCart } from "../features/cart/cartLines";
+import { rewardValue, Ticket } from "../features/points/Ticket";
+import { firstOrder } from "../features/store/firstOrder";
+import { loadStore } from "../features/store/loadStore";
+import { feeText, shippingFee, zoneOf, zonesByProvince } from "../features/store/shipping";
+import { keepSeen, useLoad } from "../hooks/useLoad";
 import { Icon } from "../icons";
 import { FollowButton, useMember } from "../member";
 import { Count } from "../motion";
 import { ApiError, createOrder, getPoints, pay, type NewOrder, type Points } from "../services/api";
 import { cleanPhone, loadReceiver, saveReceiver, validPhone, WRONG_PHONE } from "../services/storage";
-import { Bones, feeText, Field, firstOrder, keepSeen, Loading, LoadError, loadCart, loadStore, messageOf, money, number, PartError, rewardValue, Row, Screen, shippingFee, Ticket, useLoad, zoneOf, zonesByProvince } from "../ui";
+import { messageOf } from "../utils/errors";
+import { money, number } from "../utils/format";
 
 const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 

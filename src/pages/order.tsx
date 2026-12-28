@@ -2,10 +2,22 @@ import QRCode from "qrcode";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
 import { cartKey } from "../cart";
+import { Bones } from "../components/Loading";
+import { LoadError } from "../components/Notice";
+import { Photo } from "../components/Photo";
+import { Row } from "../components/Row";
+import { Screen } from "../components/Screen";
+import { isOver, STATUS } from "../features/orders/status";
+import { useReorder } from "../features/orders/useReorder";
+import { rewardValue } from "../features/points/Ticket";
+import { loadStore } from "../features/store/loadStore";
+import { feeText } from "../features/store/shipping";
+import { useChat } from "../hooks/useChat";
+import { useLoad } from "../hooks/useLoad";
 import { Icon } from "../icons";
 import { getOrder, pay, type Order } from "../services/api";
 import { callStore, onPaymentDone } from "../services/zalo";
-import { Bones, feeText, isOver, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
+import { money, number } from "../utils/format";
 
 const paymentText = (o: Order) =>
   o.payment === "paid" ? "Đã thanh toán"

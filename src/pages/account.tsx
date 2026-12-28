@@ -1,11 +1,15 @@
 import { useNavigate } from "zmp-ui";
+import { MenuRow } from "../components/MenuRow";
+import { Screen } from "../components/Screen";
 import { useFavorites } from "../favorites";
+import { loadStore } from "../features/store/loadStore";
+import { useLoad } from "../hooks/useLoad";
 import { Icon } from "../icons";
 import { FollowButton, useMember } from "../member";
 import { getOrders, getPoints, type Order, type Points } from "../services/api";
 import { loadReceiver } from "../services/storage";
 import { callStore } from "../services/zalo";
-import { loadStore, MenuRow, number, Screen, useLoad } from "../ui";
+import { number } from "../utils/format";
 
 const SHORTCUTS: { id: string; name: string; statuses: Order["status"][] }[] = [
   { id: "cho-giao", name: "Chờ giao", statuses: ["new", "confirmed"] },
