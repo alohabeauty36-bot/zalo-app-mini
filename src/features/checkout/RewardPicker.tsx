@@ -3,7 +3,8 @@ import { Loading } from "../../components/Loading";
 import { PartError } from "../../components/Notice";
 import type { Points } from "../../services/api";
 import { number } from "../../utils/format";
-import { FollowButton, useMember } from "../member/MemberProvider";
+import { FollowButton } from "../member/FollowButton";
+import { useMember } from "../member/MemberProvider";
 import { Ticket } from "../points/Ticket";
 import type { usePoints } from "../points/usePoints";
 

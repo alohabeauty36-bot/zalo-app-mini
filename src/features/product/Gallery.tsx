@@ -2,7 +2,7 @@ import { Icon } from "../../components/Icon";
 import { Photo } from "../../components/Photo";
 import { useSlides } from "../../hooks/useSlides";
 import type { ProductCard } from "../../services/api";
-import { Heart } from "../favorites/FavoritesProvider";
+import { Heart } from "../favorites/Heart";
 import { cardOf } from "./catalog";
 import { useShare } from "./useShare";
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { cleanPhone, loadReceiver, validPhone, WRONG_PHONE } from "../../services/storage";
-import { addressText, checkPlace, loadPlace } from "../address/address";
+import { addressText, checkPlace, loadPlace } from "../address/places";
 
 type Form = { name: string; phone: string; address: string; note: string };
 export type ReceiverFormState = ReturnType<typeof useReceiverForm>;

@@ -7,7 +7,7 @@ import { callStore } from "../../services/zalo";
 import { money } from "../../utils/format";
 import { useMember } from "../member/MemberProvider";
 import { isOver, STATUS } from "../orders/status";
-import { loadStore } from "./loadStore";
+import { useStore } from "./useStore";
 
 const TOPICS = [
   ["Tư vấn chọn món", "Trà, cà phê, ngũ cốc hợp với bạn", "Nhờ cửa hàng tư vấn giúp mình chọn món."],
@@ -18,7 +18,7 @@ const TOPICS = [
 export function ContactPage() {
   const { known } = useMember();
   const chat = useChat();
-  const store = useLoad(loadStore, [], "store");
+  const store = useStore();
   // Đơn đang giao dở lên đầu cho nhanh. Không tải được thì vẫn còn các mục chung.
   const orders = useLoad<Order[]>(() => (known ? getOrders().then((r) => r.items) : Promise.resolve([])), [known]);
   const open = (orders.data ?? []).filter((o) => !isOver(o)).slice(0, 2);

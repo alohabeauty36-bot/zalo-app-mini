@@ -2,7 +2,7 @@ import { useNavigate } from "zmp-ui";
 import { Icon } from "../../components/Icon";
 import { Photo } from "../../components/Photo";
 import type { ProductCard } from "../../services/api";
-import { Heart } from "../favorites/FavoritesProvider";
+import { Heart } from "../favorites/Heart";
 import { lineClass, lineOf, saleEnds, saleOff } from "./catalog";
 import { Price } from "./Price";
 import { useAddToCart } from "./useAddToCart";

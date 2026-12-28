@@ -1,7 +1,8 @@
 import { useLocation, useNavigate } from "zmp-ui";
 import { Chips } from "../../components/Chips";
 import { Screen } from "../../components/Screen";
-import { Invite, useMember } from "../member/MemberProvider";
+import { Invite } from "../member/Invite";
+import { useMember } from "../member/MemberProvider";
 import { FILTERS } from "./orderFilters";
 import { OrderList } from "./OrderList";
 
