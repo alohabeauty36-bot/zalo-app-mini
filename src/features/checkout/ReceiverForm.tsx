@@ -1,6 +1,6 @@
 import { Field } from "../../components/Field";
 import type { Store } from "../../services/api";
-import { AddressFields } from "../address/address";
+import { AddressFields } from "../address/AddressFields";
 import type { Totals } from "../store/previewTotals";
 import { feeText } from "../store/shipping";
 import type { ReceiverFormState } from "./useReceiverForm";

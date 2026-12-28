@@ -1,5 +1,5 @@
 import { useLoad } from "../../hooks/useLoad";
-import { loadPlace } from "../address/address";
+import { loadPlace } from "../address/places";
 import { useMember } from "../member/MemberProvider";
 import { usePoints } from "../points/usePoints";
 import { firstOrder } from "../store/firstOrder";

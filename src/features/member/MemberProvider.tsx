@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useSnackbar } from "zmp-ui";
 import { read, write } from "../../services/storage";
-import { followStore, isRefused, readProfile } from "../../services/zalo";
+import { followStore, readProfile } from "../../services/zalo";
 
 /**
  * Khách vào xem hàng không cần đăng nhập. Chỉ đăng nhập khi khách bấm Quan tâm Zalo OA, hoặc bấm Đặt hàng.
@@ -57,40 +56,3 @@ export function MemberProvider({ children }: { children: ReactNode }) {
     </Context.Provider>
   );
 }
-
-/** Nút Quan tâm Zalo OA. Cạnh nút luôn có lời nói khách được gì, để khách biết lý do trước khi Zalo hỏi. */
-export function FollowButton({ secondary }: { secondary?: boolean }) {
-  const { follow } = useMember();
-  const { openSnackbar } = useSnackbar();
-  const [busy, setBusy] = useState(false);
-
-  const press = async () => {
-    setBusy(true);
-    try {
-      await follow();
-    } catch (e) {
-      openSnackbar(
-        isRefused(e)
-          ? { type: "info", text: "Bạn chưa quan tâm Zalo OA. Bạn vẫn xem và đặt hàng bình thường." }
-          : { type: "error", text: "Chưa quan tâm được Zalo OA. Mở ứng dụng trong Zalo trên điện thoại rồi thử lại.", duration: 5000 },
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <button type="button" className={secondary ? "btn second" : "btn"} disabled={busy} onClick={press}>
-      {busy ? "Đang chờ Zalo" : "Quan tâm Zalo OA"}
-    </button>
-  );
-}
-
-/** Tấm mời lớn, thay cho nội dung cần đăng nhập. */
-export const Invite = ({ title, text }: { title: string; text: string }) => (
-  <div className="invite">
-    <h2>{title}</h2>
-    <p>{text}</p>
-    <FollowButton />
-  </div>
-);
