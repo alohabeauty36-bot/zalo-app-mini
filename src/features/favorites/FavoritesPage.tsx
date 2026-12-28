@@ -7,7 +7,7 @@ import { useLoad } from "../../hooks/useLoad";
 import { cardOf } from "../product/catalog";
 import { loadProduct } from "../product/loadProduct";
 import { Price } from "../product/Price";
-import { useAddToCart } from "../product/ProductTile";
+import { useAddToCart } from "../product/useAddToCart";
 import { Heart, useFavorites } from "./FavoritesProvider";
 
 export function FavoritesPage() {
