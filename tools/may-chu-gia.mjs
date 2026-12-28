@@ -2,18 +2,27 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
-const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Nội thành Hà Nội", fee: 15000 }, { name: "Miền Nam", fee: 40000 }];
+const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Hà Nội", fee: 15000, provinces: ["01"] }, { name: "Miền Nam", fee: 40000, provinces: ["75", "79", "80", "82", "86", "91", "92", "96"] }];
+// KHU_VUC_CU=1 để thử với khu vực chưa xếp tỉnh thành: khách phải tự chọn khu vực.
+if (process.env.KHU_VUC_CU === "1") ZONES.forEach((z) => (z.provinces = undefined));
 const FIRST = { discount: 20000, min_goods: 150000 };
 const LINES = ["Trà", "Cà phê", "Bánh kẹo", ""]; // trống là chưa xếp danh mục
 const product = (n) => ({
   id: `SP${n}`, name: `${LINES[n % 4] || "Quà"} mẫu số ${n} gói 500g`, image: n % 5 ? `http://127.0.0.1:${PORT}/anh/${n}.svg` : "",
   price: 45000 + n * 5000, ...(!OLD_SERVER && { old_price: n % 4 === 1 ? 60000 + n * 5000 : null, sale_until: n % 8 === 1 ? new Date(Date.now() + n * 0.7 * 86400000).toISOString() : null }), in_stock: n !== 3, product_line: LINES[n % 4],
+  ...(!OLD_SERVER && combo(n)),
 });
+// SP1 và SP6 bán theo combo, loại 3 hộp của SP6 hết hàng. Giá bên ngoài là của loại rẻ nhất.
+function combo(n) {
+  if (n !== 1 && n !== 6) return { variant_name: "", variants: [] };
+  const variants = [[1, 89000, 55000], [2, 178000, 99000], [3, 267000, 145000]].map(([boxes, full, price]) => ({ id: n * 10 + boxes, name: `${boxes} Hộp`, price, old_price: full, sale_until: null, in_stock: n === 1 || boxes < 3 }));
+  return { price: 55000, old_price: 89000, sale_until: null, variant_name: "Combo", variants };
+}
 const products = Array.from({ length: 27 }, (_, i) => product(i + 1));
 const detail = (p) => ({
-  ...p, description: `Mô tả của ${p.name}.\n\nPha với 200 ml nước nóng.`, images: p.image ? [p.image, p.image] : [],
+  ...p, description: `Mô tả của ${p.name}.\n\nPha với 200 ml nước nóng.${p.id === "SP4" ? "\n\nĐoạn mô tả dài để thử nút Xem thêm, cửa hàng hay viết nhiều dòng như thế này.".repeat(8) : ""}`, images: p.image ? [p.image, p.image] : [],
   ingredients: "Thành phần mẫu", pack_spec: "Gói 500g", weight: "500g", brand: "", origin: "Việt Nam", shelf_life: "12 tháng", maker_name: "Cơ sở Mẫu", maker_address: "",
 });
 const rewards = [
@@ -39,7 +48,11 @@ function create(data) {
   const old = orders.find((o) => o.ref === data.ref);
   if (old) return [200, show(old)];
   if (!/^0\d{9}$/.test(data.receiver.phone)) return fail(422, "INVALID_INPUT", "Thông tin chưa đúng.", { fields: { "receiver.phone": ["Số điện thoại cần đủ 10 chữ số, bắt đầu bằng 0."] } });
-  const items = data.items.map((i) => ({ ...products.find((p) => p.id === i.product_id), ...i }));
+  const items = data.items.map((i) => {
+    const p = products.find((p) => p.id === i.product_id);
+    const v = p?.variants?.find((v) => (i.variant_id ? v.id === i.variant_id : v.in_stock));
+    return { ...p, ...(v && { price: v.price, in_stock: v.in_stock, name: `${p.name} (${v.name})`, variant_id: v.id }), ...i };
+  });
   const gone = items.find((i) => !i.in_stock);
   if (gone) return fail(409, "OUT_OF_STOCK", `${gone.name} không còn đủ số lượng bạn chọn. Giảm số lượng hoặc bỏ khỏi giỏ.`, { product_id: gone.id });
   const goods = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
@@ -50,12 +63,13 @@ function create(data) {
   points -= reward?.points ?? 0;
   const code = `DH${orders.length + 1001}`;
   const paid = goods - (reward?.discount ?? first);
-  const fee = OLD_SERVER ? FEE : paid >= FREE_FROM ? 0 : (ZONES.find((z) => z.name === data.zone)?.fee ?? FEE);
+  const zone = ZONES.find((z) => z.provinces?.includes(data.province)) ?? ZONES.find((z) => !z.provinces && z.name === data.zone);
+  const fee = OLD_SERVER ? FEE : paid >= FREE_FROM ? 0 : (zone?.fee ?? FEE);
   const total = paid + fee;
   const order = {
     ref: data.ref, code, created_at: new Date().toISOString(), status: "new", method: data.method, payment: "unpaid",
-    items: items.map(({ product_id, name, image, price, quantity }) => ({ product_id, name, image, price, quantity })),
-    shipping_fee: fee, total, ...(!OLD_SERVER && { zone: data.zone ?? "", carrier: "", tracking_code: "", cancel_reason: "" }), points: Math.floor(paid / 10000), points_used: reward?.points ?? 0,
+    items: items.map(({ product_id, variant_id, name, image, price, quantity }) => ({ product_id, variant_id, name, image, price, quantity })),
+    shipping_fee: fee, total, ...(!OLD_SERVER && { zone: zone?.name ?? "", carrier: "", tracking_code: "", cancel_reason: "" }), points: Math.floor(paid / 10000), points_used: reward?.points ?? 0,
     reward: reward ? { id: reward.id, name: reward.name, discount: reward.discount } : (first ? { id: 0, name: "Ưu đãi đơn đầu tiên", discount: first } : null), receiver: data.receiver, note: data.note,
     checkout: { amount: total, desc: `Đơn hàng ${code}`, item: [], extradata: "{}", method: "{}", mac: "mau" },
     bank: data.method === "bank" ? { bank: "Vietcombank", account_no: "0123456789", account_name: "CUA HANG MAU", content: code, qr: `MA QR MAU ${code} ${total}` } : null,

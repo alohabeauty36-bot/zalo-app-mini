@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSnackbar } from "zmp-ui";
 import { addressText, AddressFields, checkPlace, loadPlace } from "../address";
 import { ApiError, createOrder, getPoints, pay, type NewOrder, type Points } from "../api";
-import { useCart } from "../cart";
+import { cartKey, useCart } from "../cart";
 import { Icon } from "../icons";
 import { FollowButton, useMember } from "../member";
 import { Count } from "../motion";
 import { cleanPhone, loadReceiver, saveReceiver, validPhone, WRONG_PHONE } from "../storage";
-import { Bones, feeText, Field, firstOrder, keepSeen, Loading, LoadError, loadCart, loadStore, messageOf, money, number, PartError, rewardValue, Row, Screen, shippingFee, Ticket, useLoad } from "../ui";
+import { Bones, feeText, Field, firstOrder, keepSeen, Loading, LoadError, loadCart, loadStore, messageOf, money, number, PartError, rewardValue, Row, Screen, shippingFee, Ticket, useLoad, zoneOf, zonesByProvince } from "../ui";
 
 const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -35,7 +35,7 @@ export function CheckoutPage() {
   const [place, setPlace] = useState(loadPlace);
   const [keep, setKeep] = useState(true);
   const [method, setMethod] = useState<NewOrder["method"]>("cod");
-  const [zone, setZone] = useState<string>(); // chưa chọn là undefined, Nơi khác là chuỗi trống
+  const [picked, setPicked] = useState<string>(); // khu vực khách tự chọn: chưa chọn là undefined, Nơi khác là chuỗi trống
   const [rewardId, setRewardId] = useState<number>();
   const [allowed, setAllowed] = useState<number>(); // máy chủ báo số tiền giảm đúng cho đơn đầu tiên, 0 là không được giảm
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -61,6 +61,8 @@ export function CheckoutPage() {
   const first = reward ? 0 : (allowed ?? (offer && goods >= offer.min_goods ? offer.discount : 0));
   const paid = goods - (reward?.discount ?? first);
   const zones = store.shipping_zones ?? [];
+  const auto = zonesByProvince(store);
+  const zone = auto ? zoneOf(store, place.province) : picked;
   const fee = shippingFee(store, paid, zone);
   const askZone = zones.length > 0 && zone === undefined; // chưa chọn khu vực nên chưa biết phí
   const total = paid + (askZone ? 0 : fee);
@@ -81,7 +83,7 @@ export function CheckoutPage() {
     if (!receiver.name) wrong["receiver.name"] = "Điền tên người nhận hàng.";
     if (!validPhone(receiver.phone)) wrong["receiver.phone"] = WRONG_PHONE;
     Object.assign(wrong, checkPlace(place));
-    if (askZone) wrong.zone = "Chọn khu vực giao hàng để tính phí giao.";
+    if (!auto && askZone) wrong.zone = "Chọn khu vực giao hàng để tính phí giao.";
     setFields(wrong);
     if (Object.keys(wrong).length) {
       openSnackbar({ type: "error", text: Object.values(wrong)[0] });
@@ -89,7 +91,7 @@ export function CheckoutPage() {
     }
     setSending(true);
     try {
-      const order = await createOrder({ ref, method, items, receiver, note: form.note.trim(), ...(zone && { zone }), ...(reward && { reward_id: reward.id }), ...(first && { first_discount: first }) });
+      const order = await createOrder({ ref, method, items, receiver, note: form.note.trim(), province: place.province, ...(!auto && zone && { zone }), ...(reward && { reward_id: reward.id }), ...(first && { first_discount: first }) });
       ref = newRef();
       keepSeen(`order:${order.code}`, order);
       markOrdered();
@@ -140,14 +142,15 @@ export function CheckoutPage() {
           <Field label="Tên người nhận" autoComplete="name" {...input("name", "receiver.name", 100)} />
           <Field label="Số điện thoại" type="tel" autoComplete="tel" help="Dùng để giao hàng và liên hệ về đơn" {...input("phone", "receiver.phone", 15)} />
           <AddressFields value={place} errors={fields} old={form.address} onChange={setPlace} onErrors={setFields} />
-          {zones.length > 0 && (
+          {auto && zones.length > 0 && !askZone && <p className="hint">Phí giao hàng tới nơi này: {feeText(fee)}</p>}
+          {!auto && (
             <label className={`field${fields.zone ? " wrong" : ""}`}>
               Khu vực giao hàng
               <select
                 value={zone === undefined ? "?" : zone}
                 aria-invalid={!!fields.zone}
                 onChange={(e) => {
-                  setZone(e.target.value);
+                  setPicked(e.target.value);
                   setFields({ ...fields, zone: "" });
                 }}
               >
@@ -202,7 +205,7 @@ export function CheckoutPage() {
         <div className="card">
           <h2>Đơn của bạn</h2>
           {lines.map((l) => (
-            <Row key={l.product_id} className="dark" label={`${l.product?.name ?? "Sản phẩm không còn bán"} x ${l.quantity}`}>
+            <Row key={cartKey(l)} className="dark" label={`${l.product?.name ?? "Sản phẩm không còn bán"} x ${l.quantity}`}>
               {l.product && money(l.product.price * l.quantity)}
             </Row>
           ))}
@@ -216,7 +219,7 @@ export function CheckoutPage() {
               {rewardValue(first)}
             </Row>
           )}
-          <Row label="Phí giao hàng">{askZone && fee ? "Chọn khu vực để tính" : feeText(fee)}</Row>
+          <Row label={zone && fee ? `Phí giao hàng, ${zone}` : "Phí giao hàng"}>{askZone && fee ? `Chọn ${auto ? "tỉnh thành" : "khu vực"} để tính` : feeText(fee)}</Row>
         </div>
         <button type="button" className="link" onClick={() => navigate("/chinh-sach")}>
           Xem chính sách bán hàng và bảo mật

@@ -4,9 +4,12 @@ import { pop } from "./motion";
 import { read, write } from "./storage";
 
 type CartItem = NewOrder["items"][number];
+type CartKey = Pick<CartItem, "product_id" | "variant_id">;
+/** Hai loại của cùng một sản phẩm là hai dòng riêng trong giỏ. */
+export const cartKey = (i: CartKey) => `${i.product_id}|${i.variant_id ?? ""}`;
 type Cart = {
   items: CartItem[];
-  setQuantity: (productId: string, quantity: number) => void;
+  setQuantity: (item: CartKey, quantity: number) => void;
   /** Cộng thêm nhiều món. Trả câu báo khi có món vượt giới hạn của một đơn, "" là đã thêm hết. */
   add: (more: CartItem[]) => string;
   clear: () => void;
@@ -24,23 +27,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => write(KEY, items), [items]);
 
   /** Số lượng 0 là bỏ khỏi giỏ. */
-  const setQuantity = (product_id: string, quantity: number) =>
+  const setQuantity = ({ product_id, variant_id }: CartKey, quantity: number) =>
     setItems((old) => {
-      const item = { product_id, quantity: Math.min(quantity, MAX_QUANTITY) };
-      if (quantity <= 0) return old.filter((i) => i.product_id !== product_id);
-      return old.some((i) => i.product_id === product_id) ? old.map((i) => (i.product_id === product_id ? item : i)) : [...old, item];
+      const item = { product_id, variant_id, quantity: Math.min(quantity, MAX_QUANTITY) };
+      const key = cartKey(item);
+      if (quantity <= 0) return old.filter((i) => cartKey(i) !== key);
+      return old.some((i) => cartKey(i) === key) ? old.map((i) => (cartKey(i) === key ? item : i)) : [...old, item];
     });
 
   const add = (more: CartItem[]) => {
-    const next = new Map(items.map((i) => [i.product_id, i.quantity]));
+    const next = new Map(items.map((i) => [cartKey(i), i]));
     let problem = "";
-    for (const { product_id, quantity } of more) {
-      const now = next.get(product_id) ?? 0;
+    for (const { product_id, variant_id, quantity } of more) {
+      const key = cartKey({ product_id, variant_id });
+      const now = next.get(key)?.quantity ?? 0;
       if (!now && next.size >= MAX_PRODUCTS) problem = `Mỗi đơn tối đa ${MAX_PRODUCTS} sản phẩm khác nhau.`;
       else if (now + quantity > MAX_QUANTITY) problem = `Mỗi sản phẩm đặt tối đa ${MAX_QUANTITY}, trong giỏ đang có ${now}.`;
-      else next.set(product_id, now + quantity);
+      else next.set(key, { product_id, variant_id, quantity: now + quantity });
     }
-    setItems([...next].map(([product_id, quantity]) => ({ product_id, quantity })));
+    setItems([...next.values()]);
     return problem;
   };
 

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type InputHT
 import { configAppView, openChat, openPhone, openShareSheet } from "zmp-sdk/apis";
 import { Page, useNavigate, useSnackbar } from "zmp-ui";
 import { ApiError, getProduct, getStore, type Order, type Points, type ProductCard, type ProductDetail, type Store } from "./api";
-import { useCart } from "./cart";
-import { cardOf } from "./catalog";
+import { cartKey, useCart } from "./cart";
+import { cardOf, pick } from "./catalog";
 import { Icon, type IconName } from "./icons";
 import { calm } from "./motion";
 
@@ -52,24 +52,32 @@ export const loadStore = () =>
     throw e;
   }));
 
-export type CartLine = { product_id: string; quantity: number; product: ProductDetail | null };
+type Line = { product_id: string; variant_id?: number; quantity: number };
+export type CartLine = Line & { product: (ProductDetail & { variant_id?: number }) | null };
 
-/** Giá mới nhất của từng món. product trống là sản phẩm không còn bán. */
-export const loadCart = (items: { product_id: string; quantity: number }[]): Promise<CartLine[]> =>
-  Promise.all(
-    items.map(async (item) => ({
-      ...item,
-      product: await getProduct(encodeURIComponent(item.product_id)).catch((e) => {
-        if (e instanceof ApiError && e.code === "NOT_FOUND") return null;
-        throw e;
-      }),
-    })),
-  );
+/** Bản mới nhất của sản phẩm, null là không còn bán. */
+export const loadProduct = (id: string) =>
+  getProduct(encodeURIComponent(id)).catch((e) => {
+    if (e instanceof ApiError && e.code === "NOT_FOUND") return null;
+    throw e;
+  });
+
+/** Giá mới nhất của từng món, đúng loại khách chọn. product trống là không còn bán. */
+export const loadCart = async (items: Line[]): Promise<CartLine[]> => {
+  const ids = [...new Set(items.map((i) => i.product_id))]; // hai loại của một sản phẩm chỉ hỏi một lần
+  const found = new Map(await Promise.all(ids.map(async (id) => [id, await loadProduct(id)] as const)));
+  return items.map((item) => {
+    const product = found.get(item.product_id);
+    return { ...item, product: product ? pick(product, item.variant_id) : null };
+  });
+};
 
 /** Món để hiện trong lúc chờ loadCart: bản vừa hỏi, chưa có thì lấy ở trang chủ. undefined là chưa biết gì. */
-export const productOf = (lines: CartLine[] | undefined, id: string): ProductCard | null | undefined => {
-  const line = lines?.find((l) => l.product_id === id);
-  return line ? line.product : cardOf(id);
+export const productOf = (lines: CartLine[] | undefined, item: Line): ProductCard | null | undefined => {
+  const line = lines?.find((l) => cartKey(l) === cartKey(item));
+  if (line) return line.product;
+  const card = cardOf(item.product_id);
+  return card && pick(card, item.variant_id);
 };
 
 /** Mua lại: bỏ các món còn hàng của đơn cũ vào giỏ, theo giá đang bán. */
@@ -83,7 +91,7 @@ export function useReorder() {
     try {
       const lines = await loadCart(order.items);
       const left = lines.filter((l) => l.product?.in_stock);
-      const problem = left.length ? add(left.map(({ product_id, quantity }) => ({ product_id, quantity }))) : "";
+      const problem = left.length ? add(left.map(({ product_id, quantity, product }) => ({ product_id, variant_id: product?.variant_id, quantity }))) : "";
       if (left.length < lines.length || problem) {
         const text = problem || (left.length ? "Có món đã hết hàng nên chưa thêm vào giỏ." : "Các món trong đơn này đang hết hàng. Bạn xem món khác nhé.");
         openSnackbar({ type: "warning", text, duration: 5000 });
@@ -113,7 +121,7 @@ export function useShare() {
   return async (p: ProductCard) => {
     // Zalo bắt buộc có ảnh: món chưa có ảnh thì dùng logo cửa hàng.
     const thumbnail = p.image || (await loadStore().then((s) => s.logo, () => "")) || "";
-    const price = p.old_price ? `${money(p.price)}, giá gốc ${money(p.old_price)}` : money(p.price);
+    const price = `${manyPrices(p) ? "Từ " : ""}${money(p.price)}${p.old_price ? `, giá gốc ${money(p.old_price)}` : ""}`;
     try {
       await openShareSheet({ type: "zmp_deep_link", data: { title: p.name.slice(0, 100), description: price, thumbnail, path: `/san-pham/${encodeURIComponent(p.id)}` } });
     } catch (e) {
@@ -127,10 +135,10 @@ export const callStore = (phone: string) => void openPhone({ phoneNumber: phone 
 
 /**
  * Khung một màn hình: thanh tiêu đề dính trên đầu, nội dung cuộn, chân trang dính dưới.
- * head thay cho tiêu đề mặc định, side là nút bên phải tiêu đề. green: đầu trang màu xanh, chữ trắng.
+ * head thay cho tiêu đề mặc định. green: đầu trang màu xanh, chữ trắng.
  */
-export function Screen({ title, back, tabs = false, green = false, compact = false, head, side, footer, children }: {
-  title: string; back?: boolean | (() => void); tabs?: boolean; green?: boolean; compact?: boolean; head?: ReactNode; side?: ReactNode; footer?: ReactNode; children: ReactNode;
+export function Screen({ title, back, tabs = false, green = false, compact = false, head, footer, children }: {
+  title: string; back?: boolean | (() => void); tabs?: boolean; green?: boolean; compact?: boolean; head?: ReactNode; footer?: ReactNode; children: ReactNode;
 }) {
   const navigate = useNavigate();
   useEffect(() => {
@@ -150,7 +158,6 @@ export function Screen({ title, back, tabs = false, green = false, compact = fal
               </button>
             )}
             <h1>{title}</h1>
-            {side}
           </div>
         )}
       </header>
@@ -307,14 +314,22 @@ export function Field({ label, error, help, ...input }: { label: string; error?:
   );
 }
 
+/** Các loại khác giá nhau thì giá ở danh sách là giá thấp nhất. */
+const manyPrices = (p: ProductCard) => new Set(p.variants?.map((v) => v.price)).size > 1;
+
 /** Giá bán, kèm giá gốc gạch ngang khi đang giảm. */
 export const Price = ({ of: p }: { of: ProductCard }) => (
   <span className="price-now">
+    {manyPrices(p) && <small>Từ</small>}
     <b className={`price${p.old_price ? " on-sale" : ""}`}>{money(p.price)}</b>
     {!!p.old_price && <s aria-label={`Giá gốc ${money(p.old_price)}`}>{money(p.old_price)}</s>}
   </span>
 );
 
+/** Mọi khu vực giao đã xếp tỉnh thành, nên chọn tỉnh thành là biết phí. Không thì khách phải tự chọn khu vực. */
+export const zonesByProvince = (store: Store) => (store.shipping_zones ?? []).every((z) => z.provinces?.length);
+/** Tên khu vực giao của tỉnh thành, trống là nơi khác, undefined là khách chưa chọn tỉnh thành. */
+export const zoneOf = (store: Store, province: string) => (province ? (store.shipping_zones?.find((z) => z.provinces?.includes(province))?.name ?? "") : undefined);
 /** Phí giao để xem trước, cùng cách tính với máy chủ. goods: tiền hàng sau khi trừ voucher. */
 export const shippingFee = (store: Store, goods: number, zone = "") =>
   store.free_ship_from && goods >= store.free_ship_from ? 0 : (store.shipping_zones?.find((z) => z.name === zone)?.fee ?? store.shipping_fee);

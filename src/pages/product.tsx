@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "zmp-ui";
 import { getProduct, type ProductCard, type ProductDetail } from "../api";
-import { BagBadge, MAX_QUANTITY } from "../cart";
-import { cardOf, lineClass, lineOf, saleEnds } from "../catalog";
+import { MAX_QUANTITY } from "../cart";
+import { cardOf, lineClass, lineOf, pick, saleEnds } from "../catalog";
 import { Heart } from "../favorites";
 import { Icon } from "../icons";
 import { useAddToCart } from "../tile";
-import { Bones, Loading, LoadError, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useShare, useSlides } from "../ui";
+import { Bones, Loading, LoadError, money, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useShare, useSlides } from "../ui";
 import { openLine } from "./shop";
 
 export function ProductPage() {
@@ -16,7 +16,7 @@ export function ProductPage() {
   const card = data ?? (error ? undefined : cardOf(id));
   if (card) return <Detail key={id} card={card} full={data} />;
   return (
-    <Screen title="Sản phẩm" back>
+    <Screen title="Sản phẩm" back tabs>
       {error ? <LoadError error={error} onRetry={reload} /> : <Bones />}
     </Screen>
   );
@@ -28,6 +28,8 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
   const share = useShare();
   const addToCart = useAddToCart();
   const [quantity, setQuantity] = useState(1);
+  const [variantId, setVariantId] = useState<number>();
+  const chosen = pick(p, variantId) ?? pick(p)!; // loại vừa bị xóa thì về loại mặc định
   const { track, index, onScroll, show } = useSlides();
   const images = full?.images.length ? full.images : [p.image];
   const line = lineOf(p);
@@ -48,17 +50,12 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
     <Screen
       title="Sản phẩm"
       back
-      side={
-        <button type="button" className="icon-btn bag" aria-label="Xem giỏ hàng" data-bag onClick={() => navigate("/gio-hang", { animate: false })}>
-          <Icon name="bag" />
-          <BagBadge />
-        </button>
-      }
+      tabs
       footer={
-        p.in_stock ? (
+        chosen.in_stock ? (
           <>
             <Stepper value={quantity} max={MAX_QUANTITY} onChange={setQuantity} />
-            <button type="button" className="btn grow" onClick={(e) => addToCart(p.id, e.currentTarget, quantity) && setQuantity(1)}>
+            <button type="button" className="btn grow" onClick={(e) => addToCart(p.id, e.currentTarget, quantity, chosen.variant_id) && setQuantity(1)}>
               Thêm vào giỏ
             </button>
           </>
@@ -102,14 +99,25 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
         <div className="product-head">
           <span className="line-name">{line}</span>
           <h2>{p.name}</h2>
-          <Price of={p} />
-          {p.in_stock && saleEnds(p) && <span className="ends">Giá giảm: {saleEnds(p).toLowerCase()}</span>}
+          <Price of={chosen} />
+          {chosen.in_stock && saleEnds(chosen) && <span className="ends">Giá giảm: {saleEnds(chosen).toLowerCase()}</span>}
+          {!!p.variants?.length && (
+            <div className="variants" role="group" aria-label={p.variant_name || "Phân loại"}>
+              <span>{p.variant_name || "Phân loại"}</span>
+              {p.variants.map((v) => (
+                <button key={v.id} type="button" aria-pressed={v.id === chosen.variant_id} disabled={!v.in_stock} onClick={() => setVariantId(v.id)}>
+                  <b>{v.name}</b>
+                  <small>{v.in_stock ? money(v.price) : "Hết hàng"}</small>
+                </button>
+              ))}
+            </div>
+          )}
           {!p.in_stock && <span className="error">Tạm hết hàng, bạn xem món khác cùng kệ nhé.</span>}
         </div>
       </div>
       <div className="stack">
         {!full && <Loading />}
-        {full?.description && <div className="card prose arrive">{full.description}</div>}
+        {full?.description && <Description text={full.description} />}
         {details.length > 0 && (
           <div className="card specs arrive">
             <h2>Trên nhãn ghi gì</h2>
@@ -120,10 +128,41 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
             ))}
           </div>
         )}
-        <button type="button" className="btn second" onClick={() => chat(`Mình muốn hỏi về ${p.name}.`)}>
+        <button type="button" className="btn second" onClick={() => chat(`Mình muốn hỏi về ${chosen.name}.`)}>
           <Icon name="chat" size={20} /> Nhắn cửa hàng về món này
         </button>
       </div>
     </Screen>
+  );
+}
+
+/** Mô tả dài thì chỉ hiện vài dòng đầu, khách bấm Xem thêm mới mở hết. */
+function Description({ text }: { text: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const p = box.current!.firstElementChild!;
+    if (open) return;
+    const check = () => setLong(p.scrollHeight > p.clientHeight + 2);
+    check();
+    const watch = new ResizeObserver(check); // xoay máy hoặc font tải xong thì số dòng đổi
+    watch.observe(p);
+    return () => watch.disconnect();
+  }, [text, open]);
+  const toggle = () => {
+    setOpen(!open);
+    // Đang đọc ở cuối mà thu gọn thì đưa khách về đầu phần mô tả.
+    if (open) requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
+  };
+  return (
+    <div className="card about arrive" ref={box}>
+      <p className={`prose${open ? "" : " short"}${long && !open ? " faded" : ""}`}>{text}</p>
+      {long && (
+        <button type="button" aria-expanded={open} onClick={toggle}>
+          {open ? "Thu gọn" : "Xem thêm"} <Icon name="right" size={16} />
+        </button>
+      )}
+    </div>
   );
 }

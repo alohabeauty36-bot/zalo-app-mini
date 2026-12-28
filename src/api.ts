@@ -70,12 +70,15 @@ export type Page<T> = { page: number; total_pages: number; items: T[] };
 /**
  * logo: link ảnh, trống là chưa đặt. free_ship_from: tiền hàng được miễn phí giao, 0 là không có.
  * first_order: giảm cho đơn đầu tiên khi tiền hàng đạt min_goods, null là không có.
- * shipping_fee là phí cho nơi không có trong shipping_zones. Máy chủ bản cũ không có các trường có dấu ?.
+ * shipping_fee là phí cho nơi không có trong shipping_zones. provinces: mã các tỉnh thành của khu vực. Máy chủ bản cũ không có các trường có dấu ?.
  */
-export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number }[]; first_order?: { discount: number; min_goods: number } | null };
+export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number; provinces?: string[] }[]; first_order?: { discount: number; min_goods: number } | null };
 export type Category = { id: number; name: string };
-/** product_line: tên danh mục, trống là chưa xếp. old_price: giá gốc khi đang giảm, null là không giảm. sale_until: lúc hết giảm, null là chưa định. */
-export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; sale_until?: string | null; in_stock: boolean; product_line: string };
+/** Một phân loại (combo) của sản phẩm, giá riêng từng loại. */
+export type Variant = { id: number; name: string; price: number; old_price: number | null; sale_until: string | null; in_stock: boolean };
+/** product_line: tên danh mục, trống là chưa xếp. old_price: giá gốc khi đang giảm, null là không giảm. sale_until: lúc hết giảm, null là chưa định.
+ * variants: các loại để khách chọn, trống là bán một loại; khi đó price là giá loại rẻ nhất còn hàng. variant_name: tên nhóm, ví dụ Combo. */
+export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; sale_until?: string | null; in_stock: boolean; product_line: string; variant_name?: string; variants?: Variant[] };
 export type ProductDetail = ProductCard & {
   description: string; images: string[];
   ingredients: string; pack_spec: string; weight: string; brand: string; origin: string;
@@ -93,9 +96,10 @@ export type Points = {
 export type NewOrder = {
   ref: string;
   method: "cod" | "bank";
-  items: { product_id: string; quantity: number }[];
+  items: { product_id: string; variant_id?: number; quantity: number }[];
   receiver: { name: string; phone: string; address: string };
   note: string;
+  province?: string;
   zone?: string;
   reward_id?: number;
   first_discount?: number;
@@ -105,7 +109,7 @@ export type Order = {
   status: "new" | "confirmed" | "shipping" | "done" | "canceled";
   method: "cod" | "bank";
   payment: "unpaid" | "paid" | "refunded";
-  items: { product_id: string; name: string; image: string; price: number; quantity: number }[];
+  items: { product_id: string; variant_id?: number; name: string; image: string; price: number; quantity: number }[];
   shipping_fee: number; total: number;
   points: number; points_used: number; reward: { id: number; name: string; discount: number } | null;
   receiver: { name: string; phone: string; address: string }; note: string;

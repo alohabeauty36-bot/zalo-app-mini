@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "zmp-ui";
 import { getOrders, type Order } from "../api";
+import { cartKey } from "../cart";
 import { Invite, useMember } from "../member";
 import { Bones, Chips, isOver, keepSeen, LoadError, messageOf, money, Notice, Photo, Screen, StatusTag, useLoad, useReorder } from "../ui";
 
@@ -104,7 +105,7 @@ function OrderCard({ order: o }: { order: Order }) {
         </span>
         <span className="order-items">
           {o.items.slice(0, PICTURES).map((i) => (
-            <Photo key={i.product_id} src={i.image} />
+            <Photo key={cartKey(i)} src={i.image} />
           ))}
           <span>
             {o.items[0]?.name}
