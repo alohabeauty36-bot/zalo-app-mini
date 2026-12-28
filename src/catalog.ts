@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCategories, getProducts, type ProductCard } from "./api";
+import { getCategories, getProducts, type ProductCard } from "./services/api";
 
 // categories trống khi chưa hỏi xong, hoặc máy chủ bản cũ chưa có API danh mục.
 type Catalog = { categories: string[]; items: ProductCard[]; page: number; total: number; error?: unknown };

@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "zmp-ui";
-import { getProduct, type ProductCard, type ProductDetail } from "../api";
 import { MAX_QUANTITY } from "../cart";
 import { cardOf, lineClass, lineOf, pick, saleEnds } from "../catalog";
 import { Heart } from "../favorites";
 import { Icon } from "../icons";
+import { getProduct, type ProductCard, type ProductDetail } from "../services/api";
 import { useAddToCart } from "../tile";
 import { Bones, Loading, LoadError, money, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useShare, useSlides } from "../ui";
 import { openLine } from "./shop";

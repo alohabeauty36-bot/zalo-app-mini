@@ -1,11 +1,11 @@
 import QRCode from "qrcode";
 import { useEffect, useState, type CSSProperties } from "react";
-import { events, EventName } from "zmp-sdk/apis";
 import { useLocation, useNavigate, useParams, useSnackbar } from "zmp-ui";
-import { getOrder, pay, type Order } from "../api";
 import { cartKey } from "../cart";
 import { Icon } from "../icons";
-import { Bones, callStore, feeText, isOver, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
+import { getOrder, pay, type Order } from "../services/api";
+import { callStore, onPaymentDone } from "../services/zalo";
+import { Bones, feeText, isOver, LoadError, loadStore, money, number, Photo, rewardValue, Row, Screen, STATUS, useChat, useLoad, useReorder } from "../ui";
 
 const paymentText = (o: Order) =>
   o.payment === "paid" ? "Đã thanh toán"
@@ -46,9 +46,9 @@ export function OrderPage() {
         reload();
       }, 10000);
     };
-    events.on(EventName.PaymentDone, done);
+    const stop = onPaymentDone(done);
     return () => {
-      events.off(EventName.PaymentDone, done);
+      stop();
       clearTimeout(timer);
     };
   }, [reload]);

@@ -1,7 +1,7 @@
 import { useNavigate } from "zmp-ui";
-import { getPoints } from "../api";
 import { Invite, useMember } from "../member";
 import { Count } from "../motion";
+import { getPoints } from "../services/api";
 import { Bones, LoadError, money, number, Screen, Ticket, useLoad } from "../ui";
 
 export function PointsPage() {

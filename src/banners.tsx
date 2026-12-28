@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "zmp-ui";
-import type { Banner } from "./api";
 import { calm } from "./motion";
+import type { Banner } from "./services/api";
 import { useSlides } from "./ui";
 
 const EVERY = 4000;

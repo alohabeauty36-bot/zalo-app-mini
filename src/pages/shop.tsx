@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "zmp-ui";
-import { getBanners, getBestSellers, getPoints, type Banner, type Points, type ProductCard, type Store } from "../api";
 import { Banners } from "../banners";
 import { lineClass, lineNames, lineOf, onSale, plain, SALE, useCatalog } from "../catalog";
 import { Icon } from "../icons";
 import ownLogo from "../logo.png";
 import { useMember } from "../member";
+import { getBanners, getBestSellers, getPoints, type Banner, type Points, type ProductCard, type Store } from "../services/api";
 import { ProductTile } from "../tile";
 import { Chips, firstOrder, isClosed, Loading, LoadError, loadStore, messageOf, money, Notice, number, PartError, Screen, useLoad } from "../ui";
 

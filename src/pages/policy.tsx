@@ -1,5 +1,6 @@
 import { Icon } from "../icons";
-import { callStore, loadStore, Row, Screen, useLoad } from "../ui";
+import { callStore } from "../services/zalo";
+import { loadStore, Row, Screen, useLoad } from "../ui";
 
 export function PolicyPage() {
   const { data: store } = useLoad(loadStore);

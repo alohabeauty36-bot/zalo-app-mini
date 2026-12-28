@@ -2,8 +2,9 @@
 
 React 18, TypeScript, Vite 5 (plugin của Zalo chưa hỗ trợ bản mới hơn), `zmp-ui`, `zmp-sdk`. Máy chủ ở repo `api_products`, chỉ dùng API `/v1/store`. Cách tải lên Zalo: README.md.
 
-- Hợp đồng API, luồng mua hàng và quy định Zalo: `docs/ZALO_MINI_APP.md`, chép từ `api_products`. Đổi API thì sửa cả hai repo. `src/api.ts` phải giống mục 4 của tài liệu. App phải chạy được với máy chủ bản cũ (`MAY_CHU_CU=1`).
-- Giỏ hàng, yêu thích, thông tin nhận hàng chỉ lưu trên điện thoại khách, đọc ghi qua `src/storage.ts`.
+- Hợp đồng API, luồng mua hàng và quy định Zalo: `docs/ZALO_MINI_APP.md`, chép từ `api_products`. Đổi API thì sửa cả hai repo. `src/services/api.ts` phải giống mục 4 của tài liệu. App phải chạy được với máy chủ bản cũ (`MAY_CHU_CU=1`).
+- Chỉ các file trong `src/services` được gọi `zmp-sdk`: `api.ts` (máy chủ, đăng nhập, thanh toán), `zalo.ts` (chat, gọi, chia sẻ, quan tâm OA), `storage.ts` (bộ nhớ điện thoại). Dùng thêm hàm nào của Zalo thì thêm bản giả lập ở `tools/zalo-thu.ts`.
+- Giỏ hàng, yêu thích, thông tin nhận hàng chỉ lưu trên điện thoại khách, đọc ghi qua `src/services/storage.ts`.
 - Giao diện, chú thích, commit, tài liệu: tiếng Việt. Người dùng không rành kỹ thuật, câu báo lỗi phải nói được cách xử lý.
 - Xem hàng không cần đăng nhập. Chỉ đăng nhập khi khách bấm Quan tâm Zalo OA hoặc Đặt hàng (`src/member.tsx`): màn hình nào gọi `getPoints`, `getOrders` phải kiểm tra `followed`, `known` trước. Không quan tâm vẫn phải đặt hàng được, theo bài tổng hợp của bên thứ ba thì Zalo không cho ép quan tâm.
 - Địa chỉ nhận hàng theo địa giới hai cấp (`src/address.tsx`): tỉnh thành, xã phường, số nhà, ghép thành một dòng khi gửi. Danh sách ở `src/dia-gioi.json`, tạo bằng `tools/cap-nhat-dia-gioi.mjs`, không sửa tay.

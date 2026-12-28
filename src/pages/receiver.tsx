@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSnackbar } from "zmp-ui";
 import { addressText, AddressFields, checkPlace, loadPlace, NO_PLACE } from "../address";
-import { cleanPhone, loadReceiver, saveReceiver, validPhone, WRONG_PHONE } from "../storage";
+import { cleanPhone, loadReceiver, saveReceiver, validPhone, WRONG_PHONE } from "../services/storage";
 import { Field, Screen } from "../ui";
 
 export function ReceiverPage() {
