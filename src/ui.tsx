@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
-import { configAppView, openChat, openPhone } from "zmp-sdk/apis";
+import { configAppView, openChat, openPhone, openShareSheet } from "zmp-sdk/apis";
 import { Page, useNavigate, useSnackbar } from "zmp-ui";
 import { ApiError, getProduct, getStore, type Order, type Points, type ProductCard, type ProductDetail, type Store } from "./api";
 import { useCart } from "./cart";
@@ -105,6 +105,22 @@ export function useChat() {
     openChat({ type: "oa", id: import.meta.env.VITE_OA_ID, ...(message && { message }) }).catch(() =>
       openSnackbar({ type: "error", text: "Chưa mở được khung chat. Mở ứng dụng trong Zalo trên điện thoại, hoặc gọi cho cửa hàng.", duration: 5000 }),
     );
+}
+
+/** Mở bảng chia sẻ của Zalo. Người nhận bấm vào thì mở đúng món này trong Mini App. */
+export function useShare() {
+  const { openSnackbar } = useSnackbar();
+  return async (p: ProductCard) => {
+    // Zalo bắt buộc có ảnh: món chưa có ảnh thì dùng logo cửa hàng.
+    const thumbnail = p.image || (await loadStore().then((s) => s.logo, () => "")) || "";
+    const price = p.old_price ? `${money(p.price)}, giá gốc ${money(p.old_price)}` : money(p.price);
+    try {
+      await openShareSheet({ type: "zmp_deep_link", data: { title: p.name.slice(0, 100), description: price, thumbnail, path: `/san-pham/${encodeURIComponent(p.id)}` } });
+    } catch (e) {
+      if ((e as { code?: number })?.code === -201) return; // khách tự đóng bảng chia sẻ
+      openSnackbar({ type: "error", text: "Chưa mở được phần chia sẻ. Mở ứng dụng trong Zalo trên điện thoại, hoặc cập nhật Zalo rồi thử lại.", duration: 5000 });
+    }
+  };
 }
 
 export const callStore = (phone: string) => void openPhone({ phoneNumber: phone }).catch(() => {});
@@ -302,6 +318,12 @@ export const Price = ({ of: p }: { of: ProductCard }) => (
 /** Phí giao để xem trước, cùng cách tính với máy chủ. goods: tiền hàng sau khi trừ voucher. */
 export const shippingFee = (store: Store, goods: number, zone = "") =>
   store.free_ship_from && goods >= store.free_ship_from ? 0 : (store.shipping_zones?.find((z) => z.name === zone)?.fee ?? store.shipping_fee);
+/**
+ * Ưu đãi đơn đầu tiên khách này còn dùng được, để giới thiệu và xem trước. Máy chủ mới là nơi quyết định khi đặt.
+ * Đã quan tâm OA thì theo máy chủ; chưa đăng nhập thì coi là còn khi chưa đặt đơn nào trên máy này.
+ */
+export const firstOrder = (store: Store | undefined, { followed, known }: { followed: boolean; known: boolean }, points?: Points | null) =>
+  (followed ? points?.first_order : !known) ? (store?.first_order ?? null) : null;
 export const feeText = (fee: number) => (fee ? money(fee) : "Miễn phí");
 
 export function Stepper({ value, max, onChange }: { value: number; max: number; onChange: (value: number) => void }) {

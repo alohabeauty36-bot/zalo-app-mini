@@ -52,6 +52,8 @@ export const getProduct = (id: string) => call<ProductDetail>("GET", `/store/pro
 export const getBanners = () => call<{ items: Banner[] }>("GET", "/store/banners");
 /** Menu trang chủ, đúng thứ tự cửa hàng đặt. Máy chủ bản cũ chưa có API này thì trả lỗi. */
 export const getCategories = () => call<{ items: Category[] }>("GET", "/store/categories");
+/** Món bán nhiều nhất, còn hàng. Máy chủ bản cũ chưa có API này thì trả lỗi, trang chủ tự ẩn kệ. */
+export const getBestSellers = () => call<{ items: ProductCard[] }>("GET", "/store/best-sellers");
 export const getPoints = () => callAsBuyer<Points>("GET", "/store/points");
 /** status: các trạng thái cách nhau dấu phẩy, trống là mọi đơn. */
 export const getOrders = (page = 1, status = "") =>
@@ -67,12 +69,13 @@ export const pay = (checkout: Checkout) => CheckoutSDK.createOrder(checkout);
 export type Page<T> = { page: number; total_pages: number; items: T[] };
 /**
  * logo: link ảnh, trống là chưa đặt. free_ship_from: tiền hàng được miễn phí giao, 0 là không có.
+ * first_order: giảm cho đơn đầu tiên khi tiền hàng đạt min_goods, null là không có.
  * shipping_fee là phí cho nơi không có trong shipping_zones. Máy chủ bản cũ không có các trường có dấu ?.
  */
-export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number }[] };
+export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number }[]; first_order?: { discount: number; min_goods: number } | null };
 export type Category = { id: number; name: string };
-/** product_line: tên danh mục, trống là chưa xếp. old_price: giá gốc khi đang giảm, null là không giảm. */
-export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; in_stock: boolean; product_line: string };
+/** product_line: tên danh mục, trống là chưa xếp. old_price: giá gốc khi đang giảm, null là không giảm. sale_until: lúc hết giảm, null là chưa định. */
+export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; sale_until?: string | null; in_stock: boolean; product_line: string };
 export type ProductDetail = ProductCard & {
   description: string; images: string[];
   ingredients: string; pack_spec: string; weight: string; brand: string; origin: string;
@@ -82,8 +85,9 @@ export type Banner = {
   id: number; image: string; alt: string;
   link: { type: "product" | "line" | "points" | "none"; value: string };
 };
+/** first_order: tài khoản này còn được ưu đãi đơn đầu tiên. */
 export type Points = {
-  points: number; point_spend: number;
+  points: number; point_spend: number; first_order?: boolean;
   rewards: { id: number; name: string; points: number; discount: number; in_stock: boolean }[];
 };
 export type NewOrder = {
@@ -94,6 +98,7 @@ export type NewOrder = {
   note: string;
   zone?: string;
   reward_id?: number;
+  first_discount?: number;
 };
 export type Order = {
   code: string; created_at: string;

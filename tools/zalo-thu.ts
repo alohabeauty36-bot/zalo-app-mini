@@ -35,6 +35,10 @@ export async function openPhone({ phoneNumber }: { phoneNumber: string }) {
   alert(`Giả lập Zalo: gọi ${phoneNumber}.`);
 }
 
+export async function openShareSheet({ data }: { data: { title: string; description: string; path: string } }) {
+  alert(`Giả lập Zalo: bảng chia sẻ.\n\n${data.title}\n${data.description}\nMở: ${data.path}`);
+}
+
 export const configAppView = async () => {};
 
 export const CheckoutSDK = {

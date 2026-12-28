@@ -40,6 +40,8 @@ Câu trả lời được lưu trên máy, lần sau chỉ cần bấm Enter.
 | Bấm Quan tâm Zalo OA báo chưa quan tâm được | Zalo chưa duyệt quyền **Yêu cầu theo dõi Official Account**, OA chưa liên kết với ứng dụng, hoặc sai ID của Zalo OA |
 | Bấm Nhắn tin mà không mở được khung chat | Sai ID của Zalo OA, hoặc đang xem trên máy tính. Khung chat chỉ mở trong ứng dụng Zalo |
 | Trang chủ không có banner, logo không đổi | Chưa đặt ở trang quản trị (**Bán lẻ → Banner**, **Bán lẻ → Cài đặt cửa hàng → Link logo**), ảnh trên Drive chưa chia sẻ cho Bất kỳ ai có đường liên kết, hoặc máy chủ chưa cập nhật bản mới |
+| Bấm nút chia sẻ mà không mở được | Đang xem trên máy tính, hoặc Zalo trên điện thoại quá cũ. Cập nhật Zalo rồi thử lại |
+| Không thấy ưu đãi đơn đầu tiên hay kệ Bán chạy | Chưa đặt mức giảm ở **Bán lẻ → Cài đặt cửa hàng**, chưa đủ 3 món có đơn đã xác nhận, hoặc máy chủ chưa cập nhật bản mới |
 | Bấm Đặt hàng, có đơn nhưng không mở được màn hình thanh toán | Sai **Private Key**, hoặc chưa thêm COD, chuyển khoản trong Checkout SDK |
 
 ## Khi nào khách đăng nhập
@@ -73,4 +75,4 @@ Không có access token thử thì trình duyệt máy tính không có nút Qua
 - `src/ui.tsx`: phần dùng chung (tải dữ liệu, khung màn hình, báo lỗi). `src/cart.tsx`: giỏ hàng. `src/member.tsx`: quan tâm Zalo OA và đăng nhập. `src/catalog.ts`: danh sách sản phẩm, kệ hàng, tìm kiếm. `src/favorites.tsx`: yêu thích. `src/storage.ts`: đọc ghi bộ nhớ trên điện thoại. `src/motion.tsx`: hiệu ứng chuyển màn hình, bay vào giỏ, số chạy. Mỗi màn hình một file trong `src/pages`.
 - Logo ở đầu trang chủ đặt ở trang quản trị. `src/logo.png` là logo dự phòng khi chưa đặt hoặc không tải được.
 - Màu và khoảng cách ở `src/app.css`. Font Phudu và Be Vietnam Pro (giấy phép OFL) đóng gói cùng app, khai ở `src/fonts.css`.
-- `MAY_CHU_CU=1 npm run may-chu-gia` để thử app với máy chủ bản cũ, chưa có banner, logo, lọc và đếm đơn.
+- `MAY_CHU_CU=1 npm run may-chu-gia` để thử app với máy chủ bản cũ, chưa có banner, logo, lọc và đếm đơn, ưu đãi đơn đầu tiên, kệ Bán chạy.

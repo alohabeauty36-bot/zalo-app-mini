@@ -139,7 +139,7 @@ export function OrderPage() {
           ))}
           <div className="totals">
             {order.reward && (
-              <Row className="gift" label={`${order.reward.name} (${number(order.points_used)} điểm)`}>
+              <Row className="gift" label={order.points_used ? `${order.reward.name} (${number(order.points_used)} điểm)` : order.reward.name}>
                 {rewardValue(order.reward.discount)}
               </Row>
             )}

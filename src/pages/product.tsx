@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useNavigate, useParams } from "zmp-ui";
 import { getProduct, type ProductCard, type ProductDetail } from "../api";
 import { BagBadge, MAX_QUANTITY } from "../cart";
-import { cardOf, lineClass, lineOf } from "../catalog";
+import { cardOf, lineClass, lineOf, saleEnds } from "../catalog";
 import { Heart } from "../favorites";
 import { Icon } from "../icons";
 import { useAddToCart } from "../tile";
-import { Bones, Loading, LoadError, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useSlides } from "../ui";
+import { Bones, Loading, LoadError, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useShare, useSlides } from "../ui";
 import { openLine } from "./shop";
 
 export function ProductPage() {
@@ -25,6 +25,7 @@ export function ProductPage() {
 function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) {
   const navigate = useNavigate();
   const chat = useChat();
+  const share = useShare();
   const addToCart = useAddToCart();
   const [quantity, setQuantity] = useState(1);
   const { track, index, onScroll, show } = useSlides();
@@ -92,11 +93,17 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
             </div>
           )}
           <Heart id={p.id} name={p.name} />
+          <button type="button" className="heart share" aria-label={`Chia sẻ ${p.name}`} onClick={() => share(p)}>
+            <span>
+              <Icon name="share" size={20} />
+            </span>
+          </button>
         </div>
         <div className="product-head">
           <span className="line-name">{line}</span>
           <h2>{p.name}</h2>
           <Price of={p} />
+          {p.in_stock && saleEnds(p) && <span className="ends">Giá giảm: {saleEnds(p).toLowerCase()}</span>}
           {!p.in_stock && <span className="error">Tạm hết hàng, bạn xem món khác cùng kệ nhé.</span>}
         </div>
       </div>

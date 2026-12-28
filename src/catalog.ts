@@ -65,6 +65,22 @@ export const lineNames = ({ categories, items }: Pick<Catalog, "categories" | "i
 /** Lớp CSS mang màu của kệ. Danh mục cửa hàng tự đặt dùng chung màu với kệ Khác. */
 export const lineClass = (line: string) => `line-${LINES[line] ?? "khac"}`;
 
+/** Mục Đang giảm giá trong menu. Có dấu * để không trùng tên danh mục cửa hàng tự đặt. */
+export const SALE = "*giam-gia";
+export const saleOff = (p: ProductCard) => (p.old_price ? Math.round((1 - p.price / p.old_price) * 100) : 0);
+/** Món đang giảm và còn hàng, giảm nhiều đứng trước. */
+export const onSale = (items: ProductCard[]) => items.filter((p) => p.old_price && p.in_stock).sort((a, b) => saleOff(b) - saleOff(a));
+
+const DAY = 86400000;
+/** Còn giảm giá tới khi nào: gần hết thì đếm ngày, còn lâu thì ghi ngày. Trống khi cửa hàng chưa định ngày. */
+export const saleEnds = ({ sale_until }: ProductCard) => {
+  if (!sale_until) return "";
+  const end = new Date(sale_until);
+  const days = Math.ceil((end.getTime() - Date.now()) / DAY);
+  if (days < 1) return "";
+  return days === 1 ? "Chỉ còn hôm nay" : days <= 7 ? `Còn ${days} ngày` : `Đến ${end.toLocaleDateString("vi-VN", { day: "numeric", month: "numeric" })}`;
+};
+
 /** Bỏ dấu để gõ "tra sen" vẫn ra "Trà sen". */
 export const plain = (text: string) =>
   text

@@ -2,13 +2,14 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Nội thành Hà Nội", fee: 15000 }, { name: "Miền Nam", fee: 40000 }];
+const FIRST = { discount: 20000, min_goods: 150000 };
 const LINES = ["Trà", "Cà phê", "Bánh kẹo", ""]; // trống là chưa xếp danh mục
 const product = (n) => ({
   id: `SP${n}`, name: `${LINES[n % 4] || "Quà"} mẫu số ${n} gói 500g`, image: n % 5 ? `http://127.0.0.1:${PORT}/anh/${n}.svg` : "",
-  price: 45000 + n * 5000, ...(!OLD_SERVER && { old_price: n % 4 === 1 ? 60000 + n * 5000 : null }), in_stock: n !== 3, product_line: LINES[n % 4],
+  price: 45000 + n * 5000, ...(!OLD_SERVER && { old_price: n % 4 === 1 ? 60000 + n * 5000 : null, sale_until: n % 8 === 1 ? new Date(Date.now() + n * 0.7 * 86400000).toISOString() : null }), in_stock: n !== 3, product_line: LINES[n % 4],
 });
 const products = Array.from({ length: 27 }, (_, i) => product(i + 1));
 const detail = (p) => ({
@@ -31,6 +32,7 @@ let points = 120;
 
 const fail = (status, code, message, extra = {}) => [status, { error: { code, message, ...extra } }];
 const page = (list, n) => [200, { page: n, total_pages: Math.max(1, Math.ceil(list.length / 20)), items: list.slice((n - 1) * 20, n * 20) }];
+const isFirst = () => !OLD_SERVER && !orders.some((o) => o.status !== "canceled");
 const show = ({ ref, ...o }) => o;
 
 function create(data) {
@@ -43,16 +45,18 @@ function create(data) {
   const goods = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const reward = rewards.find((r) => r.id === data.reward_id) ?? null;
   if (reward && (reward.points > points || reward.discount >= goods)) return fail(409, "REWARD_UNAVAILABLE", "Bạn chưa đủ điểm để đổi món này. Chọn món ít điểm hơn hoặc đặt hàng không đổi điểm.");
+  const first = !reward && isFirst() && goods >= FIRST.min_goods ? FIRST.discount : 0;
+  if ((data.first_discount ?? 0) > first) return fail(409, "FIRST_ORDER_CHANGED", "Đơn này không dùng được ưu đãi đơn đầu tiên, vì tài khoản Zalo này đã từng đặt hàng hoặc ưu đãi vừa thay đổi. Xem lại tổng tiền rồi bấm Đặt hàng lần nữa.", { first_discount: first });
   points -= reward?.points ?? 0;
   const code = `DH${orders.length + 1001}`;
-  const paid = goods - (reward?.discount ?? 0);
+  const paid = goods - (reward?.discount ?? first);
   const fee = OLD_SERVER ? FEE : paid >= FREE_FROM ? 0 : (ZONES.find((z) => z.name === data.zone)?.fee ?? FEE);
   const total = paid + fee;
   const order = {
     ref: data.ref, code, created_at: new Date().toISOString(), status: "new", method: data.method, payment: "unpaid",
     items: items.map(({ product_id, name, image, price, quantity }) => ({ product_id, name, image, price, quantity })),
     shipping_fee: fee, total, ...(!OLD_SERVER && { zone: data.zone ?? "", carrier: "", tracking_code: "", cancel_reason: "" }), points: Math.floor(paid / 10000), points_used: reward?.points ?? 0,
-    reward: reward && { id: reward.id, name: reward.name, discount: reward.discount }, receiver: data.receiver, note: data.note,
+    reward: reward ? { id: reward.id, name: reward.name, discount: reward.discount } : (first ? { id: 0, name: "Ưu đãi đơn đầu tiên", discount: first } : null), receiver: data.receiver, note: data.note,
     checkout: { amount: total, desc: `Đơn hàng ${code}`, item: [], extradata: "{}", method: "{}", mac: "mau" },
     bank: data.method === "bank" ? { bank: "Vietcombank", account_no: "0123456789", account_name: "CUA HANG MAU", content: code, qr: `MA QR MAU ${code} ${total}` } : null,
   };
@@ -72,9 +76,10 @@ function listOrders(query) {
 
 function answer(method, path, query, data, token) {
   const id = decodeURIComponent(path.split("/").pop());
-  if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: FEE, ...(!OLD_SERVER && { free_ship_from: FREE_FROM, shipping_zones: ZONES }) }];
+  if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: FEE, ...(!OLD_SERVER && { free_ship_from: FREE_FROM, shipping_zones: ZONES, first_order: FIRST }) }];
   if (path === "/v1/store/banners" && !OLD_SERVER) return [200, { items: banners }];
   if (path === "/v1/store/categories" && !OLD_SERVER) return [200, { items: ["Bánh kẹo", "Trà", "Cà phê"].map((name, i) => ({ id: i + 1, name })) }];
+  if (path === "/v1/store/best-sellers" && !OLD_SERVER) return [200, { items: [7, 2, 12, 5].map((n) => products[n - 1]) }];
   if (path === "/v1/store/products") return page(products, Number(query.get("page") ?? 1));
   if (path.startsWith("/v1/store/products/")) {
     const found = products.find((p) => p.id === id);
@@ -82,7 +87,7 @@ function answer(method, path, query, data, token) {
   }
   if (path === "/v1/store/login") return [200, { token: "phien-mau" }];
   if (token !== "Bearer phien-mau") return fail(401, "TOKEN_INVALID", "Phiên đã hết hạn.");
-  if (path === "/v1/store/points") return [200, { points, point_spend: 10000, rewards }];
+  if (path === "/v1/store/points") return [200, { points, point_spend: 10000, ...(!OLD_SERVER && { first_order: isFirst() }), rewards }];
   if (path === "/v1/store/orders") return method === "POST" ? create(data) : listOrders(query);
   const order = orders.find((o) => o.code === id);
   return order ? [200, show(order)] : fail(404, "NOT_FOUND", "Không tìm thấy đơn này trong tài khoản Zalo của bạn.");
