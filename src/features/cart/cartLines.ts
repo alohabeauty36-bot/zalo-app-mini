@@ -16,6 +16,9 @@ export const loadCart = async (items: Line[]): Promise<CartLine[]> => {
   });
 };
 
+/** Tiền hàng trước khi giảm. Món không còn bán thì không tính. */
+export const goodsOf = (lines: { product?: ProductCard | null; quantity: number }[]) => lines.reduce((sum, l) => sum + (l.product?.price ?? 0) * l.quantity, 0);
+
 /** Món để hiện trong lúc chờ loadCart: bản vừa hỏi, chưa có thì lấy ở trang chủ. undefined là chưa biết gì. */
 export const productOf = (lines: CartLine[] | undefined, item: Line): ProductCard | null | undefined => {
   const line = lines?.find((l) => cartKey(l) === cartKey(item));

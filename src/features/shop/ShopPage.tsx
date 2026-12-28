@@ -7,12 +7,13 @@ import { LoadError, Notice, PartError } from "../../components/Notice";
 import { Screen } from "../../components/Screen";
 import { useLoad } from "../../hooks/useLoad";
 import ownLogo from "../../logo.png";
-import { getBanners, getBestSellers, getPoints, type Banner, type Points, type ProductCard, type Store } from "../../services/api";
+import { getBanners, getBestSellers, type Banner, type ProductCard, type Store } from "../../services/api";
 import { isClosed, messageOf } from "../../utils/errors";
 import { money, number } from "../../utils/format";
 import { useMember } from "../member/MemberProvider";
 import { lineClass, lineNames, lineOf, onSale, plain, SALE, useCatalog } from "../product/catalog";
 import { ProductTile } from "../product/ProductTile";
+import { usePoints } from "../points/usePoints";
 import { firstOrder } from "../store/firstOrder";
 import { loadStore } from "../store/loadStore";
 import { Banners } from "./Banners";
@@ -47,7 +48,7 @@ export function ShopPage() {
   const { categories, items, page, done, error, reload } = useCatalog();
   // Lỗi hoặc máy chủ chưa có API banner thì trang chủ không có banner, phần còn lại vẫn chạy.
   const banners = useLoad<Banner[]>(() => getBanners().then((r) => r.items, () => []), [], "banners");
-  const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed], followed ? "points" : "");
+  const points = usePoints();
   const best = useLoad<ProductCard[]>(() => getBestSellers().then((r) => r.items, () => []), [], "best");
   const [{ line, word }, setView] = useState(view);
   const [compact, setCompact] = useState(view.scroll > COMPACT_AT);
