@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { calm } from "../motion";
+import { calm } from "../components/motion";
 
 /** Dải trượt ngang bắt từng tấm. index là tấm đang xem. */
 export function useSlides() {

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "zmp-ui";
-import { Field } from "./components/Field";
+import { Field } from "../../components/Field";
+import { Icon } from "../../components/Icon";
+import { loadReceiver, type Place } from "../../services/storage";
 import data from "./dia-gioi.json";
-import { Icon } from "./icons";
-import { loadReceiver, type Place } from "./services/storage";
 
 /** Địa giới hai cấp từ 1/7/2025: tỉnh thành rồi tới xã phường, không còn quận huyện. Cập nhật bằng tools/cap-nhat-dia-gioi.mjs. */
 type Unit = [code: string, name: string];

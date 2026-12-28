@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Page, useNavigate } from "zmp-ui";
-import { Icon } from "../icons";
 import { setStatusBarText } from "../services/zalo";
+import { Icon } from "./Icon";
 
 /**
  * Khung một màn hình: thanh tiêu đề dính trên đầu, nội dung cuộn, chân trang dính dưới.

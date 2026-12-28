@@ -1,15 +1,15 @@
 import { useNavigate } from "zmp-ui";
-import { MenuRow } from "../components/MenuRow";
-import { Screen } from "../components/Screen";
-import { useFavorites } from "../favorites";
-import { loadStore } from "../features/store/loadStore";
-import { useLoad } from "../hooks/useLoad";
-import { Icon } from "../icons";
-import { FollowButton, useMember } from "../member";
-import { getOrders, getPoints, type Order, type Points } from "../services/api";
-import { loadReceiver } from "../services/storage";
-import { callStore } from "../services/zalo";
-import { number } from "../utils/format";
+import { Icon } from "../../components/Icon";
+import { MenuRow } from "../../components/MenuRow";
+import { Screen } from "../../components/Screen";
+import { useLoad } from "../../hooks/useLoad";
+import { getOrders, getPoints, type Order, type Points } from "../../services/api";
+import { loadReceiver } from "../../services/storage";
+import { callStore } from "../../services/zalo";
+import { number } from "../../utils/format";
+import { useFavorites } from "../favorites/FavoritesProvider";
+import { loadStore } from "../store/loadStore";
+import { FollowButton, useMember } from "./MemberProvider";
 
 const SHORTCUTS: { id: string; name: string; statuses: Order["status"][] }[] = [
   { id: "cho-giao", name: "Chờ giao", statuses: ["new", "confirmed"] },

@@ -27,7 +27,7 @@ Câu trả lời được lưu trên máy, lần sau chỉ cần bấm Enter.
 4. Trong trang quản lý Mini App, hoàn tất xác thực đơn vị (liên kết Zalo OA đã xác thực, hoặc nộp giấy đăng ký kinh doanh).
 5. Vào **Quản lý phiên bản → Danh sách phiên bản**, gửi xét duyệt bản vừa tải. Khi trạng thái là **Đã duyệt**, bấm **Publish**.
 
-Đọc lại màn hình **Chính sách** trong app trước khi gửi duyệt. Nội dung nằm ở `src/pages/policy.tsx`, phải đúng với cách cửa hàng làm thật.
+Đọc lại màn hình **Chính sách** trong app trước khi gửi duyệt. Nội dung nằm ở `src/features/store/PolicyPage.tsx`, phải đúng với cách cửa hàng làm thật.
 
 ### Khi gặp lỗi
 
@@ -72,7 +72,12 @@ npm start                # mở http://localhost:5173, cửa sổ thứ hai
 Không có access token thử thì trình duyệt máy tính không có nút Quan tâm Zalo OA, đăng nhập Zalo, bộ nhớ giỏ hàng và thanh toán. Đơn hàng, điểm và bước đặt hàng chỉ thử được trong ứng dụng Zalo.
 
 - `src/services/api.ts` chép nguyên từ mục 4 của `docs/ZALO_MINI_APP.md`. Đổi thì sửa cả hai nơi.
-- `src/components`: mảnh giao diện dùng chung (khung màn hình, ô nhập, ảnh, báo lỗi). `src/hooks`: tải dữ liệu, trượt ngang, mở chat. `src/utils`: viết tiền, câu báo lỗi. `src/features`: phần riêng của từng tính năng (giá, phí giao, giỏ, đơn, điểm). `src/cart.tsx`: giỏ hàng. `src/member.tsx`: quan tâm Zalo OA và đăng nhập. `src/catalog.ts`: danh sách sản phẩm, kệ hàng, tìm kiếm. `src/favorites.tsx`: yêu thích. `src/services/storage.ts`: đọc ghi bộ nhớ trên điện thoại. `src/services/zalo.ts`: gọi các chức năng của Zalo (chat, gọi điện, chia sẻ, quan tâm OA). `src/motion.tsx`: hiệu ứng chuyển màn hình, bay vào giỏ, số chạy. Mỗi màn hình một file trong `src/pages`.
+- Mỗi tính năng một thư mục trong `src/features`, gồm màn hình (tên kết thúc bằng `Page`) và phần riêng của nó:
+  - `shop`: trang chủ, banner. `product`: trang sản phẩm, thẻ sản phẩm, giá, danh sách và kệ hàng.
+  - `cart`: giỏ hàng. `checkout`: đặt hàng. `orders`: danh sách đơn, chi tiết đơn, mua lại.
+  - `address`: chọn địa chỉ, thông tin nhận hàng. `member`: quan tâm Zalo OA, đăng nhập, tài khoản.
+  - `points`: điểm và quà. `favorites`: yêu thích. `store`: phí giao, ưu đãi đơn đầu, nhắn tin, chính sách.
+- `src/components`: mảnh giao diện dùng chung (khung màn hình, ô nhập, ảnh, biểu tượng, báo lỗi) và hiệu ứng (`motion.tsx`). `src/hooks`: tải dữ liệu, trượt ngang, mở chat. `src/utils`: viết tiền, câu báo lỗi. `src/services`: `api.ts` gọi máy chủ, `zalo.ts` gọi các chức năng của Zalo, `storage.ts` đọc ghi bộ nhớ trên điện thoại.
 - Logo ở đầu trang chủ đặt ở trang quản trị. `src/logo.png` là logo dự phòng khi chưa đặt hoặc không tải được.
 - Màu và khoảng cách ở `src/app.css`. Font Phudu và Be Vietnam Pro (giấy phép OFL) đóng gói cùng app, khai ở `src/fonts.css`.
 - `MAY_CHU_CU=1 npm run may-chu-gia` để thử app với máy chủ bản cũ, chưa có banner, logo, lọc và đếm đơn, ưu đãi đơn đầu tiên, kệ Bán chạy.

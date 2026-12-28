@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useSnackbar } from "zmp-ui";
-import { read, write } from "./services/storage";
-import { followStore, isRefused, readProfile } from "./services/zalo";
+import { read, write } from "../../services/storage";
+import { followStore, isRefused, readProfile } from "../../services/zalo";
 
 /**
  * Khách vào xem hàng không cần đăng nhập. Chỉ đăng nhập khi khách bấm Quan tâm Zalo OA, hoặc bấm Đặt hàng.

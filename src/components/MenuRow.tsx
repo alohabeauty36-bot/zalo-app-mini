@@ -1,4 +1,4 @@
-import { Icon, type IconName } from "../icons";
+import { Icon, type IconName } from "./Icon";
 
 /** Một dòng bấm được trong danh sách, ví dụ ở tab Tài khoản. */
 export const MenuRow = ({ icon, name, about, onClick }: { icon: IconName; name: string; about: string; onClick: () => void }) => (
