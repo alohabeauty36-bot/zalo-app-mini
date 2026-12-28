@@ -35,6 +35,9 @@ async function load() {
   }
 }
 
+/** Tên, ảnh, giá của món đã tải ở trang chủ, để hiện ngay trong lúc hỏi máy chủ bản mới nhất. */
+export const cardOf = (id: string) => catalog.items.find((p) => p.id === id);
+
 /** Danh sách sản phẩm của trang chủ. done là đã tải hết. */
 export function useCatalog() {
   const [state, setState] = useState(catalog);

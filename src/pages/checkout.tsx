@@ -4,8 +4,9 @@ import { ApiError, createOrder, getPoints, pay, type NewOrder, type Points } fro
 import { useCart } from "../cart";
 import { Icon } from "../icons";
 import { FollowButton, useMember } from "../member";
+import { Count } from "../motion";
 import { cleanPhone, loadReceiver, saveReceiver, validPhone, WRONG_PHONE } from "../storage";
-import { feeText, Field, Loading, LoadError, loadCart, loadStore, messageOf, money, number, PartError, rewardValue, Row, Screen, shippingFee, Ticket, useLoad } from "../ui";
+import { Bones, feeText, Field, keepSeen, Loading, LoadError, loadCart, loadStore, messageOf, money, number, PartError, rewardValue, Row, Screen, shippingFee, Ticket, useLoad } from "../ui";
 
 const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -25,7 +26,7 @@ export function CheckoutPage() {
   const cart = useLoad(() => Promise.all([loadCart(items), loadStore()]));
   const { followed, name, markOrdered } = useMember();
   // Chưa quan tâm Zalo OA thì không hỏi điểm, vì hỏi điểm là đăng nhập.
-  const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed]);
+  const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed], followed ? "points" : "");
   const [form, setForm] = useState(() => ({ ...loadReceiver(), note: "" }));
   const [keep, setKeep] = useState(true);
   const [method, setMethod] = useState<NewOrder["method"]>("cod");
@@ -42,7 +43,7 @@ export function CheckoutPage() {
   if (!cart.data) {
     return (
       <Screen title="Đặt hàng" back>
-        {cart.error ? <LoadError error={cart.error} onRetry={cart.reload} /> : <Loading />}
+        {cart.error ? <LoadError error={cart.error} onRetry={cart.reload} /> : <Bones />}
       </Screen>
     );
   }
@@ -82,6 +83,7 @@ export function CheckoutPage() {
     try {
       const order = await createOrder({ ref, method, items, receiver, note: form.note.trim(), ...(zone && { zone }), ...(reward && { reward_id: reward.id }) });
       ref = newRef();
+      keepSeen(`order:${order.code}`, order);
       markOrdered();
       clear();
       if (keep) saveReceiver(receiver);
@@ -112,7 +114,9 @@ export function CheckoutPage() {
         <>
           <span className="sum">
             <small>{askZone && fee ? "Chưa gồm phí giao" : "Tổng cộng"}</small>
-            <b>{money(total)}</b>
+            <b>
+              <Count value={total} format={money} />
+            </b>
           </span>
           <button type="button" className="btn" disabled={sending} onClick={submit}>
             {sending ? "Đang gửi đơn" : "Đặt hàng"}

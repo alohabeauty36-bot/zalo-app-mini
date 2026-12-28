@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "zmp-ui";
 import { getBanners, getPoints, type Banner, type Points, type ProductCard, type Store } from "../api";
 import { Banners } from "../banners";
@@ -7,13 +7,16 @@ import { Icon } from "../icons";
 import ownLogo from "../logo.png";
 import { useMember } from "../member";
 import { ProductTile } from "../tile";
-import { isClosed, Loading, LoadError, loadStore, messageOf, money, Notice, number, PartError, Screen, useLoad } from "../ui";
+import { Chips, isClosed, Loading, LoadError, loadStore, messageOf, money, Notice, number, PartError, Screen, useLoad } from "../ui";
 
 // Giữ ngoài màn hình để xem một món rồi quay lại vẫn đúng chỗ đang xem.
 let view = { line: "", word: "", scroll: 0 };
 
-// Banner của lần xem trước, để quay lại trang chủ là có ngay, trang không bị đẩy xuống. Chưa có thì giữ chỗ sẵn.
-let lastBanners: Banner[] | undefined;
+// Chỗ đang xem của từng kệ, để quay lại đúng món vừa mở.
+const shelfScroll = new Map<string, number>();
+
+/** Cuộn qua tên cửa hàng thì đầu trang thu lại, chỉ còn ô tìm và menu. */
+const COMPACT_AT = 36;
 
 /** Đặt sẵn kệ sẽ hiện khi mở trang chủ. */
 export const openLine = (line: string) => {
@@ -32,13 +35,16 @@ const shippingText = ({ shipping_fee, shipping_zones = [], free_ship_from }: Sto
 export function ShopPage() {
   const navigate = useNavigate();
   const { followed } = useMember();
-  const store = useLoad(loadStore);
+  const store = useLoad(loadStore, [], "store");
   const { categories, items, page, done, error, reload } = useCatalog();
   // Lỗi hoặc máy chủ chưa có API banner thì trang chủ không có banner, phần còn lại vẫn chạy.
-  const banners = useLoad(() => getBanners().then((r) => (lastBanners = r.items), () => (lastBanners = [])));
-  const shownBanners = banners.data ?? lastBanners;
-  const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed]);
+  const banners = useLoad<Banner[]>(() => getBanners().then((r) => r.items, () => []), [], "banners");
+  const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed], followed ? "points" : "");
   const [{ line, word }, setView] = useState(view);
+  const [compact, setCompact] = useState(view.scroll > COMPACT_AT);
+  const firstLine = useRef(line);
+
+  const closed = [error, store.error].find(isClosed);
 
   const find = (change: Partial<typeof view>) => {
     view = { ...view, scroll: 0, ...change };
@@ -46,44 +52,51 @@ export function ShopPage() {
     document.querySelector(".screen")!.scrollTop = view.scroll;
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const screen = document.querySelector(".screen")!;
     screen.scrollTop = view.scroll;
-    const remember = () => (view.scroll = screen.scrollTop);
+    const remember = () => {
+      view.scroll = screen.scrollTop;
+      setCompact(view.scroll > COMPACT_AT);
+    };
     screen.addEventListener("scroll", remember, { passive: true });
     return () => screen.removeEventListener("scroll", remember);
   }, []);
 
+  const search = plain(word);
+  const lines = lineNames({ categories, items });
   const head = (
-    <div className="shop-head">
-      <div className="shop-name">
-        <Logo src={store.data?.logo} waiting={store.loading} />
-        <div>
-          <h1>{store.data?.name || "Cửa hàng"}</h1>
-          <p>Giao tận nơi{store.data && shippingText(store.data)}</p>
+    <>
+      <div className="shop-head">
+        <div className="shop-name">
+          <Logo src={store.data?.logo} waiting={!store.data && store.loading} />
+          <div>
+            <h1>{store.data?.name || "Cửa hàng"}</h1>
+            <p>Giao tận nơi{store.data && shippingText(store.data)}</p>
+          </div>
         </div>
+        <label className="search">
+          <Icon name="search" size={20} />
+          <input
+            type="search"
+            enterKeyHint="search"
+            aria-label="Tìm sản phẩm"
+            placeholder="Tìm sản phẩm"
+            value={word}
+            onChange={(e) => find({ word: e.target.value })}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          />
+        </label>
       </div>
-      <label className="search">
-        <Icon name="search" size={20} />
-        <input
-          type="search"
-          enterKeyHint="search"
-          aria-label="Tìm sản phẩm"
-          placeholder="Tìm sản phẩm"
-          value={word}
-          onChange={(e) => find({ word: e.target.value })}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-        />
-      </label>
-    </div>
+      {items.length > 0 && !closed && <Chips items={["", ...lines].map((name) => ({ id: name, name: name || "Tất cả" }))} value={line} onPick={(name) => find({ line: name })} />}
+    </>
   );
   const screen = (body: React.ReactNode) => (
-    <Screen title="Cửa hàng" tabs green head={head}>
+    <Screen title="Cửa hàng" tabs green compact={compact} head={head}>
       {body}
     </Screen>
   );
 
-  const closed = [error, store.error].find(isClosed);
   if (closed) {
     return screen(
       <Notice
@@ -97,22 +110,13 @@ export function ShopPage() {
   if (!page) return screen(error ? <LoadError error={error} onRetry={reload} /> : <Skeleton />);
   if (done && !items.length) return screen(<Notice title="Kệ đang trống" text="Cửa hàng chưa bày sản phẩm nào. Bạn quay lại sau nhé." />);
 
-  const search = plain(word);
-  const lines = lineNames({ categories, items });
   const found = items.filter((p) => (!line || lineOf(p) === line) && plain(p.name).includes(search));
   const more = error ? <PartError error={error} onRetry={reload} /> : !done && <Loading />;
 
   return screen(
     <>
-      <div className="chips">
-        {["", ...lines].map((name) => (
-          <button key={name} type="button" className="chip" aria-pressed={line === name} onClick={() => find({ line: name })}>
-            {name || "Tất cả"}
-          </button>
-        ))}
-      </div>
       {line || search ? (
-        <>
+        <div key={line} className={line !== firstLine.current ? "arrive" : ""}>
           <div className="grid">
             {found.map((p) => (
               <ProductTile key={p.id} product={p} />
@@ -128,10 +132,10 @@ export function ShopPage() {
               </button>
             </div>
           )}
-        </>
+        </div>
       ) : (
-        <>
-          {shownBanners ? <Banners items={shownBanners} openLine={(name) => find({ line: name })} /> : <div className="banner-space" />}
+        <div key="" className={firstLine.current ? "arrive" : ""}>
+          {banners.data ? <Banners items={banners.data} openLine={(name) => find({ line: name })} /> : <div className="banner-space" />}
           <button type="button" className="points-strip" onClick={() => navigate("/diem")}>
             <Icon name="star" size={22} />
             <span>{points.data ? `Bạn có ${number(points.data.points)} điểm, xem quà đổi được` : "Mua hàng được tích điểm, đổi quà"}</span>
@@ -146,7 +150,7 @@ export function ShopPage() {
               Chính sách và thông tin cửa hàng
             </button>
           )}
-        </>
+        </div>
       )}
     </>,
   );
@@ -161,6 +165,10 @@ function Logo({ src, waiting }: { src?: string; waiting: boolean }) {
 const ON_SHELF = 10;
 
 function Shelf({ name, items, done, onOpen }: { name: string; items: ProductCard[]; done: boolean; onOpen: () => void }) {
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    row.current!.scrollLeft = shelfScroll.get(name) ?? 0;
+  }, [name]);
   return (
     <section className={`shelf ${lineClass(name)}`}>
       <div className="shelf-head">
@@ -169,7 +177,7 @@ function Shelf({ name, items, done, onOpen }: { name: string; items: ProductCard
           {done ? `Xem ${items.length} món` : "Xem tất cả"} <Icon name="right" size={16} />
         </button>
       </div>
-      <div className="shelf-row">
+      <div className="shelf-row" ref={row} onScroll={(e) => shelfScroll.set(name, e.currentTarget.scrollLeft)}>
         {items.slice(0, ON_SHELF).map((p) => (
           <ProductTile key={p.id} product={p} />
         ))}

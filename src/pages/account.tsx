@@ -16,7 +16,7 @@ export function AccountPage() {
   const navigate = useNavigate();
   const { followed, known } = useMember();
   const { ids } = useFavorites();
-  const store = useLoad(loadStore);
+  const store = useLoad(loadStore, [], "store");
   const phone = store.data?.phone;
   return (
     <Screen title="Tài khoản" tabs green={followed}>
@@ -52,7 +52,7 @@ export function AccountPage() {
 function Profile() {
   const navigate = useNavigate();
   const { name, avatar } = useMember();
-  const points = useLoad<Points>(getPoints);
+  const points = useLoad<Points>(getPoints, [], "points");
   const shown = name || "Khách quen";
   return (
     <>
@@ -79,7 +79,7 @@ function Profile() {
 
 function Counts() {
   const navigate = useNavigate();
-  const { data } = useLoad(() => getOrders());
+  const { data } = useLoad(() => getOrders(), [], "orders:");
   // Máy chủ chưa trả counts mà khách có nhiều trang đơn thì đếm sẽ thiếu, nên chỉ hiện tên mục.
   const count = (statuses: Order["status"][]) =>
     data?.counts ? statuses.reduce((sum, s) => sum + (data.counts![s] ?? 0), 0) : data?.total_pages === 1 ? data.items.filter((o) => statuses.includes(o.status)).length : null;

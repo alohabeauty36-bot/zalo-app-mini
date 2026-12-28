@@ -1,43 +1,45 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "zmp-ui";
-import { getProduct, type ProductDetail } from "../api";
-import { MAX_QUANTITY } from "../cart";
-import { lineClass, lineOf } from "../catalog";
+import { getProduct, type ProductCard, type ProductDetail } from "../api";
+import { BagBadge, MAX_QUANTITY } from "../cart";
+import { cardOf, lineClass, lineOf } from "../catalog";
 import { Heart } from "../favorites";
 import { Icon } from "../icons";
 import { useAddToCart } from "../tile";
-import { Loading, LoadError, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useSlides } from "../ui";
+import { Bones, Loading, LoadError, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useSlides } from "../ui";
 import { openLine } from "./shop";
 
 export function ProductPage() {
   const { id = "" } = useParams();
-  const { data, error, reload } = useLoad(() => getProduct(encodeURIComponent(id)), [id]);
-  if (data) return <Detail key={data.id} product={data} />;
+  const { data, error, reload } = useLoad(() => getProduct(encodeURIComponent(id)), [id], `product:${id}`);
+  // Mở từ trang chủ thì đã biết tên, ảnh, giá: hiện ngay, phần mô tả tới sau.
+  const card = data ?? (error ? undefined : cardOf(id));
+  if (card) return <Detail key={id} card={card} full={data} />;
   return (
     <Screen title="Sản phẩm" back>
-      {error ? <LoadError error={error} onRetry={reload} /> : <Loading />}
+      {error ? <LoadError error={error} onRetry={reload} /> : <Bones />}
     </Screen>
   );
 }
 
-function Detail({ product: p }: { product: ProductDetail }) {
+function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) {
   const navigate = useNavigate();
   const chat = useChat();
   const addToCart = useAddToCart();
   const [quantity, setQuantity] = useState(1);
   const { track, index, onScroll, show } = useSlides();
-  const images = p.images.length ? p.images : [p.image];
+  const images = full?.images.length ? full.images : [p.image];
   const line = lineOf(p);
   const details = (
     [
-      ["Thành phần", p.ingredients],
-      ["Quy cách", p.pack_spec],
-      ["Khối lượng", p.weight],
-      ["Thương hiệu", p.brand],
-      ["Xuất xứ", p.origin],
-      ["Hạn dùng", p.shelf_life],
-      ["Nhà sản xuất", p.maker_name],
-      ["Địa chỉ sản xuất", p.maker_address],
+      ["Thành phần", full?.ingredients],
+      ["Quy cách", full?.pack_spec],
+      ["Khối lượng", full?.weight],
+      ["Thương hiệu", full?.brand],
+      ["Xuất xứ", full?.origin],
+      ["Hạn dùng", full?.shelf_life],
+      ["Nhà sản xuất", full?.maker_name],
+      ["Địa chỉ sản xuất", full?.maker_address],
     ] as const
   ).filter(([, value]) => value);
 
@@ -45,11 +47,17 @@ function Detail({ product: p }: { product: ProductDetail }) {
     <Screen
       title="Sản phẩm"
       back
+      side={
+        <button type="button" className="icon-btn bag" aria-label="Xem giỏ hàng" data-bag onClick={() => navigate("/gio-hang", { animate: false })}>
+          <Icon name="bag" />
+          <BagBadge />
+        </button>
+      }
       footer={
         p.in_stock ? (
           <>
             <Stepper value={quantity} max={MAX_QUANTITY} onChange={setQuantity} />
-            <button type="button" className="btn grow" onClick={() => addToCart(p.id, quantity) && setQuantity(1)}>
+            <button type="button" className="btn grow" onClick={(e) => addToCart(p.id, e.currentTarget, quantity) && setQuantity(1)}>
               Thêm vào giỏ
             </button>
           </>
@@ -68,10 +76,10 @@ function Detail({ product: p }: { product: ProductDetail }) {
       }
     >
       <div className={lineClass(line)}>
-        <div className="gallery">
+        <div className="gallery" data-photo={p.id}>
           <div className="gallery-track" ref={track} onScroll={onScroll}>
             {images.map((src, i) => (
-              <Photo key={i} src={src} alt={i ? "" : p.name} />
+              <Photo key={i} src={src} alt={i ? "" : p.name} before={i ? undefined : cardOf(p.id)?.image} />
             ))}
           </div>
           {images.length > 1 && (
@@ -93,9 +101,10 @@ function Detail({ product: p }: { product: ProductDetail }) {
         </div>
       </div>
       <div className="stack">
-        {p.description && <div className="card prose">{p.description}</div>}
+        {!full && <Loading />}
+        {full?.description && <div className="card prose arrive">{full.description}</div>}
         {details.length > 0 && (
-          <div className="card specs">
+          <div className="card specs arrive">
             <h2>Trên nhãn ghi gì</h2>
             {details.map(([label, value]) => (
               <Row key={label} label={label}>

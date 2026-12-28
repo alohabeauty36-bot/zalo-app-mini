@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useSnackbar } from "zmp-ui";
 import { Icon } from "./icons";
+import { pop } from "./motion";
 import { read, write } from "./storage";
 
 /** Sản phẩm yêu thích lưu trên điện thoại của khách, món mới lưu đứng đầu. Không cần đăng nhập. */
@@ -25,7 +26,8 @@ export function Heart({ id, name }: { id: string; name: string }) {
       className={`heart${on ? " on" : ""}`}
       aria-label={`Yêu thích ${name}`}
       aria-pressed={on}
-      onClick={() => {
+      onClick={(e) => {
+        if (!on) pop(e.currentTarget.firstElementChild);
         toggle(id);
         openSnackbar({ type: "success", text: on ? "Đã bỏ khỏi yêu thích" : "Đã lưu vào yêu thích" });
       }}

@@ -1,7 +1,8 @@
 import { useNavigate } from "zmp-ui";
 import { getPoints } from "../api";
 import { Invite, useMember } from "../member";
-import { Loading, LoadError, money, number, Screen, Ticket, useLoad } from "../ui";
+import { Count } from "../motion";
+import { Bones, LoadError, money, number, Screen, Ticket, useLoad } from "../ui";
 
 export function PointsPage() {
   const { followed } = useMember();
@@ -19,13 +20,15 @@ export function PointsPage() {
 function Balance() {
   const { name } = useMember();
   const navigate = useNavigate();
-  const { data, error, reload } = useLoad(getPoints);
-  if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <Loading />;
+  const { data, error, reload } = useLoad(getPoints, [], "points");
+  if (!data) return error ? <LoadError error={error} onRetry={reload} /> : <Bones />;
   return (
     <div className="stack">
       <div className="balance">
         <b>{name ? `Điểm của ${name}` : "Điểm của bạn"}</b>
-        <strong>{number(data.points)}</strong>
+        <strong>
+          <Count value={data.points} start={0} format={number} />
+        </strong>
         {data.point_spend > 0 && <span>Cứ {money(data.point_spend)} tiền hàng được 1 điểm, cộng khi đơn đã giao và đã thanh toán.</span>}
       </div>
       <h2>Quà và voucher</h2>

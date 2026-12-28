@@ -6,6 +6,7 @@ React 18, TypeScript, Vite 5 (plugin của Zalo chưa hỗ trợ bản mới hơ
 - Giỏ hàng, yêu thích, thông tin nhận hàng chỉ lưu trên điện thoại khách, đọc ghi qua `src/storage.ts`.
 - Giao diện, chú thích, commit, tài liệu: tiếng Việt. Người dùng không rành kỹ thuật, câu báo lỗi phải nói được cách xử lý.
 - Xem hàng không cần đăng nhập. Chỉ đăng nhập khi khách bấm Quan tâm Zalo OA hoặc Đặt hàng (`src/member.tsx`): màn hình nào gọi `getPoints`, `getOrders` phải kiểm tra `followed`, `known` trước. Không quan tâm vẫn phải đặt hàng được, theo bài tổng hợp của bên thứ ba thì Zalo không cho ép quan tâm.
+- Hiệu ứng ở `src/motion.tsx`: chỉ chạy bằng `transform`, `opacity`; phải tắt khi `calm()`. `position: fixed` không đặt trong khối có `transform`.
 - Tiền và điểm do máy chủ tính. Mỗi màn hình có đủ trạng thái đang tải, trống và lỗi.
 - Repo công khai: không đưa khóa Zalo, token hay `.env` vào git. Không ghi token, địa chỉ, số điện thoại ra `console`.
 - Kiểm tra: `npm run build` (cần `VITE_API_URL`, `VITE_DON_VI`, `VITE_DIA_CHI`, `VITE_OA_ID`). Xem trên máy tính: `npm run may-chu-gia` và `npm start`; đăng nhập, giỏ lưu lại và thanh toán chỉ thử được trong Zalo, hoặc giả lập bằng access token thử (`chay-local.mjs`, `tools/zalo-thu.ts`; không được lọt vào bản đóng gói).

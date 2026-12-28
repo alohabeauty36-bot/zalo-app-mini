@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "zmp-ui";
 import type { Banner } from "./api";
+import { calm } from "./motion";
 import { useSlides } from "./ui";
 
 const EVERY = 4000;
@@ -9,7 +10,7 @@ const EVERY = 4000;
 export function Banners({ items, openLine }: { items: Banner[]; openLine: (line: string) => void }) {
   const navigate = useNavigate();
   const { track, index, onScroll, show } = useSlides();
-  const [stopped, setStopped] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [stopped, setStopped] = useState(() => calm());
   const [broken, setBroken] = useState<number[]>([]);
   const shown = items.filter((b) => b.image && !broken.includes(b.id));
 
@@ -55,7 +56,7 @@ export function Banners({ items, openLine }: { items: Banner[]; openLine: (line:
                 show(i);
               }}
             >
-              <i />
+              <i style={i === index && !stopped ? { animationDuration: `${EVERY}ms` } : undefined} className={stopped ? "" : "running"} />
             </button>
           ))}
         </div>

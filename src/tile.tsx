@@ -4,6 +4,7 @@ import { useCart } from "./cart";
 import { lineClass, lineOf } from "./catalog";
 import { Heart } from "./favorites";
 import { Icon } from "./icons";
+import { flyToBag } from "./motion";
 import { Photo, Price } from "./ui";
 
 /** Bỏ vào giỏ rồi báo cho khách, kèm nút mở giỏ. */
@@ -11,10 +12,11 @@ export function useAddToCart() {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
   const { add } = useCart();
-  return (product_id: string, quantity = 1) => {
+  return (product_id: string, from: Element, quantity = 1) => {
     const problem = add([{ product_id, quantity }]);
     if (problem) openSnackbar({ type: "warning", text: problem });
     else {
+      flyToBag(from);
       openSnackbar({
         type: "success",
         text: quantity > 1 ? `Đã thêm ${quantity} món vào giỏ` : "Đã thêm vào giỏ",
@@ -29,18 +31,19 @@ export function useAddToCart() {
 export function ProductTile({ product: p }: { product: ProductCard }) {
   const navigate = useNavigate();
   const addToCart = useAddToCart();
+  const off = p.old_price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
   return (
     <div className={`tile ${lineClass(lineOf(p))}${p.in_stock ? "" : " out"}`}>
       <button type="button" className="tile-open" onClick={() => navigate(`/san-pham/${encodeURIComponent(p.id)}`)}>
-        <Photo src={p.image} />
-        {!p.in_stock && <span className="sold-out">Hết hàng</span>}
+        <Photo src={p.image} id={p.id} />
+        {!p.in_stock ? <span className="sold-out">Hết hàng</span> : off > 0 && <span className="sale">-{off}%</span>}
         <span className="tile-name">{p.name}</span>
       </button>
       <Heart id={p.id} name={p.name} />
       <div className="tile-foot">
         <Price of={p} />
         {p.in_stock && (
-          <button type="button" className="quick-add" aria-label={`Thêm ${p.name} vào giỏ`} onClick={() => addToCart(p.id)}>
+          <button type="button" className="quick-add" aria-label={`Thêm ${p.name} vào giỏ`} onClick={(e) => addToCart(p.id, e.currentTarget)}>
             <span>
               <Icon name="plus" size={20} />
             </span>
