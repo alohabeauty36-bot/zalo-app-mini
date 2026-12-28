@@ -77,6 +77,7 @@ Không có access token thử thì trình duyệt máy tính không có nút Qua
   - `cart`: giỏ hàng. `checkout`: đặt hàng. `orders`: danh sách đơn, chi tiết đơn, mua lại.
   - `address`: chọn địa chỉ, thông tin nhận hàng. `member`: quan tâm Zalo OA, đăng nhập, tài khoản.
   - `points`: điểm và quà. `favorites`: yêu thích. `store`: phí giao, ưu đãi đơn đầu, nhắn tin, chính sách.
+  - File `use...ts` lo tải dữ liệu và xử lý, file `.tsx` chỉ vẽ giao diện. Tiền xem trước tính ở `store/previewTotals.ts`, tra và tìm địa chỉ ở `address/places.ts`, `address/searchPlaces.ts`.
 - `src/components`: mảnh giao diện dùng chung (khung màn hình, ô nhập, ảnh, biểu tượng, báo lỗi) và hiệu ứng (`motion.tsx`). `src/hooks`: tải dữ liệu, trượt ngang, mở chat. `src/utils`: viết tiền, câu báo lỗi. `src/services`: `api.ts` gọi máy chủ, `zalo.ts` gọi các chức năng của Zalo, `storage.ts` đọc ghi bộ nhớ trên điện thoại.
 - Logo ở đầu trang chủ đặt ở trang quản trị. `src/logo.png` là logo dự phòng khi chưa đặt hoặc không tải được.
 - Màu và khoảng cách ở `src/app.css`. Font Phudu và Be Vietnam Pro (giấy phép OFL) đóng gói cùng app, khai ở `src/fonts.css`.
