@@ -1,8 +1,13 @@
+import { Screen } from "../components/Screen";
+import { isOver, STATUS } from "../features/orders/status";
+import { loadStore } from "../features/store/loadStore";
+import { useChat } from "../hooks/useChat";
+import { useLoad } from "../hooks/useLoad";
 import { Icon } from "../icons";
 import { useMember } from "../member";
 import { getOrders, type Order } from "../services/api";
 import { callStore } from "../services/zalo";
-import { isOver, loadStore, money, Screen, STATUS, useChat, useLoad } from "../ui";
+import { money } from "../utils/format";
 
 const TOPICS = [
   ["Tư vấn chọn món", "Trà, cà phê, ngũ cốc hợp với bạn", "Nhờ cửa hàng tư vấn giúp mình chọn món."],

@@ -2,11 +2,22 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "zmp-ui";
 import { MAX_QUANTITY } from "../cart";
 import { cardOf, lineClass, lineOf, pick, saleEnds } from "../catalog";
+import { Bones, Loading } from "../components/Loading";
+import { LoadError } from "../components/Notice";
+import { Photo } from "../components/Photo";
+import { Row } from "../components/Row";
+import { Screen } from "../components/Screen";
+import { Stepper } from "../components/Stepper";
 import { Heart } from "../favorites";
+import { Price } from "../features/product/Price";
+import { useShare } from "../features/product/useShare";
+import { useChat } from "../hooks/useChat";
+import { useLoad } from "../hooks/useLoad";
+import { useSlides } from "../hooks/useSlides";
 import { Icon } from "../icons";
 import { getProduct, type ProductCard, type ProductDetail } from "../services/api";
 import { useAddToCart } from "../tile";
-import { Bones, Loading, LoadError, money, Price, Photo, Row, Screen, Stepper, useChat, useLoad, useShare, useSlides } from "../ui";
+import { money } from "../utils/format";
 import { openLine } from "./shop";
 
 export function ProductPage() {

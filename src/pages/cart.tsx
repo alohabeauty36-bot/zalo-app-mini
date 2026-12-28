@@ -1,11 +1,23 @@
 import { useNavigate, useSnackbar } from "zmp-ui";
 import { loadPlace } from "../address";
 import { cartKey, MAX_QUANTITY, useCart } from "../cart";
+import { Bones } from "../components/Loading";
+import { LoadError, Notice } from "../components/Notice";
+import { Photo } from "../components/Photo";
+import { Row } from "../components/Row";
+import { Screen } from "../components/Screen";
+import { Stepper } from "../components/Stepper";
+import { loadCart, productOf } from "../features/cart/cartLines";
+import { Price } from "../features/product/Price";
+import { firstOrder } from "../features/store/firstOrder";
+import { loadStore } from "../features/store/loadStore";
+import { feeText, shippingFee, zoneOf, zonesByProvince } from "../features/store/shipping";
+import { useLoad } from "../hooks/useLoad";
 import { Icon } from "../icons";
 import { useMember } from "../member";
 import { collapse, Count } from "../motion";
 import { getPoints, type Points } from "../services/api";
-import { Bones, feeText, firstOrder, LoadError, loadCart, loadStore, money, Notice, Photo, Price, productOf, Row, Screen, shippingFee, Stepper, useLoad, zoneOf, zonesByProvince } from "../ui";
+import { money } from "../utils/format";
 
 export function CartPage() {
   const navigate = useNavigate();
