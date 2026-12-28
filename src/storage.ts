@@ -18,7 +18,9 @@ export function write(key: string, value: unknown) {
 }
 
 /** Thông tin nhận hàng khách lưu sẵn. Chỉ nằm trên điện thoại của khách, gửi đi khi khách bấm Đặt hàng. */
-export type Receiver = { name: string; phone: string; address: string };
+export type Receiver = { name: string; phone: string; address: string; place?: Place };
+/** Địa chỉ khách đã chọn: mã tỉnh thành, mã xã phường, số nhà. Bản app cũ chỉ lưu address gõ tay nên không có. */
+export type Place = { province: string; ward: string; street: string };
 const KEY = "nguoi-nhan";
 let receiver: Receiver | undefined;
 export const loadReceiver = () => (receiver ??= read<Receiver>(KEY, { name: "", phone: "", address: "" }));

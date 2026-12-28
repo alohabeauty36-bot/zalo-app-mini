@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSnackbar } from "zmp-ui";
+import { addressText, AddressFields, checkPlace, loadPlace } from "../address";
 import { ApiError, createOrder, getPoints, pay, type NewOrder, type Points } from "../api";
 import { useCart } from "../cart";
 import { Icon } from "../icons";
@@ -27,7 +28,11 @@ export function CheckoutPage() {
   const { followed, known, name, markOrdered } = useMember();
   // Chưa quan tâm Zalo OA thì không hỏi điểm, vì hỏi điểm là đăng nhập.
   const points = useLoad<Points | null>(() => (followed ? getPoints() : Promise.resolve(null)), [followed], followed ? "points" : "");
-  const [form, setForm] = useState(() => ({ ...loadReceiver(), note: "" }));
+  const [form, setForm] = useState(() => {
+    const { name, phone, address } = loadReceiver();
+    return { name, phone, address, note: "" };
+  });
+  const [place, setPlace] = useState(loadPlace);
   const [keep, setKeep] = useState(true);
   const [method, setMethod] = useState<NewOrder["method"]>("cod");
   const [zone, setZone] = useState<string>(); // chưa chọn là undefined, Nơi khác là chuỗi trống
@@ -71,11 +76,11 @@ export function CheckoutPage() {
   });
 
   const submit = async () => {
-    const receiver = { name: form.name.trim(), phone: cleanPhone(form.phone), address: form.address.trim() };
+    const receiver = { name: form.name.trim(), phone: cleanPhone(form.phone), address: addressText(place) };
     const wrong: Record<string, string> = {};
     if (!receiver.name) wrong["receiver.name"] = "Điền tên người nhận hàng.";
     if (!validPhone(receiver.phone)) wrong["receiver.phone"] = WRONG_PHONE;
-    if (!receiver.address) wrong["receiver.address"] = "Điền địa chỉ để cửa hàng giao tới.";
+    Object.assign(wrong, checkPlace(place));
     if (askZone) wrong.zone = "Chọn khu vực giao hàng để tính phí giao.";
     setFields(wrong);
     if (Object.keys(wrong).length) {
@@ -89,7 +94,7 @@ export function CheckoutPage() {
       keepSeen(`order:${order.code}`, order);
       markOrdered();
       clear();
-      if (keep) saveReceiver(receiver);
+      if (keep) saveReceiver({ ...receiver, place });
       navigate(`/don-hang/${order.code}`, { replace: true, state: { placed: true } });
       // Đóng hay lỗi màn hình thanh toán thì đơn vẫn còn, chi tiết đơn có nút Tiếp tục thanh toán.
       if (order.checkout) pay(order.checkout).catch(() => {});
@@ -134,7 +139,7 @@ export function CheckoutPage() {
           <h2>Giao tới đâu</h2>
           <Field label="Tên người nhận" autoComplete="name" {...input("name", "receiver.name", 100)} />
           <Field label="Số điện thoại" type="tel" autoComplete="tel" help="Dùng để giao hàng và liên hệ về đơn" {...input("phone", "receiver.phone", 15)} />
-          <Field label="Địa chỉ" autoComplete="street-address" placeholder="Số nhà, đường, phường xã, tỉnh thành" {...input("address", "receiver.address", 300)} />
+          <AddressFields value={place} errors={fields} old={form.address} onChange={setPlace} onErrors={setFields} />
           {zones.length > 0 && (
             <label className={`field${fields.zone ? " wrong" : ""}`}>
               Khu vực giao hàng

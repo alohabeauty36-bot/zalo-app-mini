@@ -271,6 +271,23 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 .field.wrong input, .field.wrong select { border-color: var(--alert); }
 .field .error { font-weight: 400; }
 .field .hint { font-size: 13px; line-height: 18px; }
+.field .pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 10px 12px 10px 14px; border: 1.5px solid #b9c4bc; border-radius: 10px; background: #fff; font-weight: 400; font-size: 16px; line-height: 24px; }
+.pick .icon { color: var(--muted); }
+.pick.empty { color: #6b786f; }
+.field.wrong .pick { border-color: var(--alert); }
+/* Bảng chọn tỉnh thành, xã phường: phủ từ dưới lên, chừa chỗ hai nút của Zalo ở trên. */
+.sheet-back { position: fixed; inset: 0; z-index: 900; background: rgb(23 33 28 / .5); animation: appear .2s; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; top: calc(var(--safe-top) + 56px); z-index: 901; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; background: #fff; font: 400 15px/22px var(--body); outline: none; animation: rise .3s var(--ease); }
+@keyframes rise { from { transform: translateY(100%); } }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 0 16px; }
+.sheet-head .link { flex: none; margin: 0; padding: 0 10px; }
+.sheet .search { margin: 4px 16px 8px; background: var(--ground); }
+.sheet .search:focus-within { outline-color: var(--leaf); }
+.sheet ul { flex: 1; margin: 0; padding: 0 16px calc(var(--safe-bottom) + 24px); overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.sheet li + li { border-top: 1px solid var(--line-soft); }
+.sheet li button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 0; }
+.sheet li button:active { opacity: .5; }
+.sheet li [aria-pressed="true"] { color: var(--leaf); font-weight: 600; }
 .check, .choice { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; line-height: 20px; cursor: pointer; }
 .check input, .choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--leaf); }
 .choice { min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line-strong); border-radius: 12px; font-size: 15px; line-height: 22px; }
