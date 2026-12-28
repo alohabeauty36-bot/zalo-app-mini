@@ -2,9 +2,9 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
-const LINES = ["Trà", "Cà phê", "Ngũ cốc", "Khác"];
+const LINES = ["Trà", "Cà phê", "Bánh kẹo", ""]; // trống là chưa xếp danh mục
 const product = (n) => ({
-  id: `SP${n}`, name: `${LINES[n % 4]} mẫu số ${n} gói 500g`, image: n % 5 ? `http://127.0.0.1:${PORT}/anh/${n}.svg` : "",
+  id: `SP${n}`, name: `${LINES[n % 4] || "Quà"} mẫu số ${n} gói 500g`, image: n % 5 ? `http://127.0.0.1:${PORT}/anh/${n}.svg` : "",
   price: 45000 + n * 5000, in_stock: n !== 3, product_line: LINES[n % 4],
 });
 const products = Array.from({ length: 27 }, (_, i) => product(i + 1));
@@ -23,7 +23,7 @@ const banners = [
   { id: 2, image: `http://127.0.0.1:${PORT}/banner/2.svg`, alt: "Cà phê rang mộc", link: { type: "product", value: "SP1" } },
   { id: 3, image: `http://127.0.0.1:${PORT}/banner/3.svg`, alt: "Đổi điểm lấy quà", link: { type: "points", value: "" } },
 ];
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có banner, logo, lọc và đếm đơn.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có banner, danh mục, logo, lọc và đếm đơn.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const orders = [];
 let points = 120;
@@ -71,6 +71,7 @@ function answer(method, path, query, data, token) {
   const id = decodeURIComponent(path.split("/").pop());
   if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: 25000 }];
   if (path === "/v1/store/banners" && !OLD_SERVER) return [200, { items: banners }];
+  if (path === "/v1/store/categories" && !OLD_SERVER) return [200, { items: ["Bánh kẹo", "Trà", "Cà phê"].map((name, i) => ({ id: i + 1, name })) }];
   if (path === "/v1/store/products") return page(products, Number(query.get("page") ?? 1));
   if (path.startsWith("/v1/store/products/")) {
     const found = products.find((p) => p.id === id);

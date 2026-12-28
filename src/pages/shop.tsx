@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "zmp-ui";
 import { getBanners, getPoints, type Banner, type Points, type ProductCard } from "../api";
 import { Banners } from "../banners";
-import { lineClass, LINE_NAMES, lineOf, plain, useCatalog } from "../catalog";
+import { lineClass, lineNames, lineOf, plain, useCatalog } from "../catalog";
 import { Icon } from "../icons";
 import ownLogo from "../logo.png";
 import { useMember } from "../member";
@@ -24,7 +24,7 @@ export function ShopPage() {
   const navigate = useNavigate();
   const { followed } = useMember();
   const store = useLoad(loadStore);
-  const { items, page, done, error, reload } = useCatalog();
+  const { categories, items, page, done, error, reload } = useCatalog();
   // Lỗi hoặc máy chủ chưa có API banner thì trang chủ không có banner, phần còn lại vẫn chạy.
   const banners = useLoad(() => getBanners().then((r) => (lastBanners = r.items), () => (lastBanners = [])));
   const shownBanners = banners.data ?? lastBanners;
@@ -60,7 +60,7 @@ export function ShopPage() {
           type="search"
           enterKeyHint="search"
           aria-label="Tìm sản phẩm"
-          placeholder="Tìm trà, cà phê, ngũ cốc"
+          placeholder="Tìm sản phẩm"
           value={word}
           onChange={(e) => find({ word: e.target.value })}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
@@ -89,7 +89,7 @@ export function ShopPage() {
   if (done && !items.length) return screen(<Notice title="Kệ đang trống" text="Cửa hàng chưa bày sản phẩm nào. Bạn quay lại sau nhé." />);
 
   const search = plain(word);
-  const lines = LINE_NAMES.filter((name) => items.some((p) => lineOf(p) === name));
+  const lines = lineNames({ categories, items });
   const found = items.filter((p) => (!line || lineOf(p) === line) && plain(p.name).includes(search));
   const more = error ? <PartError error={error} onRetry={reload} /> : !done && <Loading />;
 
@@ -128,7 +128,7 @@ export function ShopPage() {
             <span>{points.data ? `Bạn có ${number(points.data.points)} điểm, xem quà đổi được` : "Mua hàng được tích điểm, đổi quà"}</span>
             <Icon name="right" size={18} />
           </button>
-          {lines.map((name) => (
+          {lines.filter((name) => items.some((p) => lineOf(p) === name)).map((name) => (
             <Shelf key={name} name={name} items={items.filter((p) => lineOf(p) === name)} done={done} onOpen={() => find({ line: name })} />
           ))}
           {more}
