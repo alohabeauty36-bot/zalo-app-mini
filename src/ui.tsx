@@ -127,10 +127,10 @@ export const callStore = (phone: string) => void openPhone({ phoneNumber: phone 
 
 /**
  * Khung một màn hình: thanh tiêu đề dính trên đầu, nội dung cuộn, chân trang dính dưới.
- * head thay cho tiêu đề mặc định, side là nút bên phải tiêu đề. green: đầu trang màu xanh, chữ trắng.
+ * head thay cho tiêu đề mặc định. green: đầu trang màu xanh, chữ trắng.
  */
-export function Screen({ title, back, tabs = false, green = false, compact = false, head, side, footer, children }: {
-  title: string; back?: boolean | (() => void); tabs?: boolean; green?: boolean; compact?: boolean; head?: ReactNode; side?: ReactNode; footer?: ReactNode; children: ReactNode;
+export function Screen({ title, back, tabs = false, green = false, compact = false, head, footer, children }: {
+  title: string; back?: boolean | (() => void); tabs?: boolean; green?: boolean; compact?: boolean; head?: ReactNode; footer?: ReactNode; children: ReactNode;
 }) {
   const navigate = useNavigate();
   useEffect(() => {
@@ -150,7 +150,6 @@ export function Screen({ title, back, tabs = false, green = false, compact = fal
               </button>
             )}
             <h1>{title}</h1>
-            {side}
           </div>
         )}
       </header>

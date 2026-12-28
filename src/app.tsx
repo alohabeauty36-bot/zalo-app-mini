@@ -4,7 +4,7 @@ import { BagBadge, CartProvider } from "./cart";
 import { FavoritesProvider } from "./favorites";
 import { Icon, type IconName } from "./icons";
 import { MemberProvider } from "./member";
-import { TAB_PATHS, useShownLocation } from "./motion";
+import { hasTabs, TAB_PATHS, useShownLocation } from "./motion";
 import { AccountPage } from "./pages/account";
 import { CartPage } from "./pages/cart";
 import { CheckoutPage } from "./pages/checkout";
@@ -70,11 +70,12 @@ const TABS: [string, string, IconName][] = [
 
 function Tabs({ pathname }: { pathname: string }) {
   const navigate = useNavigate();
-  if (!TAB_PATHS.includes(pathname)) return null;
+  if (!hasTabs(pathname)) return null;
+  const onTab = TAB_PATHS.includes(pathname);
   return (
     <nav className="tabs" aria-label="Mục chính">
       {TABS.map(([path, name, icon]) => (
-        <button key={path} type="button" aria-current={path === pathname ? "page" : undefined} onClick={() => navigate(path, { replace: true, animate: false })}>
+        <button key={path} type="button" aria-current={path === (onTab ? pathname : "/") ? "page" : undefined} onClick={() => navigate(path, { replace: onTab || path === "/", animate: false })}>
           <span className="tab-icon" data-bag={path === "/gio-hang" || undefined}>
             <Icon name={icon} />
             {path === "/gio-hang" && <BagBadge />}

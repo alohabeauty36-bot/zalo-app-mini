@@ -66,7 +66,8 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 .head-title h1 { flex: 1; overflow: hidden; padding-left: 12px; font-size: 22px; line-height: 44px; white-space: nowrap; text-overflow: ellipsis; }
 .icon-btn + h1 { padding-left: 0; }
 .footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 12px 16px calc(var(--safe-bottom) + 12px); background: #fff; box-shadow: 0 -1px 0 var(--line-soft), 0 -6px 20px rgb(23 33 28 / .06); }
-.with-tabs .footer { bottom: var(--tabs); padding-bottom: 12px; }
+.with-tabs .footer { bottom: var(--tabs); padding-top: 8px; padding-bottom: 8px; }
+.with-tabs .footer .btn { min-height: 48px; }
 .footer .btn { min-width: 176px; }
 .footer .btn.grow { flex: 1; min-width: 0; padding: 0 8px; }
 .sum { flex: 1; }
@@ -82,8 +83,6 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 .tab-icon .icon { position: relative; transition: transform .2s var(--ease); }
 .tabs button:active .icon { transform: scale(.86); }
 .tabs [aria-current] .icon path { fill: currentColor; fill-opacity: .16; }
-.icon-btn.bag { position: relative; }
-.icon-btn.bag .badge { top: 0; left: 50%; }
 .badge { position: absolute; top: -4px; left: 52%; font-size: 12px; min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--sun); color: var(--ink); font-weight: 700; line-height: 20px; text-align: center; }
 
 /* Phần dùng chung */
@@ -133,6 +132,7 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 
 /* Câu báo ngắn: nằm trên thanh dưới. Biểu tượng của Zalo tải từ mạng, chưa tải xong thì hiện thành chữ lạ nên ẩn đi. */
 .zaui-snackbar.zaui-snackbar-bottom { bottom: calc(var(--safe-bottom) + 84px); border-radius: 12px; font: 400 14px/20px var(--body); }
+body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: calc(var(--tabs) + 76px); }
 .zaui-snackbar-prefix-icon { display: none; }
 
 /* Đang tải, trống, lỗi */
@@ -242,10 +242,16 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 .thumbs button { flex: none; width: 52px; height: 52px; overflow: hidden; border: 2.5px solid #fff; border-radius: 12px; transition: border-color .2s; }
 .thumbs [aria-current="true"] { border-color: var(--ink); }
 .product-head { display: flex; flex-direction: column; gap: 6px; position: relative; margin-top: -20px; padding: 20px 16px 16px; border-radius: 20px 20px 0 0; background: #fff; }
-.product-head h2 { font-size: 28px; line-height: 34px; text-wrap: balance; overflow-wrap: anywhere; }
+.product-head h2 { font: 600 18px/25px var(--body); overflow-wrap: anywhere; }
 .product-head .price { font-size: 22px; line-height: 30px; }
 .line-name { color: var(--shelf); font-weight: 600; font-size: 14px; line-height: 20px; }
 .prose { display: block; white-space: pre-line; }
+.prose.short { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
+.prose.faded { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.about { gap: 0; }
+.about button { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; margin-bottom: -10px; color: var(--leaf); font-weight: 600; font-size: 14px; line-height: 20px; }
+.about button .icon { transform: rotate(90deg); transition: transform .25s var(--ease); }
+.about [aria-expanded="true"] .icon { transform: rotate(-90deg); }
 .specs { gap: 0; padding: 14px 16px 6px; }
 .specs h2 { padding-bottom: 6px; }
 .specs .row { padding: 9px 0; border-top: 1px solid var(--line-soft); font-size: 14px; line-height: 20px; }
@@ -402,11 +408,11 @@ button.ticket .stub b { font-size: 22px; line-height: 24px; }
 [data-nav="push"]::view-transition-old(root) { animation-name: to-behind; }
 [data-nav="back"]::view-transition-old(root) { z-index: 1; animation-name: to-right; box-shadow: 0 0 40px rgb(0 0 0 / .18); }
 [data-nav="back"]::view-transition-new(root) { animation-name: from-behind; }
-[data-nav="tab"] .tabs { view-transition-name: tabs; }
+[data-bars] .tabs { view-transition-name: tabs; }
 [data-nav="tab"]::view-transition-old(root) { animation: none; opacity: 0; }
 [data-nav="tab"]::view-transition-new(root) { animation: tab-in .26s var(--ease) both; }
-[data-nav="tab"]::view-transition-old(tabs) { animation: none; opacity: 0; }
-[data-nav="tab"]::view-transition-new(tabs) { animation: none; }
+[data-bars]::view-transition-old(tabs) { animation: none; opacity: 0; }
+[data-bars]::view-transition-new(tabs) { animation: none; }
 [data-nav="photo"]::view-transition-old(root) { animation-name: to-clear; animation-duration: .2s; }
 [data-nav="photo"]::view-transition-new(root) { animation-name: appear; animation-duration: .28s; }
 /* Khung tên và giá đè lên mép dưới ảnh, phải nằm trên ảnh đang phóng */

@@ -12,6 +12,8 @@ const canSlide = "startViewTransition" in document;
 /** Các màn hình có thanh mục chính ở dưới. */
 export const TAB_PATHS = ["/", "/gio-hang", "/don-hang", "/tai-khoan"];
 const isTab = (path: string) => TAB_PATHS.includes(path);
+/** Trang sản phẩm cũng có thanh dưới, tính là đang ở mục Cửa hàng. */
+export const hasTabs = (path: string) => isTab(path) || path.startsWith("/san-pham/");
 
 // Vuốt cạnh màn hình để quay lại: điện thoại đã tự trượt trang nên app không trượt thêm lần nữa.
 let swiped = false;
@@ -51,6 +53,7 @@ export function useShownLocation(): Location {
     const back = type === "POP" || (type === "REPLACE" && isTab(to));
     const root = document.documentElement;
     root.dataset.nav = isTab(from) && isTab(to) ? "tab" : back ? "back" : "push";
+    root.toggleAttribute("data-bars", hasTabs(from) && hasTabs(to)); // hai trang đều có thanh dưới thì thanh đứng yên
     if (before) before.style.viewTransitionName = "photo";
     let after: HTMLElement | null | undefined;
     const move = document.startViewTransition(() => {

@@ -13,7 +13,7 @@ const product = (n) => ({
 });
 const products = Array.from({ length: 27 }, (_, i) => product(i + 1));
 const detail = (p) => ({
-  ...p, description: `Mô tả của ${p.name}.\n\nPha với 200 ml nước nóng.`, images: p.image ? [p.image, p.image] : [],
+  ...p, description: `Mô tả của ${p.name}.\n\nPha với 200 ml nước nóng.${p.id === "SP4" ? "\n\nĐoạn mô tả dài để thử nút Xem thêm, cửa hàng hay viết nhiều dòng như thế này.".repeat(8) : ""}`, images: p.image ? [p.image, p.image] : [],
   ingredients: "Thành phần mẫu", pack_spec: "Gói 500g", weight: "500g", brand: "", origin: "Việt Nam", shelf_life: "12 tháng", maker_name: "Cơ sở Mẫu", maker_address: "",
 });
 const rewards = [

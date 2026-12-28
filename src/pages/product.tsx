@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "zmp-ui";
 import { getProduct, type ProductCard, type ProductDetail } from "../api";
-import { BagBadge, MAX_QUANTITY } from "../cart";
+import { MAX_QUANTITY } from "../cart";
 import { cardOf, lineClass, lineOf, saleEnds } from "../catalog";
 import { Heart } from "../favorites";
 import { Icon } from "../icons";
@@ -16,7 +16,7 @@ export function ProductPage() {
   const card = data ?? (error ? undefined : cardOf(id));
   if (card) return <Detail key={id} card={card} full={data} />;
   return (
-    <Screen title="Sản phẩm" back>
+    <Screen title="Sản phẩm" back tabs>
       {error ? <LoadError error={error} onRetry={reload} /> : <Bones />}
     </Screen>
   );
@@ -48,12 +48,7 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
     <Screen
       title="Sản phẩm"
       back
-      side={
-        <button type="button" className="icon-btn bag" aria-label="Xem giỏ hàng" data-bag onClick={() => navigate("/gio-hang", { animate: false })}>
-          <Icon name="bag" />
-          <BagBadge />
-        </button>
-      }
+      tabs
       footer={
         p.in_stock ? (
           <>
@@ -109,7 +104,7 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
       </div>
       <div className="stack">
         {!full && <Loading />}
-        {full?.description && <div className="card prose arrive">{full.description}</div>}
+        {full?.description && <Description text={full.description} />}
         {details.length > 0 && (
           <div className="card specs arrive">
             <h2>Trên nhãn ghi gì</h2>
@@ -125,5 +120,36 @@ function Detail({ card: p, full }: { card: ProductCard; full?: ProductDetail }) 
         </button>
       </div>
     </Screen>
+  );
+}
+
+/** Mô tả dài thì chỉ hiện vài dòng đầu, khách bấm Xem thêm mới mở hết. */
+function Description({ text }: { text: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const p = box.current!.firstElementChild!;
+    if (open) return;
+    const check = () => setLong(p.scrollHeight > p.clientHeight + 2);
+    check();
+    const watch = new ResizeObserver(check); // xoay máy hoặc font tải xong thì số dòng đổi
+    watch.observe(p);
+    return () => watch.disconnect();
+  }, [text, open]);
+  const toggle = () => {
+    setOpen(!open);
+    // Đang đọc ở cuối mà thu gọn thì đưa khách về đầu phần mô tả.
+    if (open) requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
+  };
+  return (
+    <div className="card about arrive" ref={box}>
+      <p className={`prose${open ? "" : " short"}${long && !open ? " faded" : ""}`}>{text}</p>
+      {long && (
+        <button type="button" aria-expanded={open} onClick={toggle}>
+          {open ? "Thu gọn" : "Xem thêm"} <Icon name="right" size={16} />
+        </button>
+      )}
+    </div>
   );
 }
