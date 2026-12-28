@@ -70,9 +70,9 @@ export type Page<T> = { page: number; total_pages: number; items: T[] };
 /**
  * logo: link ảnh, trống là chưa đặt. free_ship_from: tiền hàng được miễn phí giao, 0 là không có.
  * first_order: giảm cho đơn đầu tiên khi tiền hàng đạt min_goods, null là không có.
- * shipping_fee là phí cho nơi không có trong shipping_zones. Máy chủ bản cũ không có các trường có dấu ?.
+ * shipping_fee là phí cho nơi không có trong shipping_zones. provinces: mã các tỉnh thành của khu vực. Máy chủ bản cũ không có các trường có dấu ?.
  */
-export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number }[]; first_order?: { discount: number; min_goods: number } | null };
+export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number; provinces?: string[] }[]; first_order?: { discount: number; min_goods: number } | null };
 export type Category = { id: number; name: string };
 /** Một phân loại (combo) của sản phẩm, giá riêng từng loại. */
 export type Variant = { id: number; name: string; price: number; old_price: number | null; sale_until: string | null; in_stock: boolean };
@@ -99,6 +99,7 @@ export type NewOrder = {
   items: { product_id: string; variant_id?: number; quantity: number }[];
   receiver: { name: string; phone: string; address: string };
   note: string;
+  province?: string;
   zone?: string;
   reward_id?: number;
   first_discount?: number;

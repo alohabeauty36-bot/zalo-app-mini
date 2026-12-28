@@ -1,10 +1,11 @@
 import { useNavigate, useSnackbar } from "zmp-ui";
+import { loadPlace } from "../address";
 import { getPoints, type Points } from "../api";
 import { cartKey, MAX_QUANTITY, useCart } from "../cart";
 import { Icon } from "../icons";
 import { useMember } from "../member";
 import { collapse, Count } from "../motion";
-import { Bones, feeText, firstOrder, LoadError, loadCart, loadStore, money, Notice, Photo, Price, productOf, Row, Screen, shippingFee, Stepper, useLoad } from "../ui";
+import { Bones, feeText, firstOrder, LoadError, loadCart, loadStore, money, Notice, Photo, Price, productOf, Row, Screen, shippingFee, Stepper, useLoad, zoneOf, zonesByProvince } from "../ui";
 
 export function CartPage() {
   const navigate = useNavigate();
@@ -46,9 +47,10 @@ export function CartPage() {
   const offer = firstOrder(store, member, points.data);
   const discount = offer && goods >= offer.min_goods ? offer.discount : 0;
   const paid = goods - discount;
-  const fee = shippingFee(store, paid);
-  // Phí chưa biết khi còn phải chọn khu vực ở màn hình đặt hàng
-  const byZone = fee > 0 && !!store.shipping_zones?.length;
+  // Khách đã lưu địa chỉ thì tính phí theo tỉnh thành đó, chưa thì phí biết ở màn hình đặt hàng
+  const zone = zonesByProvince(store) ? zoneOf(store, loadPlace().province) : undefined;
+  const fee = shippingFee(store, paid, zone);
+  const byZone = fee > 0 && !!store.shipping_zones?.length && zone === undefined;
   const missing = (store.free_ship_from ?? 0) - paid;
   return (
     <Screen
@@ -99,7 +101,7 @@ export function CartPage() {
                 Mua thêm {money(offer.min_goods - goods)} để được giảm {money(offer.discount)} cho đơn đầu tiên.
               </p>
             ))}
-          <Row label="Phí giao hàng">{byZone ? "Tùy khu vực" : feeText(fee)}</Row>
+          <Row label="Phí giao hàng">{byZone ? "Tùy nơi nhận" : feeText(fee)}</Row>
           {missing > 0 && (
             <div className="free-ship">
               <p className="hint">Mua thêm {money(missing)} để được miễn phí giao hàng.</p>
