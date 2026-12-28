@@ -1,9 +1,9 @@
-import { Row } from "../components/Row";
-import { Screen } from "../components/Screen";
-import { loadStore } from "../features/store/loadStore";
-import { useLoad } from "../hooks/useLoad";
-import { Icon } from "../icons";
-import { callStore } from "../services/zalo";
+import { Icon } from "../../components/Icon";
+import { Row } from "../../components/Row";
+import { Screen } from "../../components/Screen";
+import { useLoad } from "../../hooks/useLoad";
+import { callStore } from "../../services/zalo";
+import { loadStore } from "./loadStore";
 
 export function PolicyPage() {
   const { data: store } = useLoad(loadStore);

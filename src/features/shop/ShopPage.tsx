@@ -1,21 +1,21 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "zmp-ui";
-import { Banners } from "../banners";
-import { lineClass, lineNames, lineOf, onSale, plain, SALE, useCatalog } from "../catalog";
-import { Chips } from "../components/Chips";
-import { Loading } from "../components/Loading";
-import { LoadError, Notice, PartError } from "../components/Notice";
-import { Screen } from "../components/Screen";
-import { firstOrder } from "../features/store/firstOrder";
-import { loadStore } from "../features/store/loadStore";
-import { useLoad } from "../hooks/useLoad";
-import { Icon } from "../icons";
-import ownLogo from "../logo.png";
-import { useMember } from "../member";
-import { getBanners, getBestSellers, getPoints, type Banner, type Points, type ProductCard, type Store } from "../services/api";
-import { ProductTile } from "../tile";
-import { isClosed, messageOf } from "../utils/errors";
-import { money, number } from "../utils/format";
+import { Chips } from "../../components/Chips";
+import { Icon } from "../../components/Icon";
+import { Loading } from "../../components/Loading";
+import { LoadError, Notice, PartError } from "../../components/Notice";
+import { Screen } from "../../components/Screen";
+import { useLoad } from "../../hooks/useLoad";
+import ownLogo from "../../logo.png";
+import { getBanners, getBestSellers, getPoints, type Banner, type Points, type ProductCard, type Store } from "../../services/api";
+import { isClosed, messageOf } from "../../utils/errors";
+import { money, number } from "../../utils/format";
+import { useMember } from "../member/MemberProvider";
+import { lineClass, lineNames, lineOf, onSale, plain, SALE, useCatalog } from "../product/catalog";
+import { ProductTile } from "../product/ProductTile";
+import { firstOrder } from "../store/firstOrder";
+import { loadStore } from "../store/loadStore";
+import { Banners } from "./Banners";
 
 // Giữ ngoài màn hình để xem một món rồi quay lại vẫn đúng chỗ đang xem.
 let view = { line: "", word: "", scroll: 0 };

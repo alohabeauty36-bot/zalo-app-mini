@@ -1,14 +1,14 @@
 import { useNavigate } from "zmp-ui";
-import { cardOf } from "../catalog";
-import { Bones } from "../components/Loading";
-import { LoadError, Notice } from "../components/Notice";
-import { Photo } from "../components/Photo";
-import { Screen } from "../components/Screen";
-import { Heart, useFavorites } from "../favorites";
-import { loadProduct } from "../features/product/loadProduct";
-import { Price } from "../features/product/Price";
-import { useLoad } from "../hooks/useLoad";
-import { useAddToCart } from "../tile";
+import { Bones } from "../../components/Loading";
+import { LoadError, Notice } from "../../components/Notice";
+import { Photo } from "../../components/Photo";
+import { Screen } from "../../components/Screen";
+import { useLoad } from "../../hooks/useLoad";
+import { cardOf } from "../product/catalog";
+import { loadProduct } from "../product/loadProduct";
+import { Price } from "../product/Price";
+import { useAddToCart } from "../product/ProductTile";
+import { Heart, useFavorites } from "./FavoritesProvider";
 
 export function FavoritesPage() {
   const navigate = useNavigate();

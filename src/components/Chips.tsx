@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { calm } from "../motion";
+import { calm } from "./motion";
 
 /** Menu ngang. Nền của mục đang chọn trượt sang mục vừa bấm, mục đó cũng được kéo vào giữa. */
 export function Chips({ items, value, onPick }: { items: { id: string; name: string }[]; value: string; onPick: (id: string) => void }) {

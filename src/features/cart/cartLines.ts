@@ -1,7 +1,7 @@
-import { cartKey } from "../../cart";
-import { cardOf, pick } from "../../catalog";
 import type { ProductCard, ProductDetail } from "../../services/api";
+import { cardOf, pick } from "../product/catalog";
 import { loadProduct } from "../product/loadProduct";
+import { cartKey } from "./CartProvider";
 
 type Line = { product_id: string; variant_id?: number; quantity: number };
 export type CartLine = Line & { product: (ProductDetail & { variant_id?: number }) | null };

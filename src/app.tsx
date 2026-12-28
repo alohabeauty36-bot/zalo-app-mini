@@ -1,22 +1,22 @@
 import { Routes } from "react-router-dom";
 import { App as ZaloApp, Route, SnackbarProvider, useNavigate, ZMPRouter } from "zmp-ui";
-import { BagBadge, CartProvider } from "./cart";
-import { FavoritesProvider } from "./favorites";
-import { Icon, type IconName } from "./icons";
-import { MemberProvider } from "./member";
-import { hasTabs, TAB_PATHS, useShownLocation } from "./motion";
-import { AccountPage } from "./pages/account";
-import { CartPage } from "./pages/cart";
-import { CheckoutPage } from "./pages/checkout";
-import { ContactPage } from "./pages/contact";
-import { FavoritesPage } from "./pages/favorites";
-import { OrderPage } from "./pages/order";
-import { OrdersPage } from "./pages/orders";
-import { PointsPage } from "./pages/points";
-import { PolicyPage } from "./pages/policy";
-import { ProductPage } from "./pages/product";
-import { ReceiverPage } from "./pages/receiver";
-import { ShopPage } from "./pages/shop";
+import { Icon, type IconName } from "./components/Icon";
+import { hasTabs, TAB_PATHS, useShownLocation } from "./components/motion";
+import { ReceiverPage } from "./features/address/ReceiverPage";
+import { CartPage } from "./features/cart/CartPage";
+import { BagBadge, CartProvider } from "./features/cart/CartProvider";
+import { CheckoutPage } from "./features/checkout/CheckoutPage";
+import { FavoritesPage } from "./features/favorites/FavoritesPage";
+import { FavoritesProvider } from "./features/favorites/FavoritesProvider";
+import { AccountPage } from "./features/member/AccountPage";
+import { MemberProvider } from "./features/member/MemberProvider";
+import { OrderPage } from "./features/orders/OrderPage";
+import { OrdersPage } from "./features/orders/OrdersPage";
+import { PointsPage } from "./features/points/PointsPage";
+import { ProductPage } from "./features/product/ProductPage";
+import { ShopPage } from "./features/shop/ShopPage";
+import { ContactPage } from "./features/store/ContactPage";
+import { PolicyPage } from "./features/store/PolicyPage";
 
 export function App() {
   return (

@@ -1,13 +1,13 @@
 import { useNavigate } from "zmp-ui";
-import { Bones } from "../components/Loading";
-import { LoadError } from "../components/Notice";
-import { Screen } from "../components/Screen";
-import { Ticket } from "../features/points/Ticket";
-import { useLoad } from "../hooks/useLoad";
-import { Invite, useMember } from "../member";
-import { Count } from "../motion";
-import { getPoints } from "../services/api";
-import { money, number } from "../utils/format";
+import { Bones } from "../../components/Loading";
+import { Count } from "../../components/motion";
+import { LoadError } from "../../components/Notice";
+import { Screen } from "../../components/Screen";
+import { useLoad } from "../../hooks/useLoad";
+import { getPoints } from "../../services/api";
+import { money, number } from "../../utils/format";
+import { Invite, useMember } from "../member/MemberProvider";
+import { Ticket } from "./Ticket";
 
 export function PointsPage() {
   const { followed } = useMember();

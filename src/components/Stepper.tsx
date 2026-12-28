@@ -1,4 +1,4 @@
-import { Icon } from "../icons";
+import { Icon } from "./Icon";
 
 export function Stepper({ value, max, onChange }: { value: number; max: number; onChange: (value: number) => void }) {
   return (

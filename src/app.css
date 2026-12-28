@@ -407,7 +407,7 @@ button.ticket .stub b { font-size: 22px; line-height: 24px; }
 .flying { position: fixed; z-index: 1000; pointer-events: none; }
 .flying img { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; box-shadow: 0 6px 18px rgb(23 33 28 / .25); }
 
-/* Chuyển màn hình (src/motion.tsx đặt data-nav). push: trang mới trượt vào từ phải. back: trượt ngược lại.
+/* Chuyển màn hình (src/components/motion.tsx đặt data-nav). push: trang mới trượt vào từ phải. back: trượt ngược lại.
    tab: đổi mục ở thanh dưới, thanh đứng yên. photo: ảnh sản phẩm phóng từ kệ sang trang sản phẩm. */
 ::view-transition { pointer-events: none; }
 ::view-transition-group(*) { animation-duration: .36s; animation-timing-function: var(--ease); }

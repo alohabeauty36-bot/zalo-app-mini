@@ -1,13 +1,13 @@
-import { Screen } from "../components/Screen";
-import { isOver, STATUS } from "../features/orders/status";
-import { loadStore } from "../features/store/loadStore";
-import { useChat } from "../hooks/useChat";
-import { useLoad } from "../hooks/useLoad";
-import { Icon } from "../icons";
-import { useMember } from "../member";
-import { getOrders, type Order } from "../services/api";
-import { callStore } from "../services/zalo";
-import { money } from "../utils/format";
+import { Icon } from "../../components/Icon";
+import { Screen } from "../../components/Screen";
+import { useChat } from "../../hooks/useChat";
+import { useLoad } from "../../hooks/useLoad";
+import { getOrders, type Order } from "../../services/api";
+import { callStore } from "../../services/zalo";
+import { money } from "../../utils/format";
+import { useMember } from "../member/MemberProvider";
+import { isOver, STATUS } from "../orders/status";
+import { loadStore } from "./loadStore";
 
 const TOPICS = [
   ["Tư vấn chọn món", "Trà, cà phê, ngũ cốc hợp với bạn", "Nhờ cửa hàng tư vấn giúp mình chọn món."],

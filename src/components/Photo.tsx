@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Icon } from "../icons";
+import { Icon } from "./Icon";
 
 // Ảnh đã tải thì lần sau hiện ngay, không mờ dần nữa.
 const loaded = new Set<string>();

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { pop } from "./motion";
-import type { NewOrder } from "./services/api";
-import { read, write } from "./services/storage";
+import { pop } from "../../components/motion";
+import type { NewOrder } from "../../services/api";
+import { read, write } from "../../services/storage";
 
 type CartItem = NewOrder["items"][number];
 type CartKey = Pick<CartItem, "product_id" | "variant_id">;

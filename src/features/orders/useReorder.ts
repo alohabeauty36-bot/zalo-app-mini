@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate, useSnackbar } from "zmp-ui";
-import { useCart } from "../../cart";
 import type { Order } from "../../services/api";
 import { messageOf } from "../../utils/errors";
 import { loadCart } from "../cart/cartLines";
+import { useCart } from "../cart/CartProvider";
 
 /** Mua lại: bỏ các món còn hàng của đơn cũ vào giỏ, theo giá đang bán. */
 export function useReorder() {

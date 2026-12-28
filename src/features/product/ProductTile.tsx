@@ -1,12 +1,12 @@
 import { useNavigate, useSnackbar } from "zmp-ui";
-import { useCart } from "./cart";
+import { Icon } from "../../components/Icon";
+import { flyToBag } from "../../components/motion";
+import { Photo } from "../../components/Photo";
+import type { ProductCard } from "../../services/api";
+import { useCart } from "../cart/CartProvider";
+import { Heart } from "../favorites/FavoritesProvider";
 import { lineClass, lineOf, saleEnds, saleOff } from "./catalog";
-import { Photo } from "./components/Photo";
-import { Heart } from "./favorites";
-import { Price } from "./features/product/Price";
-import { Icon } from "./icons";
-import { flyToBag } from "./motion";
-import type { ProductCard } from "./services/api";
+import { Price } from "./Price";
 
 /** Bỏ vào giỏ rồi báo cho khách, kèm nút mở giỏ. */
 export function useAddToCart() {
