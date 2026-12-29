@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, tự hủy đơn, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Hà Nội", fee: 15000, provinces: ["01"] }, { name: "Miền Nam", fee: 40000, provinces: ["75", "79", "80", "82", "86", "91", "92", "96"] }];
 // KHU_VUC_CU=1 để thử với khu vực chưa xếp tỉnh thành: khách phải tự chọn khu vực.
@@ -50,7 +50,8 @@ let points = 120;
 const fail = (status, code, message, extra = {}) => [status, { error: { code, message, ...extra } }];
 const page = (list, n) => [200, { page: n, total_pages: Math.max(1, Math.ceil(list.length / 20)), items: list.slice((n - 1) * 20, n * 20) }];
 const isFirst = () => !OLD_SERVER && !orders.some((o) => o.status !== "canceled");
-const show = ({ ref, ...o }) => o;
+const show = ({ ref, ...o }) => ({ ...o, ...(!OLD_SERVER && { can_cancel: o.status === "new" }) });
+const REASONS = { change_items: "Muốn đổi combo hoặc số lượng", change_address: "Muốn đổi địa chỉ nhận", mistake: "Đặt nhầm", not_needed: "Không còn nhu cầu" };
 
 function create(data) {
   const old = orders.find((o) => o.ref === data.ref);
@@ -139,7 +140,14 @@ function answer(method, path, query, data, token) {
   if (path === "/v1/store/points") return [200, { points, point_spend: 10000, ...(!OLD_SERVER && { first_order: isFirst() }), rewards }];
   if (path === "/v1/store/reviews" && !OLD_SERVER) return method === "POST" ? saveReview(data) : [200, { items: myReviews() }];
   if (path === "/v1/store/orders") return method === "POST" ? create(data) : listOrders(query);
-  const order = orders.find((o) => o.code === id);
+  const cancel = !OLD_SERVER && method === "POST" && path.match(/^\/v1\/store\/orders\/([^/]+)\/cancel$/);
+  const order = orders.find((o) => o.code === (cancel ? cancel[1] : id));
+  if (cancel && order && order.status !== "canceled") {
+    if (order.status !== "new") return fail(409, "ORDER_LOCKED", "Cửa hàng đã xác nhận đơn này nên bạn không tự hủy được nữa. Nhắn tin hoặc gọi cửa hàng để được hỗ trợ.");
+    if (!REASONS[data?.reason]) return fail(422, "INVALID_INPUT", "Bạn chọn một lý do hủy đơn trong danh sách nhé.");
+    points += order.points_used;
+    Object.assign(order, { status: "canceled", cancel_reason: REASONS[data.reason], checkout: null, bank: null });
+  }
   return order ? [200, show(order)] : fail(404, "NOT_FOUND", "Không tìm thấy đơn này trong tài khoản Zalo của bạn.");
 }
 
