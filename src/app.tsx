@@ -17,6 +17,7 @@ import { ProductPage } from "./features/product/ProductPage";
 import { CategoryPage } from "./features/shop/CategoryPage";
 import { ShopPage } from "./features/shop/ShopPage";
 import { ContactPage } from "./features/store/ContactPage";
+import { PolicyDetailPage } from "./features/store/PolicyDetailPage";
 import { PolicyPage } from "./features/store/PolicyPage";
 
 export function App() {
@@ -55,6 +56,7 @@ function Stage() {
         <Route path="/nhan-tin" element={<ContactPage />} />
         <Route path="/nguoi-nhan" element={<ReceiverPage />} />
         <Route path="/chinh-sach" element={<PolicyPage />} />
+        <Route path="/chinh-sach/:id" element={<PolicyDetailPage />} />
         <Route path="*" element={<ShopPage />} />
       </Routes>
       <Tabs pathname={shown.pathname} />

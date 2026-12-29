@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSnackbar } from "zmp-ui";
 import { isRefused } from "../../services/zalo";
+import { AgreeLine } from "../store/AgreeLine";
 import { useMember } from "./MemberProvider";
 
 /** Nút Quan tâm Zalo OA. Cạnh nút luôn có lời nói khách được gì, để khách biết lý do trước khi Zalo hỏi. */
@@ -25,8 +26,11 @@ export function FollowButton({ secondary }: { secondary?: boolean }) {
   };
 
   return (
-    <button type="button" className={secondary ? "btn second" : "btn"} disabled={busy} onClick={press}>
-      {busy ? "Đang chờ Zalo" : "Quan tâm Zalo OA"}
-    </button>
+    <>
+      <button type="button" className={secondary ? "btn second" : "btn"} disabled={busy} onClick={press}>
+        {busy ? "Đang chờ Zalo" : "Quan tâm Zalo OA"}
+      </button>
+      <AgreeLine text="Bấm nút là bạn đồng ý với" name="Chính sách bảo mật" to="/chinh-sach/bao-mat" />
+    </>
   );
 }

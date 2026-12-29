@@ -27,7 +27,7 @@ Câu trả lời được lưu trên máy, lần sau chỉ cần bấm Enter.
 4. Trong trang quản lý Mini App, hoàn tất xác thực đơn vị (liên kết Zalo OA đã xác thực, hoặc nộp giấy đăng ký kinh doanh).
 5. Vào **Quản lý phiên bản → Danh sách phiên bản**, gửi xét duyệt bản vừa tải. Khi trạng thái là **Đã duyệt**, bấm **Publish**.
 
-Đọc lại màn hình **Chính sách** trong app trước khi gửi duyệt. Nội dung nằm ở `src/features/store/PolicyPage.tsx`, phải đúng với cách cửa hàng làm thật.
+Đọc lại màn hình **Chính sách** trong app trước khi gửi duyệt. Nội dung nằm ở `src/features/store/policies.ts`, phải đúng với cách cửa hàng làm thật. Các con số cam kết (thời gian giao, hạn đổi trả, hạn hoàn tiền) nằm ở đầu file đó, đổi chính sách thì sửa cả `ngayCapNhat`.
 
 ### Khi gặp lỗi
 

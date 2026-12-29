@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "zmp-ui";
 import { Icon } from "../../components/Icon";
+import { MenuRow } from "../../components/MenuRow";
 import type { Banner, Points, ProductCard } from "../../services/api";
 import { number } from "../../utils/format";
 import { lineOf, SALE, saleEndsTogether } from "../product/catalog";
 import { Countdown } from "../product/Countdown";
 import { ProductTile } from "../product/ProductTile";
 import type { FirstOrder } from "../store/firstOrder";
+import { PolicyLinks } from "../store/PolicyLinks";
 import { Banners } from "./Banners";
 import { FirstOrderOffer } from "./FirstOrderOffer";
 import { LineIcons } from "./LineIcons";
@@ -69,9 +71,11 @@ export function ShopHome({ items, lines, sale, best, banners, offer, points, fre
               Xem tất cả {items.length} món
             </button>
           )}
-          <button type="button" className="link" onClick={() => navigate("/chinh-sach")}>
-            Chính sách và thông tin cửa hàng
-          </button>
+          <div className="card list policies">
+            <h2>Chính sách của cửa hàng</h2>
+            <PolicyLinks />
+            <MenuRow icon="doc" name="Thông tin đơn vị bán hàng" about={import.meta.env.VITE_DON_VI} onClick={() => navigate("/chinh-sach")} />
+          </div>
         </div>
       )}
     </>

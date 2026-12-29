@@ -1,19 +1,28 @@
 import { useEffect, useState } from "react";
+import { useNavigationType } from "react-router-dom";
 import { cleanPhone, loadReceiver, validPhone, WRONG_PHONE } from "../../services/storage";
 import { addressText, checkPlace, loadPlace } from "../address/places";
 
 type Form = { name: string; phone: string; address: string; note: string };
 export type ReceiverFormState = ReturnType<typeof useReceiverForm>;
 
+// Giữ chữ đang gõ khi khách mở trang chính sách rồi quay lại. Chỉ nằm trong bộ nhớ, đóng app là mất.
+let draft: { form: Form; place: ReturnType<typeof loadPlace> } | null = null;
+
 /** Thông tin nhận hàng khách đang gõ. zaloName: tên Zalo, điền sẵn khi khách chưa gõ tên. */
 export function useReceiverForm(zaloName: string) {
+  const [kept] = useState(useNavigationType() === "POP" ? draft : null);
   const [form, setForm] = useState<Form>(() => {
+    if (kept) return kept.form;
     const { name, phone, address } = loadReceiver();
     return { name, phone, address, note: "" };
   });
-  const [place, setPlace] = useState(loadPlace);
+  const [place, setPlace] = useState(() => kept?.place ?? loadPlace());
   const [keep, setKeep] = useState(true);
   const [fields, setFields] = useState<Record<string, string>>({}); // lỗi từng ô, tên ô giống máy chủ trả về
+  useEffect(() => {
+    draft = { form, place };
+  }, [form, place]);
   useEffect(() => {
     if (!zaloName) return;
     setForm((f) => (f.name ? f : { ...f, name: zaloName.slice(0, 100) }));

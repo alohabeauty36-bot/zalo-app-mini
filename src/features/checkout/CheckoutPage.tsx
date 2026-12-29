@@ -1,7 +1,7 @@
-import { useNavigate } from "zmp-ui";
 import { Bones } from "../../components/Loading";
 import { LoadError } from "../../components/Notice";
 import { Screen } from "../../components/Screen";
+import { AgreeLine } from "../store/AgreeLine";
 import { TotalSum } from "../store/TotalSum";
 import { OrderSummaryCard } from "./OrderSummaryCard";
 import { PaymentMethods } from "./PaymentMethods";
@@ -10,7 +10,6 @@ import { RewardPicker } from "./RewardPicker";
 import { useCheckout } from "./useCheckout";
 
 export function CheckoutPage() {
-  const navigate = useNavigate();
   const { cart, points, receiverForm, method, setMethod, setPicked, setRewardId, sending, order } = useCheckout();
   if (!order) {
     return (
@@ -39,9 +38,7 @@ export function CheckoutPage() {
         <PaymentMethods value={method} onChange={setMethod} />
         <RewardPicker points={points} goods={totals.goods} chosen={reward?.id} onChoose={setRewardId} />
         <OrderSummaryCard lines={lines} reward={reward} totals={totals} />
-        <button type="button" className="link" onClick={() => navigate("/chinh-sach")}>
-          Xem chính sách bán hàng và bảo mật
-        </button>
+        <AgreeLine text="Bấm Đặt hàng là bạn đồng ý mua các món trên, để cửa hàng dùng tên, số điện thoại, địa chỉ cho việc giao đơn này, và đồng ý với" name="Chính sách của cửa hàng" to="/chinh-sach" />
       </div>
     </Screen>
   );
