@@ -208,7 +208,7 @@ export function policies(phone = ""): Policy[] {
         {
           title: "Hủy đơn",
           items: [
-            "Đơn chưa gửi đi: bạn liên hệ cửa hàng để hủy, không mất phí, tiền đã chuyển được hoàn đủ.",
+            "Đơn chưa gửi đi: hủy không mất phí, tiền đã chuyển được hoàn đủ. Đơn còn chờ xác nhận thì bấm Hủy đơn trong chi tiết đơn, đơn đã xác nhận thì liên hệ cửa hàng.",
             "Nếu cửa hàng cung cấp thông tin sai hoặc thiếu về sản phẩm, bạn có quyền chấm dứt giao dịch trong 30 ngày kể từ ngày đặt theo luật, và được hoàn tiền.",
           ],
         },

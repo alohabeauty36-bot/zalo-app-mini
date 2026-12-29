@@ -7,6 +7,7 @@ export const keepSeen = (key: string, data: unknown) => void seen.set(key, data)
 
 /**
  * Tải dữ liệu khi mở màn hình. reload giữ nội dung cũ trên màn hình cho tới khi có nội dung mới.
+ * replace: máy chủ vừa trả bản mới sau một việc khác thì thay luôn, không tải lại.
  * key: mở lại màn hình thì hiện ngay nội dung lần trước rồi thay bằng bản mới. Tải lỗi thì bỏ bản cũ để khách thấy lỗi.
  */
 export function useLoad<T>(fetcher: () => Promise<T>, deps: unknown[] = [], key = "") {
@@ -30,5 +31,10 @@ export function useLoad<T>(fetcher: () => Promise<T>, deps: unknown[] = [], key 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, turn]);
-  return { ...state, reload: useCallback(() => setTurn((n) => n + 1), []) };
+  const replace = (data: T) => {
+    if (key) keepSeen(key, data);
+    fresh.current = true;
+    setState({ data, loading: false });
+  };
+  return { ...state, replace, reload: useCallback(() => setTurn((n) => n + 1), []) };
 }

@@ -67,9 +67,13 @@ export const getOrder = (code: string) => callAsBuyer<Order>("GET", `/store/orde
 /** ref: mã ngẫu nhiên tạo khi mở màn hình đặt hàng, bấm lại hay mất mạng vẫn gửi mã cũ để không thành hai đơn. */
 export const createOrder = (order: NewOrder) => callAsBuyer<Order>("POST", "/store/orders", order);
 
+/** Hủy đơn còn chờ xác nhận. Gửi lại khi đơn đã hủy thì nhận lại đơn đó. Chỉ gọi khi can_cancel của đơn là true. */
+export const cancelOrder = (code: string, reason: CancelReason) => callAsBuyer<Order>("POST", `/store/orders/${code}/cancel`, { reason });
+
 /** Mở màn hình thanh toán của Zalo. Truyền nguyên phần checkout của máy chủ: sửa một ký tự là sai mac. */
 export const pay = (checkout: Checkout) => CheckoutSDK.createOrder(checkout);
 
+export type CancelReason = "change_items" | "change_address" | "mistake" | "not_needed";
 export type Page<T> = { page: number; total_pages: number; items: T[] };
 /**
  * logo: link ảnh, trống là chưa đặt. free_ship_from: tiền hàng được miễn phí giao, 0 là không có.
@@ -118,6 +122,8 @@ export type Order = {
   points: number; points_used: number; reward: { id: number; name: string; discount: number } | null;
   receiver: { name: string; phone: string; address: string }; note: string;
   zone?: string; carrier?: string; tracking_code?: string; cancel_reason?: string;
+  /** Khách tự hủy được. Máy chủ bản cũ không có trường này. */
+  can_cancel?: boolean;
   checkout: Checkout | null;
   bank: { bank: string; account_no: string; account_name: string; content: string; qr: string } | null;
 };

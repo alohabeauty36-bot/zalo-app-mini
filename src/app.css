@@ -98,6 +98,9 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 .agree u { font-weight: 600; text-underline-offset: 2px; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 20px; border-radius: 12px; background: var(--leaf); color: #fff; font-weight: 600; font-size: 16px; line-height: 24px; text-align: center; }
 .btn.second { min-height: 48px; border: 1.5px solid var(--leaf); background: #fff; color: var(--leaf); font-size: 15px; line-height: 22px; }
+.btn.danger { min-height: 48px; background: var(--alert); font-size: 15px; line-height: 22px; }
+.btn.second.warn { border-color: var(--alert); color: var(--alert); }
+.footer .btn.warn { min-width: 0; min-height: 52px; }
 .btn.small { min-height: 44px; padding: 0 14px; }
 .btn:disabled { opacity: .45; }
 /* Bấm vào thì lún nhẹ, thả ra thì nảy về */
@@ -328,10 +331,14 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 .pick .icon { color: var(--muted); }
 .pick.empty { color: #6b786f; }
 .field.wrong .pick { border-color: var(--alert); }
-/* Bảng chọn tỉnh thành, xã phường: phủ từ dưới lên, chừa chỗ hai nút của Zalo ở trên. */
+/* Bảng trượt (Sheet.tsx): phủ từ dưới lên, chừa chỗ hai nút của Zalo ở trên. */
 .sheet-back { position: fixed; inset: 0; z-index: 900; background: rgb(23 33 28 / .5); animation: appear .2s; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; top: calc(var(--safe-top) + 56px); z-index: 901; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; background: #fff; font: 400 15px/22px var(--body); outline: none; animation: rise .3s var(--ease); }
 @keyframes rise { from { transform: translateY(100%); } }
+.sheet.short { top: auto; max-height: calc(100% - var(--safe-top) - 56px); }
+.sheet-body { display: flex; flex-direction: column; gap: 12px; padding: 0 16px calc(var(--safe-bottom) + 16px); overflow-y: auto; }
+.sheet-body .check { min-height: 48px; font-size: 15px; }
+.sheet-body .check + .check { border-top: 1px solid var(--line-soft); }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 0 16px; }
 .sheet-head .link { flex: none; margin: 0; padding: 0 10px; }
 .sheet .search { margin: 4px 16px 8px; background: var(--ground); }
