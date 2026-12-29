@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { useNavigate } from "zmp-ui";
+import { useNavigate, useSnackbar } from "zmp-ui";
 import { Icon } from "../../components/Icon";
 import { Loading } from "../../components/Loading";
 import { Screen } from "../../components/Screen";
 import { Stepper } from "../../components/Stepper";
 import { useChat } from "../../hooks/useChat";
 import type { ProductCard, ProductDetail } from "../../services/api";
-import { MAX_QUANTITY } from "../cart/CartProvider";
+import { MAX_QUANTITY, useCart } from "../cart/CartProvider";
 import { openLine } from "../shop/useShopView";
-import { lineClass, lineOf, pick, saleEnds } from "./catalog";
+import { lineOf, pick, saleEnds, saleOff, saleSoon } from "./catalog";
+import { Countdown } from "./Countdown";
 import { Description } from "./Description";
 import { Gallery } from "./Gallery";
 import { Price } from "./Price";
@@ -20,58 +21,86 @@ import { VariantPicker } from "./VariantPicker";
 export function ProductDetails({ card: p, full }: { card: ProductCard; full?: ProductDetail }) {
   const navigate = useNavigate();
   const chat = useChat();
+  const { openSnackbar } = useSnackbar();
+  const { buy } = useCart();
   const addToCart = useAddToCart();
   const [quantity, setQuantity] = useState(1);
   const [variantId, setVariantId] = useState<number>();
   const chosen = pick(p, variantId) ?? pick(p)!; // loại vừa bị xóa thì về loại mặc định
-  const line = lineOf(p);
+  const soon = saleSoon(chosen);
+  const off = saleOff(chosen);
+  const buyNow = () => {
+    const problem = buy({ product_id: p.id, variant_id: chosen.variant_id, quantity });
+    if (problem) openSnackbar({ type: "warning", text: problem });
+    else navigate("/dat-hang");
+  };
 
   return (
     <Screen
-      title="Sản phẩm"
+      title={p.name}
       back
       tabs
+      over
       footer={
-        chosen.in_stock ? (
-          <>
-            <Stepper value={quantity} max={MAX_QUANTITY} onChange={setQuantity} />
-            <button type="button" className="btn grow" onClick={(e) => addToCart(p.id, e.currentTarget, quantity, chosen.variant_id) && setQuantity(1)}>
-              Thêm vào giỏ
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="btn second grow"
-            onClick={() => {
-              openLine(line);
-              navigate("/", { replace: true });
-            }}
-          >
-            Xem món khác cùng kệ
+        <>
+          <button type="button" className="chat-btn" onClick={() => chat(`Mình muốn hỏi về ${chosen.name}.`)}>
+            <Icon name="chat" size={23} /> Chat
           </button>
-        )
+          {chosen.in_stock ? (
+            <>
+              <button type="button" className="btn second grow" onClick={(e) => addToCart(p.id, e.currentTarget, quantity, chosen.variant_id) && setQuantity(1)}>
+                Thêm vào giỏ
+              </button>
+              <button type="button" className="btn grow" onClick={buyNow}>
+                Mua ngay
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn second grow"
+              onClick={() => {
+                openLine(lineOf(p));
+                navigate("/danh-muc", { replace: true });
+              }}
+            >
+              Xem món cùng danh mục
+            </button>
+          )}
+        </>
       }
     >
-      <div className={lineClass(line)}>
-        <Gallery product={p} images={full?.images.length ? full.images : [p.image]} />
-        <div className="product-head">
-          <span className="line-name">{line}</span>
-          <h2>{p.name}</h2>
-          <Price of={chosen} />
-          {chosen.in_stock && saleEnds(chosen) && <span className="ends">Giá giảm: {saleEnds(chosen).toLowerCase()}</span>}
-          <VariantPicker product={p} chosen={chosen.variant_id} onPick={setVariantId} />
-          {!p.in_stock && <span className="error">Tạm hết hàng, bạn xem món khác cùng kệ nhé.</span>}
+      <Gallery product={p} images={full?.images.length ? full.images : [p.image]} />
+      <div className="product-head">
+        {chosen.in_stock && soon && (
+          <div className="flash-bar">
+            <strong>Flash Sale</strong>
+            <span>Kết thúc sau</span>
+            <Countdown until={soon} />
+          </div>
+        )}
+        <div className="block">
+          <div className="big-price">
+            <Price of={chosen} />
+            {off > 0 && <span className="sale">-{off}%</span>}
+          </div>
+          <h2 className="product-name">{p.name}</h2>
+          {chosen.in_stock && !soon && saleEnds(chosen) && <span className="ends">Giá giảm: {saleEnds(chosen).toLowerCase()}</span>}
+          {!p.in_stock && <span className="error">Tạm hết hàng, bạn xem món khác cùng danh mục nhé.</span>}
         </div>
       </div>
-      <div className="stack">
-        {!full && <Loading />}
-        {full?.description && <Description text={full.description} />}
-        <ProductSpecs product={full} />
-        <button type="button" className="btn second" onClick={() => chat(`Mình muốn hỏi về ${chosen.name}.`)}>
-          <Icon name="chat" size={20} /> Nhắn cửa hàng về món này
-        </button>
-      </div>
+      {chosen.in_stock && (
+        <div className="block options">
+          <VariantPicker product={p} chosen={chosen.variant_id} onPick={setVariantId} />
+          <div className="quantity">
+            <h2>Số lượng</h2>
+            <Stepper value={quantity} max={MAX_QUANTITY} onChange={setQuantity} />
+          </div>
+        </div>
+      )}
+      {!full && <Loading />}
+      {full?.description && <Description text={full.description} />}
+      <ProductSpecs product={full} />
     </Screen>
   );
 }

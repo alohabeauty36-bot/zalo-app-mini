@@ -12,11 +12,11 @@ import { Profile } from "./Profile";
 
 export function AccountPage() {
   const navigate = useNavigate();
-  const { followed, known } = useMember();
+  const { followed } = useMember();
   const { ids } = useFavorites();
   const phone = useStore().data?.phone;
   return (
-    <Screen title="Tài khoản" tabs green={followed}>
+    <Screen title="Tài khoản" tabs>
       {followed ? (
         <Profile />
       ) : (
@@ -28,9 +28,9 @@ export function AccountPage() {
       )}
       <div className="stack">
         <div className="card my-orders">
-          <h2>Đơn của bạn</h2>
-          {known && <OrderCounts />}
-          <MenuRow icon="note" name="Lịch sử mua hàng" about="Xem lại và mua lại đơn cũ" onClick={() => navigate("/don-hang?loc=da-giao", { animate: false })} />
+          <h2>Đơn mua</h2>
+          <OrderCounts />
+          <MenuRow icon="note" name="Tất cả đơn" about="Xem lại và mua lại đơn cũ" onClick={() => navigate("/don-hang")} />
         </div>
         <div className="card list">
           <MenuRow icon="heart" name="Sản phẩm yêu thích" about={ids.length ? `${ids.length} món đã lưu` : "Chưa lưu món nào"} onClick={() => navigate("/yeu-thich")} />

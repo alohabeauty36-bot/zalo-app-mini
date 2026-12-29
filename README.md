@@ -36,7 +36,7 @@ Câu trả lời được lưu trên máy, lần sau chỉ cần bấm Enter.
 | Không gọi được máy chủ ở địa chỉ này | Mở `https://api.tenmien.vn/v1/store` bằng trình duyệt. Không ra chữ thì sửa tên miền hoặc SSL trước |
 | Permission denied | Tài khoản Zalo vừa quét không quản lý Mini App này, hoặc sai Mini App ID |
 | Mở app thấy "Cửa hàng đang tạm nghỉ" | Chưa tích **Mở cửa hàng** trong trang quản trị |
-| Xem được sản phẩm nhưng tab Đơn hàng báo chưa xác nhận được tài khoản Zalo | Sai **App Secret** ở mục Nối Zalo |
+| Xem được sản phẩm nhưng màn hình Đơn mua báo chưa xác nhận được tài khoản Zalo | Sai **App Secret** ở mục Nối Zalo |
 | Bấm Quan tâm Zalo OA báo chưa quan tâm được | Zalo chưa duyệt quyền **Yêu cầu theo dõi Official Account**, OA chưa liên kết với ứng dụng, hoặc sai ID của Zalo OA |
 | Bấm Nhắn tin mà không mở được khung chat | Sai ID của Zalo OA, hoặc đang xem trên máy tính. Khung chat chỉ mở trong ứng dụng Zalo |
 | Trang chủ không có banner, logo không đổi | Chưa đặt ở trang quản trị (**Bán lẻ → Banner**, **Bán lẻ → Cài đặt cửa hàng → Link logo**), ảnh trên Drive chưa chia sẻ cho Bất kỳ ai có đường liên kết, hoặc máy chủ chưa cập nhật bản mới |
@@ -47,7 +47,7 @@ Câu trả lời được lưu trên máy, lần sau chỉ cần bấm Enter.
 ## Khi nào khách đăng nhập
 
 - Mở app, xem sản phẩm, thêm vào giỏ: không đăng nhập.
-- Bấm **Quan tâm Zalo OA** ở tab Đơn hàng, tab Tài khoản, màn hình Điểm hoặc màn hình đặt hàng: Zalo hỏi khách có quan tâm không, rồi hỏi có cho đọc tên không. Khách quan tâm thì được đăng nhập, xem điểm và đổi quà. Không cho đọc tên vẫn đăng nhập được.
+- Bấm **Quan tâm Zalo OA** ở tab Tài khoản, màn hình Đơn mua, màn hình Điểm hoặc màn hình đặt hàng: Zalo hỏi khách có quan tâm không, rồi hỏi có cho đọc tên không. Khách quan tâm thì được đăng nhập, xem điểm và đổi quà. Không cho đọc tên vẫn đăng nhập được.
 - Không quan tâm: vẫn đặt hàng được. Lúc bấm Đặt hàng, app chỉ lấy mã tài khoản Zalo để biết đơn của ai, không hỏi thêm gì.
 
 ## Xem với máy chủ trên máy mình
@@ -73,8 +73,8 @@ Không có access token thử thì trình duyệt máy tính không có nút Qua
 
 - `src/services/api.ts` chép nguyên từ mục 4 của `docs/ZALO_MINI_APP.md`. Đổi thì sửa cả hai nơi.
 - Mỗi tính năng một thư mục trong `src/features`, gồm màn hình (tên kết thúc bằng `Page`) và phần riêng của nó:
-  - `shop`: trang chủ, banner. `product`: trang sản phẩm, thẻ sản phẩm, giá, danh sách và kệ hàng.
-  - `cart`: giỏ hàng. `checkout`: đặt hàng. `orders`: danh sách đơn, chi tiết đơn, mua lại.
+  - `shop`: trang chủ, trang danh mục, banner, kệ hàng. `product`: trang sản phẩm, thẻ sản phẩm, giá, đếm ngược giảm giá.
+  - `cart`: giỏ hàng, chọn món để đặt. `checkout`: đặt hàng. `orders`: danh sách đơn, chi tiết đơn, mua lại.
   - `address`: chọn địa chỉ, thông tin nhận hàng. `member`: quan tâm Zalo OA, đăng nhập, tài khoản.
   - `points`: điểm và quà. `favorites`: yêu thích. `store`: phí giao, ưu đãi đơn đầu, nhắn tin, chính sách.
   - File `use...ts` lo tải dữ liệu và xử lý, file `.tsx` chỉ vẽ giao diện. Tiền xem trước tính ở `store/previewTotals.ts`, tra và tìm địa chỉ ở `address/places.ts`, `address/searchPlaces.ts`.

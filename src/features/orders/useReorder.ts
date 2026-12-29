@@ -9,14 +9,16 @@ import { useCart } from "../cart/CartProvider";
 export function useReorder() {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
-  const { add } = useCart();
+  const { add, chooseOnly } = useCart();
   const [busy, setBusy] = useState(false);
   const reorder = async (order: Order) => {
     setBusy(true);
     try {
       const lines = await loadCart(order.items);
       const left = lines.filter((l) => l.product?.in_stock);
-      const problem = left.length ? add(left.map(({ product_id, quantity, product }) => ({ product_id, variant_id: product?.variant_id, quantity }))) : "";
+      const again = left.map(({ product_id, quantity, product }) => ({ product_id, variant_id: product?.variant_id, quantity }));
+      const problem = again.length ? add(again) : "";
+      if (again.length) chooseOnly(again); // chỉ tích món của đơn này, món khác trong giỏ vẫn giữ
       if (left.length < lines.length || problem) {
         const text = problem || (left.length ? "Có món đã hết hàng nên chưa thêm vào giỏ." : "Các món trong đơn này đang hết hàng. Bạn xem món khác nhé.");
         openSnackbar({ type: "warning", text, duration: 5000 });

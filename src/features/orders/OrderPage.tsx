@@ -21,7 +21,7 @@ export function OrderPage() {
   const placed = !!state?.placed;
 
   // Vừa đặt xong thì trang trước là giỏ đã trống, nên quay lại danh sách đơn.
-  const back = placed ? () => navigate("/don-hang", { replace: true }) : true;
+  const back = placed ? () => navigate("/don-hang", { replace: true, state: { placed } }) : true;
   if (!order) {
     return (
       <Screen title={`Đơn ${code}`} back={back}>

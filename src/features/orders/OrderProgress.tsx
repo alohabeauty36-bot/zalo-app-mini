@@ -23,14 +23,15 @@ export function OrderProgress({ order, placed, unpaid }: { order: Order; placed:
           <Icon name="check" size={34} />
         </span>
       )}
-      <h2>{head}</h2>
+      <h2 className={`status-${order.status}`}>{head}</h2>
       <p>{unpaid ? "Còn một bước xác nhận thanh toán trên Zalo." : order.cancel_reason ? `Lý do: ${order.cancel_reason}.` : sub}</p>
       {step >= 0 && (
         <ol className="progress">
           {STEPS.map((s, i) => (
             <li key={s} style={{ "--i": i } as CSSProperties} className={i <= step ? "passed" : ""} aria-current={i === step ? "step" : undefined}>
               <i>{i <= step && <Icon name="check" size={14} />}</i>
-              {STATUS[s]}
+              <span>{STATUS[s]}</span>
+              {i === 0 && <small>{new Date(order.created_at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small>}
             </li>
           ))}
         </ol>

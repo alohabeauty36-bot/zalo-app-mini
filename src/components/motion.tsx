@@ -10,9 +10,9 @@ const EASE = "cubic-bezier(.2, .8, .2, 1)";
 const canSlide = "startViewTransition" in document;
 
 /** Các màn hình có thanh mục chính ở dưới. */
-export const TAB_PATHS = ["/", "/gio-hang", "/don-hang", "/tai-khoan"];
+export const TAB_PATHS = ["/", "/danh-muc", "/gio-hang", "/tai-khoan"];
 const isTab = (path: string) => TAB_PATHS.includes(path);
-/** Trang sản phẩm cũng có thanh dưới, tính là đang ở mục Cửa hàng. */
+/** Trang sản phẩm cũng có thanh dưới, tính là đang ở mục Trang chủ. */
 export const hasTabs = (path: string) => isTab(path) || path.startsWith("/san-pham/");
 
 // Vuốt cạnh màn hình để quay lại: điện thoại đã tự trượt trang nên app không trượt thêm lần nữa.
