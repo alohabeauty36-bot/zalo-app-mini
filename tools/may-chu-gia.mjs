@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Hà Nội", fee: 15000, provinces: ["01"] }, { name: "Miền Nam", fee: 40000, provinces: ["75", "79", "80", "82", "86", "91", "92", "96"] }];
 // KHU_VUC_CU=1 để thử với khu vực chưa xếp tỉnh thành: khách phải tự chọn khu vực.
@@ -20,6 +20,14 @@ function combo(n) {
   const variants = [[1, 89000, 55000], [2, 178000, 99000], [3, 267000, 145000]].map(([boxes, full, price]) => ({ id: n * 10 + boxes, name: `${boxes} Hộp`, price, old_price: full, sale_until: null, in_stock: n === 1 || boxes < 3 }));
   return { price: 55000, old_price: 89000, sale_until: null, variant_name: "Combo", variants };
 }
+// SP1 có 23 đánh giá để thử tải thêm trang, SP2 có 2, còn lại chưa có.
+const COMMENTS = ["Đóng gói chắc chắn, hàng nguyên vẹn, đúng như hình. Giao nhanh hơn mình nghĩ.", "Trà thơm dịu, nước vàng trong.\nCả nhà đều thích.", "", "Chất lượng tốt so với giá. Trừ một sao vì giao trễ một ngày."];
+const reviews = [1, 2].flatMap((n) => Array.from({ length: n === 1 ? 23 : 2 }, (_, i) => ({ id: n * 100 + i, product_id: `SP${n}`, name: ["N***h", "T***g", "", "L***n"][i % 4], stars: [5, 5, 5, 4, 5, 3][i % 6], comment: COMMENTS[i % 4], variant: n === 1 ? `${(i % 3) + 1} Hộp` : "", created_at: new Date(Date.now() - i * 86400000).toISOString() })));
+const reviewsOf = (id) => reviews.filter((r) => r.product_id === id);
+const average = (list) => (list.length ? Math.round((list.reduce((sum, r) => sum + r.stars, 0) / list.length) * 10) / 10 : 0);
+const rated = (p) => (OLD_SERVER ? p : { ...p, rating: { average: average(reviewsOf(p.id)), total: reviewsOf(p.id).length } });
+const showReview = ({ product_id, mine, hide_name, ...r }) => r;
+const showMine = (r) => ({ ...showReview(r), hide_name: r.hide_name, hidden: false, hidden_reason: "" });
 const products = Array.from({ length: 27 }, (_, i) => product(i + 1));
 const detail = (p) => ({
   ...p, description: `Mô tả của ${p.name}.\n\nPha với 200 ml nước nóng.${p.id === "SP4" ? "\n\nĐoạn mô tả dài để thử nút Xem thêm, cửa hàng hay viết nhiều dòng như thế này.".repeat(8) : ""}`, images: p.image ? [p.image, p.image] : [],
@@ -88,20 +96,48 @@ function listOrders(query) {
   return [status, { ...json, counts }];
 }
 
+/** Món trong các đơn đã giao, chưa đánh giá đứng trước. */
+function myReviews() {
+  const items = [...new Map(orders.filter((o) => o.status === "done").flatMap((o) => o.items).map((i) => [i.product_id, i])).values()];
+  const list = items.map((i) => {
+    const p = products.find((p) => p.id === i.product_id);
+    const review = reviews.find((r) => r.mine && r.product_id === p.id);
+    return { product_id: p.id, name: p.name, image: p.image, variant: p.variants.find((v) => v.id === i.variant_id)?.name ?? "", review: review ? showMine(review) : null };
+  });
+  return list.sort((a, b) => !!a.review - !!b.review);
+}
+
+function saveReview({ product_id, stars, comment, hide_name }) {
+  const item = myReviews().find((i) => i.product_id === product_id);
+  if (!item) return fail(403, "REVIEW_NOT_ALLOWED", "Bạn đánh giá được sau khi đã nhận món này. Đã nhận hàng rồi thì nhắn cửa hàng cập nhật đơn giúp bạn.");
+  if (!(stars >= 1 && stars <= 5)) return fail(422, "INVALID_INPUT", "Chọn từ 1 đến 5 sao rồi gửi lại.");
+  let review = reviews.find((r) => r.mine && r.product_id === product_id);
+  if (!review) reviews.unshift((review = { id: Date.now(), product_id, mine: true, variant: item.variant, created_at: new Date().toISOString() }));
+  Object.assign(review, { stars, comment: comment.trim(), hide_name, name: hide_name ? "" : "B***n" });
+  return [200, showMine(review)];
+}
+
 function answer(method, path, query, data, token) {
   const id = decodeURIComponent(path.split("/").pop());
   if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: FEE, ...(!OLD_SERVER && { free_ship_from: FREE_FROM, shipping_zones: ZONES, first_order: FIRST }) }];
   if (path === "/v1/store/banners" && !OLD_SERVER) return [200, { items: banners }];
   if (path === "/v1/store/categories" && !OLD_SERVER) return [200, { items: ["Bánh kẹo", "Trà", "Cà phê"].map((name, i) => ({ id: i + 1, name })) }];
-  if (path === "/v1/store/best-sellers" && !OLD_SERVER) return [200, { items: [7, 2, 12, 5].map((n) => products[n - 1]) }];
-  if (path === "/v1/store/products") return page(products, Number(query.get("page") ?? 1));
+  if (path === "/v1/store/best-sellers" && !OLD_SERVER) return [200, { items: [7, 2, 12, 5].map((n) => rated(products[n - 1])) }];
+  if (path === "/v1/store/products") return page(products.map(rated), Number(query.get("page") ?? 1));
+  if (path.endsWith("/reviews") && path.startsWith("/v1/store/products/") && !OLD_SERVER) {
+    const all = reviewsOf(decodeURIComponent(path.split("/")[4]));
+    const want = (query.get("stars") ?? "").split(",").filter(Boolean).map(Number);
+    const [status, json] = page(all.filter((r) => !want.length || want.includes(r.stars)).map(showReview), Number(query.get("page") ?? 1));
+    return [status, { ...json, summary: { average: average(all), total: all.length, stars: Object.fromEntries([5, 4, 3, 2, 1].map((n) => [n, all.filter((r) => r.stars === n).length])) } }];
+  }
   if (path.startsWith("/v1/store/products/")) {
     const found = products.find((p) => p.id === id);
-    return found ? [200, detail(found)] : fail(404, "NOT_FOUND", "Sản phẩm này không còn bán. Bạn xem sản phẩm khác nhé.");
+    return found ? [200, rated(detail(found))] : fail(404, "NOT_FOUND", "Sản phẩm này không còn bán. Bạn xem sản phẩm khác nhé.");
   }
   if (path === "/v1/store/login") return [200, { token: "phien-mau" }];
   if (token !== "Bearer phien-mau") return fail(401, "TOKEN_INVALID", "Phiên đã hết hạn.");
   if (path === "/v1/store/points") return [200, { points, point_spend: 10000, ...(!OLD_SERVER && { first_order: isFirst() }), rewards }];
+  if (path === "/v1/store/reviews" && !OLD_SERVER) return method === "POST" ? saveReview(data) : [200, { items: myReviews() }];
   if (path === "/v1/store/orders") return method === "POST" ? create(data) : listOrders(query);
   const order = orders.find((o) => o.code === id);
   return order ? [200, show(order)] : fail(404, "NOT_FOUND", "Không tìm thấy đơn này trong tài khoản Zalo của bạn.");

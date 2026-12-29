@@ -4,6 +4,7 @@ import { Screen } from "../../components/Screen";
 import { loadReceiver } from "../../services/storage";
 import { callStore } from "../../services/zalo";
 import { useFavorites } from "../favorites/FavoritesProvider";
+import { WaitingReviews } from "../reviews/WaitingReviews";
 import { useStore } from "../store/useStore";
 import { FollowButton } from "./FollowButton";
 import { useMember } from "./MemberProvider";
@@ -32,6 +33,7 @@ export function AccountPage() {
           <OrderCounts />
           <MenuRow icon="note" name="Tất cả đơn" about="Xem lại và mua lại đơn cũ" onClick={() => navigate("/don-hang")} />
         </div>
+        <WaitingReviews />
         <div className="card list">
           <MenuRow icon="heart" name="Sản phẩm yêu thích" about={ids.length ? `${ids.length} món đã lưu` : "Chưa lưu món nào"} onClick={() => navigate("/yeu-thich")} />
           <MenuRow icon="pin" name="Thông tin nhận hàng" about={loadReceiver().address || "Chưa có, điền trước để đặt nhanh"} onClick={() => navigate("/nguoi-nhan")} />

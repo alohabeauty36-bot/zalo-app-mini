@@ -1,15 +1,27 @@
+import { useNavigate } from "zmp-ui";
 import type { Order } from "../../services/api";
+import { useMyReviews, writePath } from "../reviews/useMyReviews";
 import { isOver } from "./status";
 import { useReorder } from "./useReorder";
 
 /** Nút ở chân trang: mua lại đơn đã xong, thanh toán tiếp, hoặc cập nhật trạng thái. */
 export function OrderActions({ order, loading, onPay, onReload }: { order: Order; loading: boolean; onPay?: () => void; onReload: () => void }) {
   const { reorder, busy } = useReorder();
+  const navigate = useNavigate();
+  const waiting = useMyReviews().waiting.filter((w) => order.items.some((i) => i.product_id === w.product_id));
   if (isOver(order)) {
+    const review = order.status === "done" && waiting.length > 0;
     return (
-      <button type="button" className="btn grow" disabled={busy} onClick={() => reorder(order)}>
-        {busy ? "Đang thêm vào giỏ" : "Mua lại đơn này"}
-      </button>
+      <>
+        <button type="button" className={`btn grow${review ? " second" : ""}`} disabled={busy} onClick={() => reorder(order)}>
+          {busy ? "Đang thêm vào giỏ" : "Mua lại đơn này"}
+        </button>
+        {review && (
+          <button type="button" className="btn grow" onClick={() => navigate(waiting.length === 1 ? writePath(waiting[0].product_id) : "/danh-gia")}>
+            Đánh giá
+          </button>
+        )}
+      </>
     );
   }
   if (onPay) {
