@@ -38,7 +38,7 @@ export function policies(phone = ""): Policy[] {
         {
           title: "Thông tin nào, dùng để làm gì",
           items: [
-            "Số điện thoại: để người giao hàng gọi khi giao, và để cửa hàng liên hệ khi đơn có vấn đề. Bạn tự gõ, ứng dụng không lấy số từ Zalo.",
+            "Số điện thoại: để người giao hàng gọi khi giao, để cửa hàng báo tình trạng đơn và liên hệ khi đơn có vấn đề. Bạn tự gõ, ứng dụng không lấy số từ Zalo.",
             "Địa chỉ nhận hàng: để giao hàng và tính phí giao theo tỉnh thành.",
             "Vị trí: ứng dụng không xin quyền vị trí và không theo dõi bạn đang ở đâu. Tỉnh thành, xã phường là do bạn tự chọn.",
             "Tên người nhận và ghi chú: để giao đúng người, đúng yêu cầu. Nếu bạn cho phép, tên Zalo được dùng để điền sẵn.",
@@ -71,7 +71,7 @@ export function policies(phone = ""): Policy[] {
           items: [
             "Nhân viên cửa hàng xử lý đơn.",
             "Đơn vị giao hàng: chỉ nhận tên, số điện thoại, địa chỉ, ghi chú giao hàng và số tiền cần thu.",
-            "Zalo: nhận mã đơn, sản phẩm và số tiền khi bạn xác nhận thanh toán.",
+            "Zalo: nhận mã đơn, sản phẩm và số tiền khi bạn xác nhận thanh toán. Khi cửa hàng nhắn tình trạng đơn qua Zalo, Zalo nhận thêm số điện thoại, tên người nhận, cách trả tiền và mã vận đơn để gửi tin.",
             ...(bank ? ["Ngân hàng và đơn vị báo tiền về của cửa hàng: có thông tin giao dịch khi bạn chuyển khoản."] : []),
             "Đơn vị cho thuê máy chủ, phần mềm: lưu trữ thay cửa hàng, không được dùng vào việc khác.",
             "Cơ quan nhà nước có thẩm quyền, khi có yêu cầu theo luật.",
