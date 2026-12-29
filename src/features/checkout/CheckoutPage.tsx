@@ -3,6 +3,7 @@ import { LoadError } from "../../components/Notice";
 import { Screen } from "../../components/Screen";
 import { AgreeLine } from "../store/AgreeLine";
 import { TotalSum } from "../store/TotalSum";
+import { EarlierOrderSheet } from "./EarlierOrderSheet";
 import { OrderSummaryCard } from "./OrderSummaryCard";
 import { PaymentMethods } from "./PaymentMethods";
 import { ReceiverForm } from "./ReceiverForm";
@@ -19,7 +20,7 @@ export function CheckoutPage() {
     );
   }
 
-  const { lines, store, reward, totals, submit } = order;
+  const { lines, store, reward, totals, submit, earlierOrder } = order;
   return (
     <Screen
       title="Đặt hàng"
@@ -40,6 +41,7 @@ export function CheckoutPage() {
         <OrderSummaryCard lines={lines} reward={reward} totals={totals} />
         <AgreeLine text="Bấm Đặt hàng là bạn đồng ý mua các món trên, để cửa hàng dùng tên, số điện thoại, địa chỉ cho việc giao đơn này, và đồng ý với" name="Chính sách của cửa hàng" to="/chinh-sach" />
       </div>
+      {earlierOrder && <EarlierOrderSheet {...earlierOrder} />}
     </Screen>
   );
 }
