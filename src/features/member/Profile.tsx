@@ -19,7 +19,7 @@ export function Profile() {
         </span>
         <div>
           <h2>{shown}</h2>
-          <p>Đã quan tâm Zalo OA</p>
+          <p>{points.data?.tier?.current ? `Thành viên hạng ${points.data.tier.current}` : "Đã quan tâm Zalo OA"}</p>
         </div>
       </div>
       <button type="button" className="points-card" onClick={() => navigate("/diem")}>

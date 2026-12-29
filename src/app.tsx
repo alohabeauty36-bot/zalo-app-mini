@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Routes } from "react-router-dom";
 import { App as ZaloApp, Route, SnackbarProvider, useNavigate, ZMPRouter } from "zmp-ui";
 import { Icon, type IconName } from "./components/Icon";
@@ -14,6 +15,8 @@ import { OrderPage } from "./features/orders/OrderPage";
 import { OrdersPage } from "./features/orders/OrdersPage";
 import { PointsPage } from "./features/points/PointsPage";
 import { ProductPage } from "./features/product/ProductPage";
+import { keepInviter } from "./features/promotions/referral";
+import { ReferralPage } from "./features/promotions/ReferralPage";
 import { MyReviewsPage } from "./features/reviews/MyReviewsPage";
 import { ReviewsPage } from "./features/reviews/ReviewsPage";
 import { WriteReviewPage } from "./features/reviews/WriteReviewPage";
@@ -43,6 +46,7 @@ export function App() {
 
 function Stage() {
   const shown = useShownLocation();
+  useEffect(() => keepInviter(shown.search), [shown.search]);
   return (
     <>
       <Routes location={shown}>
@@ -55,6 +59,7 @@ function Stage() {
         <Route path="/don-hang/:code" element={<OrderPage />} />
         <Route path="/tai-khoan" element={<AccountPage />} />
         <Route path="/diem" element={<PointsPage />} />
+        <Route path="/gioi-thieu" element={<ReferralPage />} />
         <Route path="/danh-gia" element={<MyReviewsPage />} />
         <Route path="/danh-gia/:id" element={<ReviewsPage />} />
         <Route path="/viet-danh-gia/:id" element={<WriteReviewPage />} />

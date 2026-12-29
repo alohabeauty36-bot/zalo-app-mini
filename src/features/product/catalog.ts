@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCategories, getProducts, type ProductCard } from "../../services/api";
+import { number } from "../../utils/format";
 
 // categories trống khi chưa hỏi xong, hoặc máy chủ bản cũ chưa có API danh mục.
 type Catalog = { categories: string[]; items: ProductCard[]; page: number; total: number; error?: unknown };
@@ -51,6 +52,10 @@ export function useCatalog() {
   }, []);
   return { ...state, done: state.page >= state.total, reload: load };
 }
+
+/** Bán ít hơn số này thì không khoe. */
+const SOLD_FROM = 10;
+export const soldText = ({ sold = 0 }: Pick<ProductCard, "sold">) => (sold >= SOLD_FROM ? `Đã bán ${number(sold)}` : "");
 
 type Picked<T> = T & { variant_id?: number };
 /**

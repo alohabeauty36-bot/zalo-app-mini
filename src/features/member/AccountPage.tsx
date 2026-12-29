@@ -6,6 +6,7 @@ import { callStore } from "../../services/zalo";
 import { useFavorites } from "../favorites/FavoritesProvider";
 import { WaitingReviews } from "../reviews/WaitingReviews";
 import { useStore } from "../store/useStore";
+import { number } from "../../utils/format";
 import { FollowButton } from "./FollowButton";
 import { useMember } from "./MemberProvider";
 import { OrderCounts } from "./OrderCounts";
@@ -15,7 +16,7 @@ export function AccountPage() {
   const navigate = useNavigate();
   const { followed } = useMember();
   const { ids } = useFavorites();
-  const phone = useStore().data?.phone;
+  const { phone, referral } = useStore().data ?? {};
   return (
     <Screen title="Tài khoản" tabs>
       {followed ? (
@@ -35,6 +36,7 @@ export function AccountPage() {
         </div>
         <WaitingReviews />
         <div className="card list">
+          {referral && <MenuRow icon="gift" name="Giới thiệu bạn bè" about={`Mỗi người được ${number(referral.points)} điểm`} onClick={() => navigate("/gioi-thieu")} />}
           <MenuRow icon="heart" name="Sản phẩm yêu thích" about={ids.length ? `${ids.length} món đã lưu` : "Chưa lưu món nào"} onClick={() => navigate("/yeu-thich")} />
           <MenuRow icon="pin" name="Thông tin nhận hàng" about={loadReceiver().address || "Chưa có, điền trước để đặt nhanh"} onClick={() => navigate("/nguoi-nhan")} />
         </div>

@@ -9,7 +9,7 @@ import type { ProductCard, ProductDetail } from "../../services/api";
 import { MAX_QUANTITY, useCart } from "../cart/CartProvider";
 import { ProductReviews } from "../reviews/ProductReviews";
 import { openLine } from "../shop/useShopView";
-import { lineOf, pick, saleEnds, saleOff, saleSoon } from "./catalog";
+import { lineOf, pick, saleEnds, saleOff, saleSoon, soldText } from "./catalog";
 import { Countdown } from "./Countdown";
 import { Description } from "./Description";
 import { Gallery } from "./Gallery";
@@ -86,6 +86,12 @@ export function ProductDetails({ card: p, full }: { card: ProductCard; full?: Pr
             {off > 0 && <span className="sale">-{off}%</span>}
           </div>
           <h2 className="product-name">{p.name}</h2>
+          {(soldText(p) || !!chosen.left) && (
+            <span className="stock-line">
+              {soldText(p) && <small>{soldText(p)}</small>}
+              {!!chosen.left && <b>Chỉ còn {chosen.left}</b>}
+            </span>
+          )}
           {chosen.in_stock && !soon && saleEnds(chosen) && <span className="ends">Giá giảm: {saleEnds(chosen).toLowerCase()}</span>}
           {!p.in_stock && <span className="error">Tạm hết hàng, bạn xem món khác cùng danh mục nhé.</span>}
         </div>

@@ -47,6 +47,7 @@ export const OrderItemsCard = ({ order }: { order: Order }) => (
       <div className="earned">
         <Icon name="star" size={20} />
         {order.status === "done" && order.payment === "paid" ? `Đã cộng ${number(order.points)} điểm` : `Được ${number(order.points)} điểm khi hoàn tất đơn`}
+        {!!order.referral_points && `, gồm ${number(order.referral_points)} điểm bạn bè giới thiệu`}
       </div>
     )}
   </div>
