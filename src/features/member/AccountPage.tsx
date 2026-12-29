@@ -16,7 +16,7 @@ export function AccountPage() {
   const navigate = useNavigate();
   const { followed } = useMember();
   const { ids } = useFavorites();
-  const { phone, referral } = useStore().data ?? {};
+  const { phone, referral, wheel } = useStore().data ?? {};
   return (
     <Screen title="Tài khoản" tabs>
       {followed ? (
@@ -36,6 +36,7 @@ export function AccountPage() {
         </div>
         <WaitingReviews />
         <div className="card list">
+          {wheel && <MenuRow icon="star" name="Vòng quay" about="Nhận hàng xong được quay trúng mã giảm giá" onClick={() => navigate("/vong-quay")} />}
           {referral && <MenuRow icon="gift" name="Giới thiệu bạn bè" about={`Mỗi người được ${number(referral.points)} điểm`} onClick={() => navigate("/gioi-thieu")} />}
           <MenuRow icon="heart" name="Sản phẩm yêu thích" about={ids.length ? `${ids.length} món đã lưu` : "Chưa lưu món nào"} onClick={() => navigate("/yeu-thich")} />
           <MenuRow icon="pin" name="Thông tin nhận hàng" about={loadReceiver().address || "Chưa có, điền trước để đặt nhanh"} onClick={() => navigate("/nguoi-nhan")} />
