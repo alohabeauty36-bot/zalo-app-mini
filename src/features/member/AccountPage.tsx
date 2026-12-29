@@ -9,6 +9,7 @@ import { useStore } from "../store/useStore";
 import { number } from "../../utils/format";
 import { FollowButton } from "./FollowButton";
 import { useMember } from "./MemberProvider";
+import { OffersSwitch } from "./OffersSwitch";
 import { OrderCounts } from "./OrderCounts";
 import { Profile } from "./Profile";
 
@@ -40,6 +41,7 @@ export function AccountPage() {
           {referral && <MenuRow icon="gift" name="Giới thiệu bạn bè" about={`Mỗi người được ${number(referral.points)} điểm`} onClick={() => navigate("/gioi-thieu")} />}
           <MenuRow icon="heart" name="Sản phẩm yêu thích" about={ids.length ? `${ids.length} món đã lưu` : "Chưa lưu món nào"} onClick={() => navigate("/yeu-thich")} />
           <MenuRow icon="pin" name="Thông tin nhận hàng" about={loadReceiver().address || "Chưa có, điền trước để đặt nhanh"} onClick={() => navigate("/nguoi-nhan")} />
+          <OffersSwitch />
         </div>
         <div className="card list">
           <MenuRow icon="chat" name="Nhắn tin với cửa hàng" about="Trả lời ngay trong Zalo" onClick={() => navigate("/nhan-tin")} />

@@ -7,7 +7,7 @@ import type { IconName } from "../../components/Icon";
  * Các con số dưới đây là cam kết với khách. Cửa hàng làm khác thì sửa ở đây rồi tải lại lên Zalo.
  * Mục ghi "luật" là mức tối đa (hoặc tối thiểu) theo luật, không nới thêm được.
  */
-const CAM_KET = {
+export const CAM_KET = {
   ngayCapNhat: "29/12/2026",
   giaoHang: "2 đến 5 ngày",
   giaoXa: "7 ngày",
@@ -16,6 +16,7 @@ const CAM_KET = {
   hoanTien: "7 ngày làm việc", // luật: tối đa 30 ngày khi khách chấm dứt hợp đồng vì cửa hàng báo sai thông tin
   traLoi: "3 ngày làm việc", // luật: báo đã nhận khiếu nại
   giaiQuyet: "7 ngày làm việc",
+  tinUuDai: 2, // số tin ưu đãi nhiều nhất mỗi tháng, khớp với StoreCare::OFFERS_PER_MONTH bên api_products
   luuDon: "3 năm", // luật: tối thiểu 3 năm, hộ kinh doanh và doanh nghiệp siêu nhỏ mới lập 1 năm
 };
 
@@ -38,7 +39,7 @@ export function policies(phone = ""): Policy[] {
         {
           title: "Thông tin nào, dùng để làm gì",
           items: [
-            "Số điện thoại: để người giao hàng gọi khi giao, để cửa hàng báo tình trạng đơn và liên hệ khi đơn có vấn đề. Bạn tự gõ, ứng dụng không lấy số từ Zalo.",
+            "Số điện thoại: để người giao hàng gọi khi giao, để cửa hàng báo tình trạng đơn, liên hệ khi đơn có vấn đề, cảm ơn và hỏi thăm sau khi mua. Bạn tự gõ, ứng dụng không lấy số từ Zalo.",
             "Địa chỉ nhận hàng: để giao hàng và tính phí giao theo tỉnh thành.",
             "Vị trí: ứng dụng không xin quyền vị trí và không theo dõi bạn đang ở đâu. Tỉnh thành, xã phường là do bạn tự chọn.",
             "Tên người nhận và ghi chú: để giao đúng người, đúng yêu cầu. Nếu bạn cho phép, tên Zalo được dùng để điền sẵn.",
@@ -46,13 +47,14 @@ export function policies(phone = ""): Policy[] {
             "Nội dung đơn hàng và tình trạng thanh toán: để xử lý đơn, đổi trả, hoàn tiền, và làm chứng từ theo luật.",
             "Mã giới thiệu: nếu bạn mở ứng dụng từ link của bạn bè, mã trong link được lưu trên điện thoại và gửi kèm đơn đầu tiên để cộng điểm cho hai bên. Người giới thiệu chỉ thấy số lượng bạn bè đã mua, không thấy tên hay đơn của bạn.",
             "Đánh giá sản phẩm: số sao và bình luận bạn tự viết sau khi nhận hàng, hiện công khai cho người xem sản phẩm. Tên người nhận được che bớt, ví dụ L***n, và bạn có thể chọn ẩn hẳn.",
+            `Tin ưu đãi, chỉ khi bạn tích đồng ý lúc đặt hàng hoặc bật ở Tài khoản: cửa hàng dùng tên, số điện thoại và lịch sử mua để nhắn tặng voucher, báo khuyến mãi qua Zalo, tối đa ${c.tinUuDai} tin mỗi tháng. Không đồng ý vẫn mua hàng bình thường.`,
             "Địa chỉ IP và nhật ký truy cập: để chống phá hoại và sửa lỗi.",
           ],
         },
         {
           title: "Phạm vi sử dụng",
           items: [
-            "Cửa hàng chỉ dùng thông tin cho các việc ở trên. Muốn dùng cho việc khác, như gửi quảng cáo, cửa hàng hỏi và chờ bạn đồng ý trước.",
+            "Cửa hàng chỉ dùng thông tin cho các việc ở trên. Muốn dùng cho việc khác, cửa hàng hỏi và chờ bạn đồng ý trước.",
             "Bạn xem hàng mà không cần cung cấp thông tin gì. Không cung cấp số điện thoại hoặc địa chỉ thì cửa hàng không giao hàng được.",
             "Giỏ hàng, sản phẩm yêu thích và thông tin nhận hàng lưu sẵn chỉ nằm trên điện thoại của bạn.",
           ],
@@ -63,6 +65,7 @@ export function policies(phone = ""): Policy[] {
             `Đơn hàng và thông tin người nhận: ${c.luuDon} kể từ ngày đặt, vì luật buộc cửa hàng giữ dữ liệu giao dịch. Chứng từ kế toán, thuế giữ theo thời hạn của luật kế toán, thuế.`,
             "Địa chỉ IP trong nhật ký truy cập: khoảng 7 ngày.",
             "Đánh giá sản phẩm: tới khi bạn yêu cầu xóa.",
+            "Lựa chọn nhận tin ưu đãi, ngày cửa hàng nhắn tin và voucher đã tặng: tới khi bạn yêu cầu xóa.",
             "Thông tin lưu trên điện thoại: tới khi bạn xóa ở Tài khoản, mục Thông tin nhận hàng.",
           ],
         },
@@ -71,7 +74,7 @@ export function policies(phone = ""): Policy[] {
           items: [
             "Nhân viên cửa hàng xử lý đơn.",
             "Đơn vị giao hàng: chỉ nhận tên, số điện thoại, địa chỉ, ghi chú giao hàng và số tiền cần thu.",
-            "Zalo: nhận mã đơn, sản phẩm và số tiền khi bạn xác nhận thanh toán. Khi cửa hàng nhắn tình trạng đơn qua Zalo, Zalo nhận thêm số điện thoại, tên người nhận, cách trả tiền và mã vận đơn để gửi tin.",
+            "Zalo: nhận mã đơn, sản phẩm và số tiền khi bạn xác nhận thanh toán. Khi cửa hàng nhắn tình trạng đơn qua Zalo, Zalo nhận thêm số điện thoại, tên người nhận, cách trả tiền và mã vận đơn để gửi tin. Khi cửa hàng nhắn cảm ơn hoặc tin ưu đãi, Zalo nhận số điện thoại và nội dung tin.",
             ...(bank ? ["Ngân hàng và đơn vị báo tiền về của cửa hàng: có thông tin giao dịch khi bạn chuyển khoản."] : []),
             "Đơn vị cho thuê máy chủ, phần mềm: lưu trữ thay cửa hàng, không được dùng vào việc khác.",
             "Cơ quan nhà nước có thẩm quyền, khi có yêu cầu theo luật.",
@@ -91,6 +94,7 @@ export function policies(phone = ""): Policy[] {
           items: [
             "Bạn được biết, xem, sửa, xóa thông tin, rút lại đồng ý, hạn chế hoặc phản đối việc sử dụng, khiếu nại và yêu cầu bồi thường.",
             `Cách yêu cầu: ${contact}. Cửa hàng có thể hỏi mã đơn để chắc chắn đúng là bạn.`,
+            "Không muốn nhận tin cảm ơn, tin ưu đãi nữa: tắt ở Tài khoản, mục Nhận tin ưu đãi qua Zalo, hoặc trả lời Dừng cho tin đó. Cửa hàng ngừng ngay.",
             "Cửa hàng trả lời trong 2 ngày làm việc. Xem hoặc sửa xong trong 10 ngày. Rút lại đồng ý, hạn chế, phản đối xong trong 15 ngày. Xóa xong trong 20 ngày.",
             "Phần luật buộc phải giữ, như dữ liệu giao dịch, thì chưa xóa được ngay. Cửa hàng nói rõ lý do và chỉ giữ cho mục đích đó.",
             "Khiếu nại về dữ liệu cá nhân được xử lý theo mục Giải quyết khiếu nại. Bạn cũng có thể báo cơ quan bảo vệ dữ liệu cá nhân của Bộ Công an.",
