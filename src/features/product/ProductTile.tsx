@@ -1,7 +1,9 @@
 import { useNavigate } from "zmp-ui";
 import { Icon } from "../../components/Icon";
 import { Photo } from "../../components/Photo";
+import { Star } from "../../components/Stars";
 import type { ProductCard } from "../../services/api";
+import { number } from "../../utils/format";
 import { Heart } from "../favorites/Heart";
 import { saleEnds, saleOff } from "./catalog";
 import { Price } from "./Price";
@@ -22,6 +24,11 @@ export function ProductTile({ product: p, freeFrom }: { product: ProductCard; fr
         {ends && <span className="sale-ends">{ends}</span>}
         {!p.in_stock ? <span className="sold-out">Hết hàng</span> : off > 0 && <span className="sale">-{off}%</span>}
         <span className="tile-name">{p.name}</span>
+        {!!p.rating?.total && (
+          <span className="tile-rating">
+            <Star on size={13} /> {p.rating.average.toLocaleString("vi-VN")} <small>({number(p.rating.total)})</small>
+          </span>
+        )}
         {!!freeFrom && p.price >= freeFrom && (
           <span className="free">
             <Icon name="truck" size={14} /> Freeship

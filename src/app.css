@@ -299,6 +299,50 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 .specs .row > :first-child { flex: none; width: 104px; }
 .specs .row > :last-child { flex: 1; text-align: left; }
 
+/* Đánh giá */
+.star { flex: none; fill: #d5dbd7; }
+.star.on { fill: #f59e0b; }
+.stars { display: inline-flex; gap: 2px; }
+.tile-rating { display: flex; align-items: center; gap: 3px; margin: 6px 10px 0; font-weight: 600; font-size: 12px; line-height: 18px; }
+.tile-rating small { font-size: 12px; line-height: 18px; }
+.reviews-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.reviews-head > span { display: block; }
+.reviews-score { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; }
+.reviews-head .see-all { flex: none; display: flex; align-items: center; gap: 2px; color: var(--leaf); font-weight: 600; font-size: 14px; }
+.review { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; }
+.review + .review, .reviews-head + .review { border-top: 1px solid var(--line-soft); }
+.reviews-head + .review { margin-top: 12px; }
+.product-reviews .review:last-child { padding-bottom: 0; }
+.review-by { display: flex; align-items: center; gap: 10px; }
+.review-by > i { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #e5efe9; color: var(--leaf); font-weight: 700; font-style: normal; font-size: 15px; line-height: 36px; text-align: center; }
+.review-by b { display: block; font-size: 14px; line-height: 20px; }
+.review p { white-space: pre-line; overflow-wrap: anywhere; }
+.review small { font-size: 13px; line-height: 18px; }
+.review-list { padding: 0 16px 16px; background: #fff; }
+.review-summary { display: flex; align-items: center; gap: 20px; padding: 16px; background: #fff; }
+.review-summary > div { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.review-summary strong { color: var(--leaf); font-size: 40px; line-height: 46px; font-variant-numeric: tabular-nums; }
+.review-summary ul { flex: 1; margin: 0; padding: 0; list-style: none; }
+.review-summary li { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 21px; font-variant-numeric: tabular-nums; }
+.review-summary li > i { flex: 1; height: 6px; overflow: hidden; border-radius: 3px; background: var(--line-soft); }
+.review-summary li > i > i { display: block; height: 100%; border-radius: 3px; background: #f59e0b; transform-origin: left; }
+.review-summary li > span { min-width: 28px; color: var(--muted); text-align: right; }
+.review-filter .chips { padding: 8px 12px; }
+.review-filter .chips > i { top: 14px; }
+.star-picker { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.star-picker > div { display: flex; }
+.star-picker button { display: flex; align-items: center; justify-content: center; width: 54px; height: 52px; transition: transform .22s var(--ease); }
+.star-picker button:active { transform: scale(.85); }
+.star-picker p { color: #8a5a00; font-weight: 600; font-size: 15px; }
+.phrases { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.phrases button { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line-strong); border-radius: 10px; font-weight: 500; font-size: 14px; }
+.block .check { margin-top: 8px; }
+.count { text-align: right; }
+.my-review .btn { flex: none; }
+.my-review .stars { display: flex; margin-top: 2px; }
+.waiting-reviews { padding-bottom: 8px; }
+.waiting-reviews .menu-row { border-top: 1px solid var(--line-soft); }
+
 /* Dòng món trong giỏ, yêu thích, đơn */
 .line { display: flex; gap: 12px; padding: 14px 0; }
 .line + .line { border-top: 1px solid var(--line-soft); }
@@ -321,8 +365,9 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 
 /* Đặt hàng */
 .field { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 14px; line-height: 20px; }
-.field input, .field select { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid #b9c4bc; border-radius: 10px; background: #fff; font-weight: 400; font-size: 16px; line-height: 24px; }
-.field input::placeholder { color: #6b786f; }
+.field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid #b9c4bc; border-radius: 10px; background: #fff; font-weight: 400; font-size: 16px; line-height: 24px; }
+.field textarea { padding: 10px 14px; font-family: inherit; color: inherit; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: #6b786f; }
 .field select { font-family: inherit; color: inherit; }
 .field.wrong input, .field.wrong select { border-color: var(--alert); }
 .field .error { font-weight: 400; }

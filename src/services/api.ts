@@ -58,6 +58,13 @@ export const getBanners = () => call<{ items: Banner[] }>("GET", "/store/banners
 export const getCategories = () => call<{ items: Category[] }>("GET", "/store/categories");
 /** Món bán nhiều nhất, còn hàng. Máy chủ bản cũ chưa có API này thì trả lỗi, trang chủ tự ẩn kệ. */
 export const getBestSellers = () => call<{ items: ProductCard[] }>("GET", "/store/best-sellers");
+/** Đánh giá của một sản phẩm, mới nhất trước. stars: các mức sao cách nhau dấu phẩy, trống là tất cả. */
+export const getReviews = (productId: string, page = 1, stars = "") =>
+  call<Page<Review> & { summary: ReviewSummary }>("GET", `/store/products/${productId}/reviews?page=${page}${stars && `&stars=${stars}`}`);
+/** Món khách đã nhận, chưa đánh giá đứng trước. Máy chủ bản cũ chưa có API này thì trả lỗi, app tự ẩn phần viết đánh giá. */
+export const getMyReviews = () => callAsBuyer<{ items: MyReviewItem[] }>("GET", "/store/reviews");
+/** Gửi lại cho cùng sản phẩm thì sửa đánh giá cũ. */
+export const sendReview = (review: { product_id: string; stars: number; comment: string; hide_name: boolean }) => callAsBuyer<MyReview>("POST", "/store/reviews", review);
 export const getPoints = () => callAsBuyer<Points>("GET", "/store/points");
 /** status: các trạng thái cách nhau dấu phẩy, trống là mọi đơn. */
 export const getOrders = (page = 1, status = "") =>
@@ -85,13 +92,19 @@ export type Category = { id: number; name: string };
 /** Một phân loại (combo) của sản phẩm, giá riêng từng loại. */
 export type Variant = { id: number; name: string; price: number; old_price: number | null; sale_until: string | null; in_stock: boolean };
 /** product_line: tên danh mục, trống là chưa xếp. old_price: giá gốc khi đang giảm, null là không giảm. sale_until: lúc hết giảm, null là chưa định.
- * variants: các loại để khách chọn, trống là bán một loại; khi đó price là giá loại rẻ nhất còn hàng. variant_name: tên nhóm, ví dụ Combo. */
-export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; sale_until?: string | null; in_stock: boolean; product_line: string; variant_name?: string; variants?: Variant[] };
+ * rating: điểm trung bình và số đánh giá, máy chủ bản cũ không có. variants: các loại để khách chọn, trống là bán một loại; khi đó price là giá loại rẻ nhất còn hàng. variant_name: tên nhóm, ví dụ Combo. */
+export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; sale_until?: string | null; in_stock: boolean; product_line: string; variant_name?: string; variants?: Variant[]; rating?: { average: number; total: number } };
 export type ProductDetail = ProductCard & {
   description: string; images: string[];
   ingredients: string; pack_spec: string; weight: string; brand: string; origin: string;
   shelf_life: string; maker_name: string; maker_address: string;
 };
+/** name: tên đã che, trống là khách ẩn tên. variant: loại đã mua. */
+export type Review = { id: number; name: string; stars: number; comment: string; variant: string; created_at: string };
+export type ReviewSummary = { average: number; total: number; stars: Record<1 | 2 | 3 | 4 | 5, number> };
+/** hidden: cửa hàng đã ẩn vì vi phạm, hidden_reason là lý do. */
+export type MyReview = Review & { hide_name: boolean; hidden: boolean; hidden_reason: string };
+export type MyReviewItem = { product_id: string; name: string; image: string; variant: string; review: MyReview | null };
 export type Banner = {
   id: number; image: string; alt: string;
   link: { type: "product" | "line" | "points" | "none"; value: string };

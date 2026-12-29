@@ -7,6 +7,7 @@ import { Stepper } from "../../components/Stepper";
 import { useChat } from "../../hooks/useChat";
 import type { ProductCard, ProductDetail } from "../../services/api";
 import { MAX_QUANTITY, useCart } from "../cart/CartProvider";
+import { ProductReviews } from "../reviews/ProductReviews";
 import { openLine } from "../shop/useShopView";
 import { lineOf, pick, saleEnds, saleOff, saleSoon } from "./catalog";
 import { Countdown } from "./Countdown";
@@ -101,6 +102,7 @@ export function ProductDetails({ card: p, full }: { card: ProductCard; full?: Pr
       {!full && <Loading />}
       {full?.description && <Description text={full.description} />}
       <ProductSpecs product={full} />
+      <ProductReviews product={p} />
     </Screen>
   );
 }

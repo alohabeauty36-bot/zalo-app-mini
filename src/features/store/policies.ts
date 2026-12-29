@@ -44,6 +44,7 @@ export function policies(phone = ""): Policy[] {
             "Tên người nhận và ghi chú: để giao đúng người, đúng yêu cầu. Nếu bạn cho phép, tên Zalo được dùng để điền sẵn.",
             "Mã tài khoản Zalo trong ứng dụng này: để biết đơn nào của bạn, tính điểm và ưu đãi. Ứng dụng chỉ nhận khi bạn bấm Quan tâm Zalo OA hoặc Đặt hàng.",
             "Nội dung đơn hàng và tình trạng thanh toán: để xử lý đơn, đổi trả, hoàn tiền, và làm chứng từ theo luật.",
+            "Đánh giá sản phẩm: số sao và bình luận bạn tự viết sau khi nhận hàng, hiện công khai cho người xem sản phẩm. Tên người nhận được che bớt, ví dụ L***n, và bạn có thể chọn ẩn hẳn.",
             "Địa chỉ IP và nhật ký truy cập: để chống phá hoại và sửa lỗi.",
           ],
         },
@@ -60,6 +61,7 @@ export function policies(phone = ""): Policy[] {
           items: [
             `Đơn hàng và thông tin người nhận: ${c.luuDon} kể từ ngày đặt, vì luật buộc cửa hàng giữ dữ liệu giao dịch. Chứng từ kế toán, thuế giữ theo thời hạn của luật kế toán, thuế.`,
             "Địa chỉ IP trong nhật ký truy cập: khoảng 7 ngày.",
+            "Đánh giá sản phẩm: tới khi bạn yêu cầu xóa.",
             "Thông tin lưu trên điện thoại: tới khi bạn xóa ở Tài khoản, mục Thông tin nhận hàng.",
           ],
         },
