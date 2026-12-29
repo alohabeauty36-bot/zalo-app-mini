@@ -24,8 +24,14 @@
   --tabs: calc(var(--safe-bottom) + 61px);
   /* Chỗ Zalo vẽ hai nút ở góc phải trên. */
   --capsule: 108px;
-  --zaui-light-snackbar-background: var(--ink);
-  --zaui-light-snackbar-action-color: var(--sun);
+  /* Hình trong câu báo, tô màu bằng mask. */
+  --shape-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --shape-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 5v8.5M12 18.8v.1'/%3E%3C/svg%3E");
+  --shape-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 10.5V19M12 5.2v.1'/%3E%3C/svg%3E");
+  --shape-alert-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5v5M12 16.2v.1'/%3E%3C/svg%3E");
+  --zaui-light-snackbar-background: #fff;
+  --zaui-light-snackbar-text-color: var(--ink);
+  --zaui-light-snackbar-action-color: var(--leaf);
 }
 
 * { box-sizing: border-box; }
@@ -47,6 +53,9 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 .price-now s { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .error { color: var(--alert); font-size: 14px; line-height: 20px; }
+p.error, .field .error { display: flex; align-items: flex-start; gap: 6px; }
+p.error::before, .field .error::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 1px; background: currentColor; -webkit-mask: var(--shape-alert-ring) center / contain no-repeat; mask: var(--shape-alert-ring) center / contain no-repeat; }
+p.error { padding: 10px 12px; border-radius: 10px; background: var(--sale-soft); }
 :focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
 
 /* Khung màn hình */
@@ -140,10 +149,19 @@ small, .hint { color: var(--muted); font-size: 14px; line-height: 20px; font-wei
 .menu-row > :last-child:not(:first-child) { color: var(--muted); }
 .menu-row > span:first-child + .icon { color: var(--leaf); }
 
-/* Câu báo ngắn: nằm trên thanh dưới. Biểu tượng của Zalo tải từ mạng, chưa tải xong thì hiện thành chữ lạ nên ẩn đi. */
-.zaui-snackbar.zaui-snackbar-bottom { bottom: calc(var(--safe-bottom) + 84px); border-radius: 12px; font: 400 14px/20px var(--body); }
+/* Câu báo ngắn: thẻ trắng nằm trên thanh dưới. Biểu tượng của Zalo tải từ mạng, chưa tải xong thì hiện thành chữ lạ nên ẩn đi, vẽ hình riêng theo loại. */
+.zaui-snackbar.zaui-snackbar-bottom { bottom: calc(var(--safe-bottom) + 84px); min-height: 60px; padding: 10px 14px 10px 12px; border: 1px solid var(--line-soft); border-radius: 16px; box-shadow: 0 2px 6px rgb(23 33 28 / .08), 0 12px 32px rgb(23 33 28 / .2); font: 500 14px/20px var(--body); }
 body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: calc(var(--tabs) + 76px); }
-.zaui-snackbar-prefix-icon { display: none; }
+.zaui-snackbar-desc-wrapper > .zaui-snackbar-prefix-icon { position: relative; flex: none; width: 36px; height: 36px; margin-right: 12px; border-radius: 50%; background: #dff0e6; color: var(--leaf); --shape: var(--shape-check); }
+.zaui-snackbar-desc-wrapper > .zaui-snackbar-error { background: var(--sale-soft); color: var(--alert); --shape: var(--shape-alert); }
+.zaui-snackbar-desc-wrapper > .zaui-snackbar-warning { background: var(--sun-soft); color: #8a5a00; --shape: var(--shape-alert); }
+.zaui-snackbar-desc-wrapper > .zaui-snackbar-info { background: #e5efe9; --shape: var(--shape-info); }
+.zaui-snackbar-prefix-icon > * { display: none; }
+.zaui-snackbar-prefix-icon::before { content: ""; position: absolute; inset: 8px; background: currentColor; -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat; animation: stamp .36s .08s var(--spring) both; }
+@keyframes stamp { from { opacity: 0; transform: scale(.4); } }
+.zaui-snackbar-desc { min-width: 0; overflow-wrap: anywhere; }
+.zaui-snackbar > .zaui-snackbar-action { flex: none; display: flex; align-items: center; height: 44px; margin: -2px -4px -2px 0; padding: 0 14px; border-radius: 12px; background: var(--leaf-soft); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.zaui-snackbar > .zaui-snackbar-action:active { opacity: .6; }
 
 /* Đang tải, trống, lỗi */
 /* Chờ ngắn thì không hiện vòng quay, khỏi nháy */
@@ -155,11 +173,13 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 .notice h2 { font-size: 20px; line-height: 28px; }
 .notice p { max-width: 290px; color: var(--muted); }
 .notice .btn { min-width: 180px; }
+.notice-icon { display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: 50%; background: #e5efe9; color: var(--leaf); }
 .empty-shelf { display: flex; align-items: flex-end; justify-content: center; gap: 14px; width: 208px; border-bottom: 8px solid var(--leaf); }
 .empty-shelf i { width: 40px; height: 56px; border: 2.5px dashed #8c9a91; border-bottom: 0; border-radius: 6px 6px 0 0; }
 .empty-shelf i:nth-child(2) { width: 48px; height: 74px; }
 .empty-shelf i:nth-child(3) { height: 46px; }
 .part-error { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px; color: var(--muted); text-align: center; }
+.part-error .icon { color: var(--alert); }
 .part-error h2 { color: var(--ink); }
 .card .part-error { padding: 0; }
 .none { padding: 48px 24px; color: var(--muted); font-size: 14px; line-height: 20px; text-align: center; }
@@ -383,13 +403,13 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 .field textarea { padding: 10px 14px; font-family: inherit; color: inherit; resize: vertical; }
 .field input::placeholder, .field textarea::placeholder { color: #6b786f; }
 .field select { font-family: inherit; color: inherit; }
-.field.wrong input, .field.wrong select { border-color: var(--alert); }
+.field.wrong input, .field.wrong select { border-color: var(--alert); background: #fff8f7; }
 .field .error { font-weight: 400; }
 .field .hint { font-size: 13px; line-height: 18px; }
 .field .pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 10px 12px 10px 14px; border: 1.5px solid #b9c4bc; border-radius: 10px; background: #fff; font-weight: 400; font-size: 16px; line-height: 24px; }
 .pick .icon { color: var(--muted); }
 .pick.empty { color: #6b786f; }
-.field.wrong .pick { border-color: var(--alert); }
+.field.wrong .pick { border-color: var(--alert); background: #fff8f7; }
 /* Bảng chọn tỉnh thành, xã phường: phủ từ dưới lên, chừa chỗ hai nút của Zalo ở trên. */
 .sheet-back { position: fixed; inset: 0; z-index: 900; background: rgb(23 33 28 / .5); animation: appear .2s; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; top: calc(var(--safe-top) + 56px); z-index: 901; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; background: #fff; font: 400 15px/22px var(--body); outline: none; animation: rise .3s var(--ease); }

@@ -1,0 +1,11 @@
+/* Hộp giả lập màn hình của Zalo khi chạy thử trên máy (zalo-thu.ts). Không nằm trong bản đóng gói. */
+.zalo-thu { width: min(340px, calc(100vw - 40px)); padding: 20px; border: 0; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 20px 60px rgb(23 33 28 / .3); font: 400 15px/22px var(--body); animation: stamp .3s var(--ease); }
+.zalo-thu::backdrop { background: rgb(23 33 28 / .5); }
+.zalo-thu-tag { display: inline-block; padding: 2px 10px; border-radius: 11px; background: var(--sun-soft); color: #6b4700; font-weight: 600; font-size: 12px; line-height: 18px; }
+.zalo-thu h2 { margin-top: 10px; font-size: 18px; line-height: 26px; }
+.zalo-thu dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 12px 0 0; }
+.zalo-thu dl:empty { display: none; }
+.zalo-thu dt { color: var(--muted); }
+.zalo-thu dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.zalo-thu-buttons { display: flex; gap: 10px; margin-top: 20px; }
+.zalo-thu-buttons .btn { flex: 1; min-height: 48px; padding: 0 12px; font-size: 15px; }
