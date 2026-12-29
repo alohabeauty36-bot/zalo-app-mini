@@ -3,12 +3,12 @@ import { Icon } from "../../components/Icon";
 import { Photo } from "../../components/Photo";
 import type { ProductCard } from "../../services/api";
 import { Heart } from "../favorites/Heart";
-import { lineClass, lineOf, saleEnds, saleOff } from "./catalog";
+import { saleEnds, saleOff } from "./catalog";
 import { Price } from "./Price";
 import { useAddToCart } from "./useAddToCart";
 
-/** Một món trên kệ hoặc trong lưới. */
-export function ProductTile({ product: p }: { product: ProductCard }) {
+/** Một món trên kệ hoặc trong lưới. freeFrom: tiền hàng được miễn phí giao, món đủ mức thì có nhãn Freeship. */
+export function ProductTile({ product: p, freeFrom }: { product: ProductCard; freeFrom?: number }) {
   const navigate = useNavigate();
   const addToCart = useAddToCart();
   const off = saleOff(p);
@@ -16,12 +16,17 @@ export function ProductTile({ product: p }: { product: ProductCard }) {
   const choose = !!p.variants?.length; // phải chọn loại trước nên mở trang sản phẩm
   const ends = p.in_stock && saleEnds(p);
   return (
-    <div className={`tile ${lineClass(lineOf(p))}${p.in_stock ? "" : " out"}`}>
+    <div className={`tile${p.in_stock ? "" : " out"}`}>
       <button type="button" className="tile-open" onClick={open}>
         <Photo src={p.image} id={p.id} />
         {ends && <span className="sale-ends">{ends}</span>}
         {!p.in_stock ? <span className="sold-out">Hết hàng</span> : off > 0 && <span className="sale">-{off}%</span>}
         <span className="tile-name">{p.name}</span>
+        {!!freeFrom && p.price >= freeFrom && (
+          <span className="free">
+            <Icon name="truck" size={14} /> Freeship
+          </span>
+        )}
       </button>
       <Heart id={p.id} name={p.name} />
       <div className="tile-foot">

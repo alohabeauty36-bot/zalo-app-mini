@@ -1,3 +1,4 @@
+import { Photo } from "../../components/Photo";
 import { Row } from "../../components/Row";
 import type { Points } from "../../services/api";
 import { money } from "../../utils/format";
@@ -12,11 +13,16 @@ export function OrderSummaryCard({ lines, reward, totals }: { lines: CartLine[];
   const { first, byProvince, zone, fee, askZone } = totals;
   return (
     <div className="card">
-      <h2>Đơn của bạn</h2>
+      <h2>Món đã chọn</h2>
       {lines.map((l) => (
-        <Row key={cartKey(l)} className="dark" label={`${l.product?.name ?? "Sản phẩm không còn bán"} x ${l.quantity}`}>
-          {l.product && money(l.product.price * l.quantity)}
-        </Row>
+        <div key={cartKey(l)} className="order-item">
+          <Photo src={l.product?.image ?? ""} />
+          <span>
+            {l.product?.name ?? "Sản phẩm không còn bán"}
+            <small>Số lượng {l.quantity}</small>
+          </span>
+          {l.product && <b>{money(l.product.price * l.quantity)}</b>}
+        </div>
       ))}
       {reward && (
         <Row className="gift" label={reward.name}>

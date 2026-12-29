@@ -65,6 +65,9 @@ const values = {
   VITE_API_URL: await ask(rl, "Địa chỉ máy chủ API", shop.VITE_API_URL, cleanUrl, checkServer),
   VITE_DON_VI: await ask(rl, "Tên đơn vị bán hàng, đúng như giấy phép", shop.VITE_DON_VI, plain, required),
   VITE_DIA_CHI: await ask(rl, "Địa chỉ đơn vị", shop.VITE_DIA_CHI, plain, required),
+  VITE_MA_SO_THUE: await ask(rl, "Mã số thuế. Công ty ghi thêm số, ngày, nơi cấp đăng ký kinh doanh", shop.VITE_MA_SO_THUE, plain, (v) => (/\d{10}/.test(v) ? "" : "Mã số thuế có ít nhất 10 chữ số. Luật buộc hiện mã này cho khách xem.")),
+  VITE_DAI_DIEN: await ask(rl, "Người đại diện theo pháp luật (hộ kinh doanh, cá nhân bỏ trống)", shop.VITE_DAI_DIEN, plain, () => ""),
+  VITE_EMAIL: await ask(rl, "Email nhận khiếu nại (không có thì bỏ trống)", shop.VITE_EMAIL, plain, (v) => (!v || /^\S+@\S+\.\S+$/.test(v) ? "" : "Email chưa đúng, ví dụ cuahang@gmail.com.")),
   VITE_OA_ID: await ask(rl, "ID của Zalo OA", shop.VITE_OA_ID, plain, (v) => (/^\d{6,}$/.test(v) ? "" : "ID chỉ gồm chữ số, xem trong phần thông tin tài khoản ở oa.zalo.me.")),
 };
 const yesNo = (v) => (/^[ck]$/.test(v) ? "" : "Gõ c (có) hoặc k (không).");

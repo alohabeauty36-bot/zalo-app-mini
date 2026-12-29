@@ -22,7 +22,7 @@ let ref = newRef();
 export function useCheckout() {
   const navigate = useNavigate();
   const { openSnackbar } = useSnackbar();
-  const { items, clear } = useCart();
+  const { chosen: items, clearChosen } = useCart();
   const cart = useLoad(() => Promise.all([loadCart(items), loadStore()]));
   const { followed, known, name, markOrdered } = useMember();
   const points = usePoints();
@@ -69,7 +69,7 @@ export function useCheckout() {
       ref = newRef();
       keepSeen(`order:${order.code}`, order);
       markOrdered();
-      clear();
+      clearChosen();
       if (keep) saveReceiver({ ...receiver, place });
       navigate(`/don-hang/${order.code}`, { replace: true, state: { placed: true } });
       // Đóng hay lỗi màn hình thanh toán thì đơn vẫn còn, chi tiết đơn có nút Tiếp tục thanh toán.

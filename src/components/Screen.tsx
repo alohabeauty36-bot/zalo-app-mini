@@ -1,25 +1,26 @@
 import { useEffect, type ReactNode } from "react";
 import { Page, useNavigate } from "zmp-ui";
 import { setStatusBarText } from "../services/zalo";
+import { useScrolled } from "../hooks/useScrolled";
 import { Icon } from "./Icon";
+
+const SOLID_AT = 280;
 
 /**
  * Khung một màn hình: thanh tiêu đề dính trên đầu, nội dung cuộn, chân trang dính dưới.
- * head thay cho tiêu đề mặc định. green: đầu trang màu xanh, chữ trắng.
+ * head thay cho tiêu đề mặc định. over: thanh tiêu đề trong suốt đè lên ảnh đầu trang, cuộn qua ảnh thì có nền trắng.
  */
-export function Screen({ title, back, tabs = false, green = false, compact = false, head, footer, children }: {
-  title: string; back?: boolean | (() => void); tabs?: boolean; green?: boolean; compact?: boolean; head?: ReactNode; footer?: ReactNode; children: ReactNode;
+export function Screen({ title, back, tabs = false, over = false, compact = false, head, footer, children }: {
+  title: string; back?: boolean | (() => void); tabs?: boolean; over?: boolean; compact?: boolean; head?: ReactNode; footer?: ReactNode; children: ReactNode;
 }) {
   const navigate = useNavigate();
-  useEffect(() => {
-    // Chữ trên thanh trạng thái của điện thoại phải đọc được trên nền đang hiện.
-    setStatusBarText(green ? "white" : "black");
-  }, [green]);
+  const solid = useScrolled(SOLID_AT) || !over;
+  useEffect(() => setStatusBarText("black"), []); // đầu trang luôn nền sáng
   // Mở thẳng bằng link thì chưa có trang trước để quay lại.
   const goBack = () => (typeof back === "function" ? back() : window.history.state?.idx ? navigate(-1) : navigate("/", { replace: true }));
   return (
     <Page className={`screen${tabs ? " with-tabs" : ""}${footer ? " with-footer" : ""}`}>
-      <header className={`head${green ? " green" : ""}${compact ? " compact" : ""}`}>
+      <header className={`head${solid ? "" : " clear"}${over ? " over" : ""}${compact ? " compact" : ""}`}>
         {head ?? (
           <div className="head-title">
             {back && (
@@ -27,7 +28,7 @@ export function Screen({ title, back, tabs = false, green = false, compact = fal
                 <Icon name="back" />
               </button>
             )}
-            <h1>{title}</h1>
+            <h1>{solid && title}</h1>
           </div>
         )}
       </header>

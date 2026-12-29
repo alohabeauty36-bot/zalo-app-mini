@@ -7,7 +7,7 @@ export function Description({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   useLayoutEffect(() => {
-    const p = box.current!.firstElementChild!;
+    const p = box.current!.querySelector("p")!;
     if (open) return;
     const check = () => setLong(p.scrollHeight > p.clientHeight + 2);
     check();
@@ -21,7 +21,8 @@ export function Description({ text }: { text: string }) {
     if (open) requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
   };
   return (
-    <div className="card about arrive" ref={box}>
+    <div className="block about arrive" ref={box}>
+      <h2>Mô tả sản phẩm</h2>
       <p className={`prose${open ? "" : " short"}${long && !open ? " faded" : ""}`}>{text}</p>
       {long && (
         <button type="button" aria-expanded={open} onClick={toggle}>

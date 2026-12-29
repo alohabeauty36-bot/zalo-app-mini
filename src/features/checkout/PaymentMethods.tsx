@@ -9,7 +9,7 @@ const methods = METHODS.filter((m) => m.id === "cod" || import.meta.env.VITE_CHU
 
 export const PaymentMethods = ({ value, onChange }: { value: Method; onChange: (method: Method) => void }) => (
   <div className="card">
-    <h2>Trả tiền thế nào</h2>
+    <h2>Cách trả tiền</h2>
     {methods.map((m) => (
       <label key={m.id} className="choice">
         <input type="radio" name="method" checked={value === m.id} onChange={() => onChange(m.id)} />

@@ -4,10 +4,11 @@ import { keepSeen } from "../../hooks/useLoad";
 import type { Order } from "../../services/api";
 import { money } from "../../utils/format";
 import { cartKey } from "../cart/CartProvider";
-import { isOver, StatusTag } from "./status";
+import { isOver, StatusText } from "./status";
 import { useReorder } from "./useReorder";
 
-const PICTURES = 3;
+/** Số món hiện sẵn, còn lại xem ở chi tiết đơn. */
+const SHOWN = 2;
 
 /** Một đơn trong danh sách. */
 export function OrderCard({ order: o }: { order: Order }) {
@@ -21,20 +22,22 @@ export function OrderCard({ order: o }: { order: Order }) {
     <div className="card order">
       <button type="button" onClick={open}>
         <span className="order-top">
-          <strong>{o.code}</strong>
-          <StatusTag status={o.status} />
+          <span>Đơn {o.code}</span>
+          <StatusText status={o.status} />
         </span>
-        <span className="order-items">
-          {o.items.slice(0, PICTURES).map((i) => (
-            <Photo key={cartKey(i)} src={i.image} />
-          ))}
-          <span>
-            {o.items[0]?.name}
-            {o.items.length > 1 && ` và ${o.items.length - 1} món khác`}
+        {o.items.slice(0, SHOWN).map((i) => (
+          <span key={cartKey(i)} className="order-item">
+            <Photo src={i.image} />
+            <span>
+              <span className="one-line">{i.name}</span>
+              <small>Số lượng {i.quantity}</small>
+            </span>
+            <b>{money(i.price * i.quantity)}</b>
           </span>
-        </span>
+        ))}
+        {o.items.length > SHOWN && <small>Còn {o.items.length - SHOWN} món khác</small>}
         <span className="order-end">
-          <small>{new Date(o.created_at).toLocaleDateString("vi-VN")}</small>
+          <small>Đặt ngày {new Date(o.created_at).toLocaleDateString("vi-VN")}</small>
           <b className="price">{money(o.total)}</b>
         </span>
       </button>

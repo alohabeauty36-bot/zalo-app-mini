@@ -14,8 +14,10 @@ import { OrderPage } from "./features/orders/OrderPage";
 import { OrdersPage } from "./features/orders/OrdersPage";
 import { PointsPage } from "./features/points/PointsPage";
 import { ProductPage } from "./features/product/ProductPage";
+import { CategoryPage } from "./features/shop/CategoryPage";
 import { ShopPage } from "./features/shop/ShopPage";
 import { ContactPage } from "./features/store/ContactPage";
+import { PolicyDetailPage } from "./features/store/PolicyDetailPage";
 import { PolicyPage } from "./features/store/PolicyPage";
 
 export function App() {
@@ -42,6 +44,7 @@ function Stage() {
     <>
       <Routes location={shown}>
         <Route path="/" element={<ShopPage />} />
+        <Route path="/danh-muc" element={<CategoryPage />} />
         <Route path="/san-pham/:id" element={<ProductPage />} />
         <Route path="/gio-hang" element={<CartPage />} />
         <Route path="/dat-hang" element={<CheckoutPage />} />
@@ -53,6 +56,7 @@ function Stage() {
         <Route path="/nhan-tin" element={<ContactPage />} />
         <Route path="/nguoi-nhan" element={<ReceiverPage />} />
         <Route path="/chinh-sach" element={<PolicyPage />} />
+        <Route path="/chinh-sach/:id" element={<PolicyDetailPage />} />
         <Route path="*" element={<ShopPage />} />
       </Routes>
       <Tabs pathname={shown.pathname} />
@@ -62,9 +66,9 @@ function Stage() {
 
 // Zalo cho tối đa 4 mục ở thanh dưới.
 const TABS: [string, string, IconName][] = [
-  ["/", "Cửa hàng", "shop"],
-  ["/gio-hang", "Giỏ hàng", "bag"],
-  ["/don-hang", "Đơn hàng", "note"],
+  ["/", "Trang chủ", "home"],
+  ["/danh-muc", "Danh mục", "grid"],
+  ["/gio-hang", "Giỏ hàng", "cart"],
   ["/tai-khoan", "Tài khoản", "user"],
 ];
 

@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import type { ProductCard } from "../../services/api";
 import { ProductTile } from "../product/ProductTile";
 
-/** Món của kệ đang chọn hoặc đúng chữ đang tìm. more: phần báo đang tải tiếp hoặc lỗi. */
-export const SearchResults = ({ found, done, more, onShowAll }: { found: ProductCard[]; done: boolean; more: ReactNode; onShowAll: () => void }) => (
+/** Món của danh mục đang chọn hoặc đúng chữ đang tìm. more: phần báo đang tải tiếp hoặc lỗi. */
+export const SearchResults = ({ found, done, more, freeFrom, onShowAll }: { found: ProductCard[]; done: boolean; more: ReactNode; freeFrom?: number; onShowAll: () => void }) => (
   <>
     <div className="grid">
       {found.map((p) => (
-        <ProductTile key={p.id} product={p} />
+        <ProductTile key={p.id} product={p} freeFrom={freeFrom} />
       ))}
     </div>
     {more}

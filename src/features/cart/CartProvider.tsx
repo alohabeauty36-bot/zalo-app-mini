@@ -12,7 +12,16 @@ type Cart = {
   setQuantity: (item: CartKey, quantity: number) => void;
   /** Cộng thêm nhiều món. Trả câu báo khi có món vượt giới hạn của một đơn, "" là đã thêm hết. */
   add: (more: CartItem[]) => string;
-  clear: () => void;
+  /** Món khách đang tích, chỉ các món này được đặt. */
+  chosen: CartItem[];
+  /** Tích hoặc bỏ tích. */
+  choose: (items: CartKey[], on: boolean) => void;
+  /** Chỉ tích các món này, bỏ tích các món còn lại. */
+  chooseOnly: (items: CartKey[]) => void;
+  /** Mua ngay: đặt đúng số lượng này và chỉ tích món này. Trả câu báo giống add. */
+  buy: (item: CartItem) => string;
+  /** Đặt hàng xong: bỏ các món đã đặt, giữ các món chưa tích. */
+  clearChosen: () => void;
 };
 
 const MAX_PRODUCTS = 50;
@@ -25,6 +34,19 @@ export const useCart = () => useContext(Context);
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState(() => read<CartItem[]>(KEY, []));
   useEffect(() => write(KEY, items), [items]);
+
+  // Món khách bỏ tích, chỉ nhớ tới khi đóng app. Món mới thêm luôn được tích.
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const chosen = items.filter((i) => !skipped.includes(cartKey(i)));
+
+  const choose = (list: CartKey[], on: boolean) => {
+    const keys = list.map(cartKey);
+    setSkipped((old) => [...old.filter((k) => !keys.includes(k)), ...(on ? [] : keys)]);
+  };
+  const chooseOnly = (list: CartKey[]) => {
+    const keys = list.map(cartKey);
+    setSkipped(items.map(cartKey).filter((k) => !keys.includes(k)));
+  };
 
   /** Số lượng 0 là bỏ khỏi giỏ. */
   const setQuantity = ({ product_id, variant_id }: CartKey, quantity: number) =>
@@ -46,10 +68,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       else next.set(key, { product_id, variant_id, quantity: now + quantity });
     }
     setItems([...next.values()]);
+    choose(more, true);
     return problem;
   };
 
-  return <Context.Provider value={{ items, setQuantity, add, clear: () => setItems([]) }}>{children}</Context.Provider>;
+  const buy = (item: CartItem) => {
+    const inCart = items.some((i) => cartKey(i) === cartKey(item));
+    const problem = inCart ? "" : add([item]);
+    if (inCart) setQuantity(item, item.quantity);
+    if (!problem) chooseOnly([item]);
+    return problem;
+  };
+
+  const clearChosen = () => setItems((old) => old.filter((i) => skipped.includes(cartKey(i))));
+
+  return <Context.Provider value={{ items, setQuantity, add, chosen, choose, chooseOnly, buy, clearChosen }}>{children}</Context.Provider>;
 }
 
 /** Số món trên biểu tượng giỏ, nảy lên khi ảnh món vừa bay tới. */

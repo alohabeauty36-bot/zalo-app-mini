@@ -1,16 +1,23 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "zmp-ui";
 import { Icon } from "../../components/Icon";
+import { MenuRow } from "../../components/MenuRow";
 import type { Banner, Points, ProductCard } from "../../services/api";
 import { number } from "../../utils/format";
-import { lineOf, SALE } from "../product/catalog";
+import { lineOf, SALE, saleEndsTogether } from "../product/catalog";
+import { Countdown } from "../product/Countdown";
+import { ProductTile } from "../product/ProductTile";
 import type { FirstOrder } from "../store/firstOrder";
+import { PolicyLinks } from "../store/PolicyLinks";
 import { Banners } from "./Banners";
 import { FirstOrderOffer } from "./FirstOrderOffer";
+import { LineIcons } from "./LineIcons";
 import { Shelf } from "./Shelf";
 
 /** Ít món hơn số này thì chưa gọi là bán chạy, ẩn kệ. */
 const BEST_FROM = 3;
+/** Số món ở phần gợi ý, còn lại xem ở Danh mục. */
+const SUGGEST = 20;
 
 type Props = {
   items: ProductCard[];
@@ -20,34 +27,56 @@ type Props = {
   banners?: Banner[];
   offer: FirstOrder | null;
   points?: Points | null;
+  freeFrom?: number;
   /** Đã tải hết sản phẩm. */
   done: boolean;
   more: ReactNode;
   onLine: (line: string) => void;
 };
 
-/** Trang chủ khi chưa chọn kệ và chưa tìm gì: banner, ưu đãi, điểm và từng kệ. */
-export function ShopHome({ items, lines, sale, best, banners, offer, points, done, more, onLine }: Props) {
+/** Trang chủ khi chưa tìm gì: banner, danh mục, ưu đãi, điểm, món đang giảm, bán chạy và gợi ý. */
+export function ShopHome({ items, lines, sale, best, banners, offer, points, freeFrom, done, more, onLine }: Props) {
   const navigate = useNavigate();
+  const ends = saleEndsTogether(sale);
+  // Món đang giảm đã có kệ riêng nên xếp sau, món hết hàng xếp cuối.
+  const rank = (p: ProductCard) => (p.in_stock ? (p.old_price ? 1 : 0) : 2);
+  const suggest = [...items].sort((a, b) => rank(a) - rank(b));
   return (
     <>
       {banners ? <Banners items={banners} openLine={onLine} /> : <div className="banner-space" />}
+      <LineIcons lines={lines.filter((name) => items.some((p) => lineOf(p) === name))} items={items} onLine={onLine} />
       {offer && <FirstOrderOffer offer={offer} />}
       <button type="button" className="points-strip" onClick={() => navigate("/diem")}>
         <Icon name="star" size={22} />
         <span>{points ? `Bạn có ${number(points.points)} điểm, xem quà đổi được` : "Mua hàng được tích điểm, đổi quà"}</span>
         <Icon name="right" size={18} />
       </button>
-      {sale.length > 0 && <Shelf name="Đang giảm giá" className="line-giam" items={sale} done={done} onOpen={() => onLine(SALE)} />}
-      {best && best.length >= BEST_FROM && <Shelf name="Bán chạy" className="line-tra" items={best} />}
-      {lines.filter((name) => items.some((p) => lineOf(p) === name)).map((name) => (
-        <Shelf key={name} name={name} items={items.filter((p) => lineOf(p) === name)} done={done} onOpen={() => onLine(name)} />
-      ))}
+      {sale.length > 0 && <Shelf name={ends ? "Flash Sale" : "Đang giảm giá"} className="flash" aside={ends && <Countdown until={ends} />} items={sale} freeFrom={freeFrom} onOpen={() => onLine(SALE)} />}
+      {best && best.length >= BEST_FROM && <Shelf name="Bán chạy" items={best} freeFrom={freeFrom} />}
+      <section className="shelf">
+        <div className="shelf-head">
+          <h2>Gợi ý cho bạn</h2>
+        </div>
+        <div className="grid">
+          {suggest.slice(0, SUGGEST).map((p) => (
+            <ProductTile key={p.id} product={p} freeFrom={freeFrom} />
+          ))}
+        </div>
+      </section>
       {more}
       {done && (
-        <button type="button" className="link" onClick={() => navigate("/chinh-sach")}>
-          Chính sách và thông tin cửa hàng
-        </button>
+        <div className="home-end">
+          {items.length > SUGGEST && (
+            <button type="button" className="btn second" onClick={() => onLine("")}>
+              Xem tất cả {items.length} món
+            </button>
+          )}
+          <div className="card list policies">
+            <h2>Chính sách của cửa hàng</h2>
+            <PolicyLinks />
+            <MenuRow icon="doc" name="Thông tin đơn vị bán hàng" about={import.meta.env.VITE_DON_VI} onClick={() => navigate("/chinh-sach")} />
+          </div>
+        </div>
       )}
     </>
   );

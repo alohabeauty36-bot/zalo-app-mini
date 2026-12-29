@@ -17,8 +17,8 @@ export function ProductSpecs({ product }: { product?: ProductDetail }) {
   ).filter(([, value]) => value);
   if (!details.length) return null;
   return (
-    <div className="card specs arrive">
-      <h2>Trên nhãn ghi gì</h2>
+    <div className="block specs arrive">
+      <h2>Thông tin sản phẩm</h2>
       {details.map(([label, value]) => (
         <Row key={label} label={label}>
           {value}

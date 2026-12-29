@@ -63,18 +63,17 @@ export function pick<T extends ProductCard>(p: T, variantId?: number): Picked<T>
   return v ? { ...p, ...v, id: p.id, name: `${p.name} (${v.name})`, variant_id: v.id, variants: undefined } : null;
 }
 
-const LINES: Record<string, string> = { Trà: "tra", "Cà phê": "ca-phe", "Ngũ cốc": "ngu-coc" };
+/** Thứ tự menu khi máy chủ bản cũ chưa có API danh mục. */
+const LINES = ["Trà", "Cà phê", "Ngũ cốc"];
 const OTHER = "Khác";
 /** Danh mục của sản phẩm. Chưa xếp thì vào kệ Khác. */
 export const lineOf = (p: { product_line: string }) => p.product_line || OTHER;
-/** Menu trang chủ: danh mục theo thứ tự cửa hàng đặt, rồi danh mục chỉ thấy ở sản phẩm, kệ Khác tự thêm thì đứng cuối. */
+/** Danh mục để hiện: danh mục theo thứ tự cửa hàng đặt, rồi danh mục chỉ thấy ở sản phẩm, kệ Khác tự thêm thì đứng cuối. */
 export const lineNames = ({ categories, items }: Pick<Catalog, "categories" | "items">) => {
   const used = new Set(items.map(lineOf));
   const other = used.delete(OTHER) ? [OTHER] : [];
-  return [...new Set([...(categories.length ? categories : Object.keys(LINES).filter((name) => used.has(name))), ...used, ...other])];
+  return [...new Set([...(categories.length ? categories : LINES.filter((name) => used.has(name))), ...used, ...other])];
 };
-/** Lớp CSS mang màu của kệ. Danh mục cửa hàng tự đặt dùng chung màu với kệ Khác. */
-export const lineClass = (line: string) => `line-${LINES[line] ?? "khac"}`;
 
 /** Mục Đang giảm giá trong menu. Có dấu * để không trùng tên danh mục cửa hàng tự đặt. */
 export const SALE = "*giam-gia";
@@ -91,6 +90,14 @@ export const saleEnds = ({ sale_until }: ProductCard) => {
   if (days < 1) return "";
   return days === 1 ? "Chỉ còn hôm nay" : days <= 7 ? `Còn ${days} ngày` : `Đến ${end.toLocaleDateString("vi-VN", { day: "numeric", month: "numeric" })}`;
 };
+
+/** Hết giảm trong vòng 3 ngày thì đếm ngược, trả lúc hết. Còn lâu hoặc chưa định ngày thì trống. */
+export const saleSoon = ({ sale_until }: Pick<ProductCard, "sale_until">) => {
+  const left = sale_until ? new Date(sale_until).getTime() - Date.now() : 0;
+  return left > 0 && left < 3 * DAY ? sale_until! : "";
+};
+/** Cả kệ hết giảm cùng một lúc thì mới đếm ngược chung, để khách không hiểu nhầm. */
+export const saleEndsTogether = (items: ProductCard[]) => (items.length && items.every((p) => p.sale_until === items[0].sale_until) ? saleSoon(items[0]) : "");
 
 /** Bỏ dấu để gõ "tra sen" vẫn ra "Trà sen". */
 export const plain = (text: string) =>
