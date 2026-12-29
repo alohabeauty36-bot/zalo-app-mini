@@ -35,7 +35,7 @@ export function CouponPicker({ coupons, goods, first, chosen, onChoose, onFound 
 
   const apply = async () => {
     const typed = code.replace(/\s/g, "");
-    if (!typed) return setError("Bạn gõ mã vào ô này trước nhé.");
+    if (!typed) return setError("Bạn gõ mã trước nhé.");
     setBusy(true);
     try {
       onFound(await getCoupon(typed, known));
