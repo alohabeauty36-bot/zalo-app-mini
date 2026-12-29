@@ -64,7 +64,7 @@ export const getOrders = (page = 1, status = "") =>
   callAsBuyer<Page<Order> & { counts?: Record<Order["status"], number> }>("GET", `/store/orders?page=${page}${status && `&status=${status}`}`);
 export const getOrder = (code: string) => callAsBuyer<Order>("GET", `/store/orders/${code}`);
 
-/** ref: mã ngẫu nhiên tạo khi mở màn hình đặt hàng, bấm lại hay mất mạng vẫn gửi mã cũ để không thành hai đơn. */
+/** ref: mã ngẫu nhiên giữ tới khi đặt xong, mất mạng rồi bấm lại vẫn gửi mã cũ để không thành hai đơn. Trùng mã thì nhận về đơn cũ, có thể khác đơn vừa gửi. */
 export const createOrder = (order: NewOrder) => callAsBuyer<Order>("POST", "/store/orders", order);
 
 /** Mở màn hình thanh toán của Zalo. Truyền nguyên phần checkout của máy chủ: sửa một ký tự là sai mac. */

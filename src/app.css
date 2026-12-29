@@ -331,12 +331,17 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 /* Bảng chọn tỉnh thành, xã phường: phủ từ dưới lên, chừa chỗ hai nút của Zalo ở trên. */
 .sheet-back { position: fixed; inset: 0; z-index: 900; background: rgb(23 33 28 / .5); animation: appear .2s; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; top: calc(var(--safe-top) + 56px); z-index: 901; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; background: #fff; font: 400 15px/22px var(--body); outline: none; animation: rise .3s var(--ease); }
+.sheet.short { top: auto; max-height: calc(100% - var(--safe-top) - 56px); }
 @keyframes rise { from { transform: translateY(100%); } }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 0 16px; }
 .sheet-head .link { flex: none; margin: 0; padding: 0 10px; }
 .sheet .search { margin: 4px 16px 8px; background: var(--ground); }
 .sheet .search:focus-within { outline-color: var(--leaf); }
 .sheet ul { flex: 1; margin: 0; padding: 0 16px calc(var(--safe-bottom) + 24px); overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.sheet .ask { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px calc(var(--safe-bottom) + 20px); overflow-y: auto; }
+.sheet .ask p { margin: 0; }
+.sheet .ask ul { flex: none; padding: 0; overflow: visible; }
+.sheet .ask li { padding: 8px 0; }
 .sheet li + li { border-top: 1px solid var(--line-soft); }
 .sheet li button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 0; }
 .sheet li button:active { opacity: .5; }

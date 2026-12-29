@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSnackbar } from "zmp-ui";
 import { keepSeen, useLoad } from "../../hooks/useLoad";
-import { ApiError, createOrder, pay, type NewOrder } from "../../services/api";
+import { ApiError, createOrder, pay, type NewOrder, type Order } from "../../services/api";
 import { saveReceiver } from "../../services/storage";
 import { messageOf } from "../../utils/errors";
 import { goodsOf, loadCart } from "../cart/cartLines";
@@ -11,12 +11,8 @@ import { usePoints } from "../points/usePoints";
 import { firstOrder } from "../store/firstOrder";
 import { loadStore } from "../store/loadStore";
 import { previewTotals } from "../store/previewTotals";
+import { clearRef, currentRef, isSameOrder } from "./orderRef";
 import { useReceiverForm } from "./useReceiverForm";
-
-const newRef = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-
-// Giữ tới khi đặt xong: mất mạng, thoát ra rồi vào lại vẫn gửi mã cũ nên không thành hai đơn.
-let ref = newRef();
 
 /** Các lựa chọn của khách ở màn hình đặt hàng, tổng tiền xem trước và việc gửi đơn. */
 export function useCheckout() {
@@ -32,6 +28,7 @@ export function useCheckout() {
   const [rewardId, setRewardId] = useState<number>();
   const [allowed, setAllowed] = useState<number>(); // máy chủ báo số tiền giảm đúng cho đơn đầu tiên, 0 là không được giảm
   const [sending, setSending] = useState(false);
+  const [earlier, setEarlier] = useState<Order>(); // đơn của lần bấm trước, khác đơn đang đặt: chờ khách chọn
 
   const base = { cart, points, receiverForm, method, setMethod, setPicked, setRewardId, sending };
   if (!cart.data) return { ...base, order: undefined };
@@ -57,6 +54,11 @@ export function useCheckout() {
     }
   };
 
+  const openOrder = (order: Order) => {
+    clearRef();
+    navigate(`/don-hang/${order.code}`, { replace: true, state: { placed: true } });
+  };
+
   const submit = async () => {
     const { receiver, problem } = check(!byProvince && askZone);
     if (problem) {
@@ -65,13 +67,19 @@ export function useCheckout() {
     }
     setSending(true);
     try {
-      const order = await createOrder({ ref, method, items, receiver, note: form.note.trim(), province: place.province, ...(!byProvince && zone && { zone }), ...(reward && { reward_id: reward.id }), ...(first && { first_discount: first }) });
-      ref = newRef();
+      const { ref, again } = currentRef();
+      const sent: NewOrder = { ref, method, items, receiver, note: form.note.trim(), province: place.province, ...(!byProvince && zone && { zone }), ...(reward && { reward_id: reward.id }), ...(first && { first_discount: first }) };
+      const order = await createOrder(sent);
       keepSeen(`order:${order.code}`, order);
       markOrdered();
+      if (again && !isSameOrder(sent, order)) {
+        setSending(false);
+        setEarlier(order);
+        return;
+      }
       clearChosen();
       if (keep) saveReceiver({ ...receiver, place });
-      navigate(`/don-hang/${order.code}`, { replace: true, state: { placed: true } });
+      openOrder(order);
       // Đóng hay lỗi màn hình thanh toán thì đơn vẫn còn, chi tiết đơn có nút Tiếp tục thanh toán.
       if (order.checkout) pay(order.checkout).catch(() => {});
     } catch (e) {
@@ -81,5 +89,16 @@ export function useCheckout() {
     }
   };
 
-  return { ...base, order: { lines, store, reward, totals, submit } };
+  const earlierOrder = earlier && {
+    order: earlier,
+    onView: () => openOrder(earlier),
+    onOrderMore: () => {
+      clearRef();
+      setEarlier(undefined);
+      submit();
+    },
+    onClose: () => setEarlier(undefined),
+  };
+
+  return { ...base, order: { lines, store, reward, totals, submit, earlierOrder } };
 }
