@@ -14,12 +14,13 @@ export function PlaceSheet({ title, units, chosen, onPick, onClose }: { title: s
     done.current = true;
     action();
   };
+  const close = once(onClose);
 
   const rows = useMemo(() => placeRows(units), [units]);
   const shown = searchPlaces(rows, query);
 
   return (
-    <Sheet title={title} onClose={once(onClose)}>
+    <Sheet title={title} onClose={close}>
       <label className="search">
         <Icon name="search" size={20} />
         <input type="search" aria-label="Tìm theo tên" placeholder="Tìm theo tên" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />

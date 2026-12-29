@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-/** Bảng trượt từ dưới lên. short: chỉ cao bằng nội dung, không thì phủ gần hết màn hình. */
+/** Bảng phủ từ dưới lên. short: chỉ cao bằng nội dung. */
 export function Sheet({ title, short = false, onClose, children }: { title: string; short?: boolean; onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
 
