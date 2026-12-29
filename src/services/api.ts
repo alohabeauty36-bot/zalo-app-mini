@@ -49,6 +49,8 @@ async function callAsBuyer<T>(method: "GET" | "POST", path: string, data?: unkno
   }
 }
 
+const callMaybe = <T>(known: boolean, path: string) => (known ? callAsBuyer<T>("GET", path) : call<T>("GET", path));
+
 export const getStore = () => call<Store>("GET", "/store");
 export const getProducts = (page = 1) => call<Page<ProductCard>>("GET", `/store/products?page=${page}`);
 export const getProduct = (id: string) => call<ProductDetail>("GET", `/store/products/${id}`);
@@ -65,6 +67,11 @@ export const getReviews = (productId: string, page = 1, stars = "") =>
 export const getMyReviews = () => callAsBuyer<{ items: MyReviewItem[] }>("GET", "/store/reviews");
 /** Gửi lại cho cùng sản phẩm thì sửa đánh giá cũ. */
 export const sendReview = (review: { product_id: string; stars: number; comment: string; hide_name: boolean }) => callAsBuyer<MyReview>("POST", "/store/reviews", review);
+/** known: khách đã đăng nhập lần nào chưa. Có thì kèm mã tặng riêng, chưa thì chỉ có mã công khai, không đăng nhập. */
+export const getCoupons = (known: boolean) => callMaybe<{ items: Coupon[] }>(known, "/store/coupons");
+/** Mã khách gõ tay. Không dùng được thì báo lỗi COUPON_UNAVAILABLE. */
+export const getCoupon = (code: string, known: boolean) => callMaybe<Coupon>(known, `/store/coupons/${encodeURIComponent(code)}`);
+export const getReferral = () => callAsBuyer<Referral>("GET", "/store/referral");
 export const getPoints = () => callAsBuyer<Points>("GET", "/store/points");
 /** status: các trạng thái cách nhau dấu phẩy, trống là mọi đơn. */
 export const getOrders = (page = 1, status = "") =>
@@ -85,15 +92,17 @@ export type Page<T> = { page: number; total_pages: number; items: T[] };
 /**
  * logo: link ảnh, trống là chưa đặt. free_ship_from: tiền hàng được miễn phí giao, 0 là không có.
  * first_order: giảm cho đơn đầu tiên khi tiền hàng đạt min_goods, null là không có.
+ * referral: điểm cho mỗi người khi giới thiệu bạn bè, đơn đầu của người bạn phải đạt min_goods, null là không có.
  * shipping_fee là phí cho nơi không có trong shipping_zones. provinces: mã các tỉnh thành của khu vực. Máy chủ bản cũ không có các trường có dấu ?.
  */
-export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number; provinces?: string[] }[]; first_order?: { discount: number; min_goods: number } | null };
+export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number; provinces?: string[] }[]; first_order?: { discount: number; min_goods: number } | null; referral?: { points: number; min_goods: number } | null };
 export type Category = { id: number; name: string };
 /** Một phân loại (combo) của sản phẩm, giá riêng từng loại. */
-export type Variant = { id: number; name: string; price: number; old_price: number | null; sale_until: string | null; in_stock: boolean };
+export type Variant = { id: number; name: string; price: number; old_price: number | null; sale_until: string | null; in_stock: boolean; left?: number | null };
 /** product_line: tên danh mục, trống là chưa xếp. old_price: giá gốc khi đang giảm, null là không giảm. sale_until: lúc hết giảm, null là chưa định.
- * rating: điểm trung bình và số đánh giá, máy chủ bản cũ không có. variants: các loại để khách chọn, trống là bán một loại; khi đó price là giá loại rẻ nhất còn hàng. variant_name: tên nhóm, ví dụ Combo. */
-export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; sale_until?: string | null; in_stock: boolean; product_line: string; variant_name?: string; variants?: Variant[]; rating?: { average: number; total: number } };
+ * rating: điểm trung bình và số đánh giá, máy chủ bản cũ không có. variants: các loại để khách chọn, trống là bán một loại; khi đó price là giá loại rẻ nhất còn hàng. variant_name: tên nhóm, ví dụ Combo.
+ * sold: số đã bán. left: số còn lại khi sắp hết, null là còn nhiều hoặc đã hết. Máy chủ bản cũ không có hai trường này. */
+export type ProductCard = { id: string; name: string; image: string; price: number; old_price?: number | null; sale_until?: string | null; in_stock: boolean; product_line: string; variant_name?: string; variants?: Variant[]; rating?: { average: number; total: number }; sold?: number; left?: number | null };
 export type ProductDetail = ProductCard & {
   description: string; images: string[];
   ingredients: string; pack_spec: string; weight: string; brand: string; origin: string;
@@ -109,9 +118,15 @@ export type Banner = {
   id: number; image: string; alt: string;
   link: { type: "product" | "line" | "points" | "none"; value: string };
 };
-/** first_order: tài khoản này còn được ưu đãi đơn đầu tiên. */
+/** code: mã khách thấy. min_goods: tiền hàng tối thiểu. ends_at: lúc hết hạn, null là chưa định. mine: quà tặng riêng khách này. */
+export type Coupon = { code: string; name: string; discount: number; min_goods: number; ends_at: string | null; mine: boolean };
+/** code: mã giới thiệu, trống khi khách chưa nhận đơn nào. joined, waiting: số bạn đã mua xong, đang chờ giao. earned: điểm đã được cộng. */
+export type Referral = { code: string; joined: number; waiting: number; earned: number };
+/** first_order: tài khoản này còn được ưu đãi đơn đầu tiên.
+ * tier: hạng thành viên, null là cửa hàng không bật. spent: tiền hàng đã mua. current: tên hạng, trống là chưa có. bonus: phần trăm điểm cộng thêm, levels xếp từ thấp lên. */
 export type Points = {
   points: number; point_spend: number; first_order?: boolean;
+  tier?: { spent: number; current: string; levels: { name: string; from: number; bonus: number }[] } | null;
   rewards: { id: number; name: string; points: number; discount: number; in_stock: boolean }[];
 };
 export type NewOrder = {
@@ -124,6 +139,11 @@ export type NewOrder = {
   zone?: string;
   reward_id?: number;
   first_discount?: number;
+  /** Không gửi cùng reward_id. coupon_discount: số tiền giảm đang hiện cho khách. */
+  coupon?: string;
+  coupon_discount?: number;
+  /** Mã của người giới thiệu. */
+  referral?: string;
 };
 export type Order = {
   code: string; created_at: string;
@@ -134,6 +154,8 @@ export type Order = {
   shipping_fee: number; total: number;
   points: number; points_used: number; reward: { id: number; name: string; discount: number } | null;
   receiver: { name: string; phone: string; address: string }; note: string;
+  /** coupon: mã giảm giá đã dùng, trống là không dùng. referral_points: phần điểm giới thiệu đã nằm trong points. thanks: mã tặng cho đơn sau, chỉ có ở getOrder. */
+  coupon?: string; referral_points?: number; thanks?: Coupon | null;
   zone?: string; carrier?: string; tracking_code?: string; cancel_reason?: string;
   /** Khách tự hủy được. Máy chủ bản cũ không có trường này. */
   can_cancel?: boolean;

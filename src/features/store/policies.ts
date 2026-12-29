@@ -44,6 +44,7 @@ export function policies(phone = ""): Policy[] {
             "Tên người nhận và ghi chú: để giao đúng người, đúng yêu cầu. Nếu bạn cho phép, tên Zalo được dùng để điền sẵn.",
             "Mã tài khoản Zalo trong ứng dụng này: để biết đơn nào của bạn, tính điểm và ưu đãi. Ứng dụng chỉ nhận khi bạn bấm Quan tâm Zalo OA hoặc Đặt hàng.",
             "Nội dung đơn hàng và tình trạng thanh toán: để xử lý đơn, đổi trả, hoàn tiền, và làm chứng từ theo luật.",
+            "Mã giới thiệu: nếu bạn mở ứng dụng từ link của bạn bè, mã trong link được lưu trên điện thoại và gửi kèm đơn đầu tiên để cộng điểm cho hai bên. Người giới thiệu chỉ thấy số lượng bạn bè đã mua, không thấy tên hay đơn của bạn.",
             "Đánh giá sản phẩm: số sao và bình luận bạn tự viết sau khi nhận hàng, hiện công khai cho người xem sản phẩm. Tên người nhận được che bớt, ví dụ L***n, và bạn có thể chọn ẩn hẳn.",
             "Địa chỉ IP và nhật ký truy cập: để chống phá hoại và sửa lỗi.",
           ],
@@ -123,6 +124,10 @@ export function policies(phone = ""): Policy[] {
           items: [
             "Điểm tính trên tiền hàng và được cộng khi đơn đã giao và đã thanh toán. Mức tính và quà đổi được hiện ở màn hình Điểm.",
             "Mỗi đơn đổi được một quà hoặc voucher. Điểm không đổi thành tiền mặt, không chuyển cho người khác.",
+            "Mã giảm giá: trừ vào tiền hàng, không trừ phí giao, không đổi thành tiền mặt. Mức giảm, đơn tối thiểu và hạn dùng ghi trên mã. Mỗi đơn dùng một trong ba: mã giảm giá, quà hoặc voucher đổi điểm, ưu đãi đơn đầu tiên. Đơn hủy thì mã còn hạn dùng lại được.",
+            "Mã tặng sau khi nhận hàng: chỉ dùng được trên tài khoản Zalo của bạn. Bạn trả hàng của đơn được tặng thì mã chưa dùng không còn hiệu lực.",
+            "Giới thiệu bạn bè, khi cửa hàng có chương trình: hai bên được cộng điểm khi đơn đầu tiên của người được giới thiệu đã giao và đã thanh toán. Cùng tài khoản Zalo hoặc cùng số điện thoại thì không tính. Đơn đó hoàn tiền thì điểm bị trừ lại.",
+            "Hạng thành viên, khi cửa hàng có chương trình: tính theo tiền hàng của các đơn đã giao và đã thanh toán. Điểm cộng thêm áp dụng cho đơn đặt sau khi lên hạng.",
             "Đơn hủy hoặc hoàn tiền: điểm đã đổi được trả lại, điểm đã cộng từ đơn đó bị trừ.",
           ],
         },

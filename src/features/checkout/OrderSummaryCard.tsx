@@ -1,6 +1,6 @@
 import { Photo } from "../../components/Photo";
 import { Row } from "../../components/Row";
-import type { Points } from "../../services/api";
+import type { Coupon, Points } from "../../services/api";
 import { money } from "../../utils/format";
 import type { CartLine } from "../cart/cartLines";
 import { cartKey } from "../cart/CartProvider";
@@ -9,7 +9,7 @@ import type { Totals } from "../store/previewTotals";
 import { feeText } from "../store/shipping";
 
 /** Đơn của bạn: từng món, phần được giảm và phí giao. */
-export function OrderSummaryCard({ lines, reward, totals }: { lines: CartLine[]; reward?: Points["rewards"][number]; totals: Totals }) {
+export function OrderSummaryCard({ lines, reward, coupon, totals }: { lines: CartLine[]; reward?: Points["rewards"][number]; coupon?: Coupon; totals: Totals }) {
   const { first, byProvince, zone, fee, askZone } = totals;
   return (
     <div className="card">
@@ -27,6 +27,11 @@ export function OrderSummaryCard({ lines, reward, totals }: { lines: CartLine[];
       {reward && (
         <Row className="gift" label={reward.name}>
           {rewardValue(reward.discount)}
+        </Row>
+      )}
+      {coupon && (
+        <Row className="gift" label={`Mã ${coupon.code}`}>
+          {rewardValue(coupon.discount)}
         </Row>
       )}
       {first > 0 && (

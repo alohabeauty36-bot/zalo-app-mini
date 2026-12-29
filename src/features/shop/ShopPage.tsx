@@ -4,6 +4,7 @@ import { PartError } from "../../components/Notice";
 import { Screen } from "../../components/Screen";
 import { useMember } from "../member/MemberProvider";
 import { lineNames, onSale, plain } from "../product/catalog";
+import { inviter } from "../promotions/referral";
 import { firstOrder } from "../store/firstOrder";
 import { CatalogGate } from "./CatalogGate";
 import { SearchResults } from "./SearchResults";
@@ -15,7 +16,7 @@ import { openLine, useShopView } from "./useShopView";
 export function ShopPage() {
   const navigate = useNavigate();
   const { followed, known } = useMember();
-  const { store, catalog, banners, points, best } = useShop();
+  const { store, catalog, banners, points, best, coupons } = useShop();
   const { items, done, error, reload } = catalog;
   const { word, compact, find } = useShopView("home");
   const search = plain(word);
@@ -45,6 +46,8 @@ export function ShopPage() {
               best={best}
               banners={banners}
               offer={firstOrder(store.data, { followed, known }, points)}
+              invited={!known && inviter() ? store.data?.referral : null}
+              coupons={coupons}
               points={points}
               freeFrom={freeFrom}
               done={done}

@@ -5,13 +5,14 @@ import { Screen } from "../../components/Screen";
 import { TotalSum } from "../store/TotalSum";
 import { CartItemRow } from "./CartItemRow";
 import { cartKey } from "./CartProvider";
+import { CartSuggestions } from "./CartSuggestions";
 import { FreeShipBar } from "./FreeShipBar";
 import { CartSummary } from "./CartSummary";
 import { useCartPage } from "./useCartPage";
 
 export function CartPage() {
   const navigate = useNavigate();
-  const { empty, lines, choose, priced, error, reload } = useCartPage();
+  const { empty, lines, choose, priced, missing, error, reload } = useCartPage();
   if (empty || !priced) {
     return (
       <Screen title="Giỏ hàng" tabs>
@@ -58,6 +59,7 @@ export function CartPage() {
         ))}
         {picked.length > 0 && <CartSummary {...priced} />}
       </div>
+      {picked.length > 0 && missing > 0 && <CartSuggestions missing={missing} freeFrom={priced.store.free_ship_from} />}
     </Screen>
   );
 }

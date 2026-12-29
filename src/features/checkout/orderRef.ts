@@ -37,7 +37,8 @@ export const isSameOrder = (sent: NewOrder, got: Order) => {
     plain(sent.items) === plain(got.items) &&
     sent.method === got.method &&
     sent.note === got.note &&
-    (sent.reward_id ?? 0) === (got.reward?.id ?? 0) && // 0 là ưu đãi đơn đầu tiên, máy chủ tự trừ
+    (sent.reward_id ?? 0) === (got.reward?.id ?? 0) && // 0 là ưu đãi đơn đầu tiên hoặc mã giảm giá
+    (sent.coupon ?? "") === (got.coupon ?? "") &&
     sent.receiver.name === got.receiver.name &&
     sent.receiver.phone === got.receiver.phone &&
     sent.receiver.address === got.receiver.address

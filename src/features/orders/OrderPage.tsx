@@ -2,6 +2,7 @@ import { useLocation, useNavigate, useParams } from "zmp-ui";
 import { Bones } from "../../components/Loading";
 import { LoadError } from "../../components/Notice";
 import { Screen } from "../../components/Screen";
+import { ThanksCoupon } from "../promotions/ThanksCoupon";
 import { useStore } from "../store/useStore";
 import { BankTransfer } from "./BankTransfer";
 import { CancelSheet } from "./CancelSheet";
@@ -36,6 +37,7 @@ export function OrderPage() {
     <Screen title={`Đơn ${order.code}`} back={back} footer={<OrderActions order={order} loading={loading} onPay={askPay} onCancel={canceling.ask} onReload={reload} />}>
       <OrderProgress order={order} placed={placed} unpaid={!!askPay} />
       <div className="stack">
+        {order.thanks && <ThanksCoupon coupon={order.thanks} />}
         {order.bank && <BankTransfer bank={order.bank} total={order.total} />}
         <ShippingCard order={order} />
         <OrderItemsCard order={order} />

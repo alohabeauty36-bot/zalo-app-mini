@@ -2,11 +2,13 @@ import type { ReactNode } from "react";
 import { useNavigate } from "zmp-ui";
 import { Icon } from "../../components/Icon";
 import { MenuRow } from "../../components/MenuRow";
-import type { Banner, Points, ProductCard } from "../../services/api";
+import type { Banner, Coupon, Points, ProductCard, Store } from "../../services/api";
 import { number } from "../../utils/format";
 import { lineOf, SALE, saleEndsTogether } from "../product/catalog";
 import { Countdown } from "../product/Countdown";
 import { ProductTile } from "../product/ProductTile";
+import { CouponShelf } from "../promotions/CouponShelf";
+import { InvitedOffer } from "../promotions/InvitedOffer";
 import type { FirstOrder } from "../store/firstOrder";
 import { PolicyLinks } from "../store/PolicyLinks";
 import { Banners } from "./Banners";
@@ -26,6 +28,9 @@ type Props = {
   best?: ProductCard[];
   banners?: Banner[];
   offer: FirstOrder | null;
+  /** Khách mở app từ link của bạn bè và chưa đặt đơn nào. */
+  invited?: Store["referral"];
+  coupons?: Coupon[] | null;
   points?: Points | null;
   freeFrom?: number;
   /** Đã tải hết sản phẩm. */
@@ -34,8 +39,8 @@ type Props = {
   onLine: (line: string) => void;
 };
 
-/** Trang chủ khi chưa tìm gì: banner, danh mục, ưu đãi, điểm, món đang giảm, bán chạy và gợi ý. */
-export function ShopHome({ items, lines, sale, best, banners, offer, points, freeFrom, done, more, onLine }: Props) {
+/** Trang chủ khi chưa tìm gì: banner, danh mục, ưu đãi, mã giảm giá, điểm, món đang giảm, bán chạy và gợi ý. */
+export function ShopHome({ items, lines, sale, best, banners, offer, invited, coupons, points, freeFrom, done, more, onLine }: Props) {
   const navigate = useNavigate();
   const ends = saleEndsTogether(sale);
   // Món đang giảm đã có kệ riêng nên xếp sau, món hết hàng xếp cuối.
@@ -46,6 +51,8 @@ export function ShopHome({ items, lines, sale, best, banners, offer, points, fre
       {banners ? <Banners items={banners} openLine={onLine} /> : <div className="banner-space" />}
       <LineIcons lines={lines.filter((name) => items.some((p) => lineOf(p) === name))} items={items} onLine={onLine} />
       {offer && <FirstOrderOffer offer={offer} />}
+      {invited && <InvitedOffer offer={invited} />}
+      {!!coupons?.length && <CouponShelf coupons={coupons} />}
       <button type="button" className="points-strip" onClick={() => navigate("/diem")}>
         <Icon name="star" size={22} />
         <span>{points ? `Bạn có ${number(points.points)} điểm, xem quà đổi được` : "Mua hàng được tích điểm, đổi quà"}</span>
