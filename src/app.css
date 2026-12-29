@@ -303,6 +303,18 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 .star { flex: none; fill: #d5dbd7; }
 .star.on { fill: #f59e0b; }
 .stars { display: inline-flex; gap: 2px; }
+.wheel { position: relative; width: min(300px, 100%); margin: 14px auto 6px; }
+.wheel-disc { position: relative; aspect-ratio: 1; overflow: hidden; border: 6px solid #fff; border-radius: 50%; box-shadow: var(--lift); }
+.wheel-disc.moving { transition: transform 4.2s cubic-bezier(.15, .75, .15, 1); }
+.wheel-disc::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #fff; }
+.wheel-disc span { position: absolute; inset: 0; padding-top: 18px; font: 700 24px/28px var(--display); text-align: center; }
+.wheel-disc .light { color: #fff; }
+.wheel-pin { position: absolute; z-index: 1; top: -10px; left: 50%; margin-left: -13px; border: 13px solid transparent; border-top: 24px solid var(--ink); border-bottom: 0; }
+.odds { display: flex; align-items: center; gap: 10px; }
+.odds i { flex: none; width: 16px; height: 16px; border: 1px solid var(--line-strong); border-radius: 5px; }
+.odds span { flex: 1; }
+.odds small { display: block; }
+.won { padding-bottom: 16px; }
 .stock-line { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; }
 .stock-line b { color: var(--sale); font-weight: 600; }
 .tile-rating { display: flex; align-items: center; gap: 3px; margin: 6px 10px 0; font-weight: 600; font-size: 12px; line-height: 18px; }

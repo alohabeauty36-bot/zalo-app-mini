@@ -16,7 +16,7 @@ import { openLine, useShopView } from "./useShopView";
 export function ShopPage() {
   const navigate = useNavigate();
   const { followed, known } = useMember();
-  const { store, catalog, banners, points, best, coupons } = useShop();
+  const { store, catalog, banners, points, best, coupons, spins } = useShop();
   const { items, done, error, reload } = catalog;
   const { word, compact, find } = useShopView("home");
   const search = plain(word);
@@ -48,6 +48,7 @@ export function ShopPage() {
               offer={firstOrder(store.data, { followed, known }, points)}
               invited={!known && inviter() ? store.data?.referral : null}
               coupons={coupons}
+              spins={spins}
               points={points}
               freeFrom={freeFrom}
               done={done}

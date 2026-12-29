@@ -17,6 +17,7 @@ import { PointsPage } from "./features/points/PointsPage";
 import { ProductPage } from "./features/product/ProductPage";
 import { keepInviter } from "./features/promotions/referral";
 import { ReferralPage } from "./features/promotions/ReferralPage";
+import { WheelPage } from "./features/promotions/WheelPage";
 import { MyReviewsPage } from "./features/reviews/MyReviewsPage";
 import { ReviewsPage } from "./features/reviews/ReviewsPage";
 import { WriteReviewPage } from "./features/reviews/WriteReviewPage";
@@ -59,6 +60,7 @@ function Stage() {
         <Route path="/don-hang/:code" element={<OrderPage />} />
         <Route path="/tai-khoan" element={<AccountPage />} />
         <Route path="/diem" element={<PointsPage />} />
+        <Route path="/vong-quay" element={<WheelPage />} />
         <Route path="/gioi-thieu" element={<ReferralPage />} />
         <Route path="/danh-gia" element={<MyReviewsPage />} />
         <Route path="/danh-gia/:id" element={<ReviewsPage />} />

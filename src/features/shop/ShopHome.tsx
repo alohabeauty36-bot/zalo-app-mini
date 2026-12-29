@@ -31,6 +31,8 @@ type Props = {
   /** Khách mở app từ link của bạn bè và chưa đặt đơn nào. */
   invited?: Store["referral"];
   coupons?: Coupon[] | null;
+  /** Số lượt quay khách đang có. */
+  spins: number;
   points?: Points | null;
   freeFrom?: number;
   /** Đã tải hết sản phẩm. */
@@ -40,7 +42,7 @@ type Props = {
 };
 
 /** Trang chủ khi chưa tìm gì: banner, danh mục, ưu đãi, mã giảm giá, điểm, món đang giảm, bán chạy và gợi ý. */
-export function ShopHome({ items, lines, sale, best, banners, offer, invited, coupons, points, freeFrom, done, more, onLine }: Props) {
+export function ShopHome({ items, lines, sale, best, banners, offer, invited, coupons, spins, points, freeFrom, done, more, onLine }: Props) {
   const navigate = useNavigate();
   const ends = saleEndsTogether(sale);
   // Món đang giảm đã có kệ riêng nên xếp sau, món hết hàng xếp cuối.
@@ -53,6 +55,13 @@ export function ShopHome({ items, lines, sale, best, banners, offer, invited, co
       {offer && <FirstOrderOffer offer={offer} />}
       {invited && <InvitedOffer offer={invited} />}
       {!!coupons?.length && <CouponShelf coupons={coupons} />}
+      {spins > 0 && (
+        <button type="button" className="points-strip" onClick={() => navigate("/vong-quay")}>
+          <Icon name="gift" size={22} />
+          <span>Bạn có {spins} lượt quay trúng mã giảm giá</span>
+          <Icon name="right" size={18} />
+        </button>
+      )}
       <button type="button" className="points-strip" onClick={() => navigate("/diem")}>
         <Icon name="star" size={22} />
         <span>{points ? `Bạn có ${number(points.points)} điểm, xem quà đổi được` : "Mua hàng được tích điểm, đổi quà"}</span>

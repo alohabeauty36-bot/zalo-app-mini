@@ -126,6 +126,7 @@ export function policies(phone = ""): Policy[] {
             "Mỗi đơn đổi được một quà hoặc voucher. Điểm không đổi thành tiền mặt, không chuyển cho người khác.",
             "Mã giảm giá: trừ vào tiền hàng, không trừ phí giao, không đổi thành tiền mặt. Mức giảm, đơn tối thiểu và hạn dùng ghi trên mã. Mỗi đơn dùng một trong ba: mã giảm giá, quà hoặc voucher đổi điểm, ưu đãi đơn đầu tiên. Đơn hủy thì mã còn hạn dùng lại được.",
             "Mã tặng sau khi nhận hàng: chỉ dùng được trên tài khoản Zalo của bạn. Bạn trả hàng của đơn được tặng thì mã chưa dùng không còn hiệu lực.",
+            "Vòng quay, khi cửa hàng có chương trình: mỗi đơn đã nhận được quay một lượt trong 14 ngày, lượt nào cũng trúng mã giảm giá. Các giải và tỉ lệ trúng ghi ở màn hình Vòng quay, kết quả do máy chủ rút ngẫu nhiên đúng tỉ lệ đó. Bạn trả hàng của đơn được quay thì mã chưa dùng không còn hiệu lực.",
             "Giới thiệu bạn bè, khi cửa hàng có chương trình: hai bên được cộng điểm khi đơn đầu tiên của người được giới thiệu đã giao và đã thanh toán. Cùng tài khoản Zalo hoặc cùng số điện thoại thì không tính. Đơn đó hoàn tiền thì điểm bị trừ lại.",
             "Hạng thành viên, khi cửa hàng có chương trình: tính theo tiền hàng của các đơn đã giao và đã thanh toán. Điểm cộng thêm áp dụng cho đơn đặt sau khi lên hạng.",
             "Đơn hủy hoặc hoàn tiền: điểm đã đổi được trả lại, điểm đã cộng từ đơn đó bị trừ.",
