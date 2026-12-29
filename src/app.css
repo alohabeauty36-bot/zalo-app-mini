@@ -412,7 +412,10 @@ body:has(.with-tabs.with-footer) .zaui-snackbar.zaui-snackbar-bottom { bottom: c
 .sheet-body .check { min-height: 48px; font-size: 15px; }
 .sheet-body .check + .check { border-top: 1px solid var(--line-soft); }
 .check, .choice { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; line-height: 20px; cursor: pointer; }
-.check input, .choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--leaf); }
+.check.offers { align-items: flex-start; }
+.offers b, .offers small { display: block; }
+.offers small { margin-top: 2px; color: var(--muted); }
+.check input, .choice input, .tick { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--leaf); }
 .choice { min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line-strong); border-radius: 12px; font-size: 15px; line-height: 22px; }
 .choice:has(:checked) { border-color: var(--leaf); background: var(--leaf-soft); }
 .choice b { display: block; }

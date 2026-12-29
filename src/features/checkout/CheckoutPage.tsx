@@ -6,6 +6,7 @@ import { AgreeLine } from "../store/AgreeLine";
 import { TotalSum } from "../store/TotalSum";
 import { EarlierOrderSheet } from "./EarlierOrderSheet";
 import { OrderSummaryCard } from "./OrderSummaryCard";
+import { OffersCheck } from "./OffersCheck";
 import { PaymentMethods } from "./PaymentMethods";
 import { ReceiverForm } from "./ReceiverForm";
 import { RewardPicker } from "./RewardPicker";
@@ -21,7 +22,7 @@ export function CheckoutPage() {
     );
   }
 
-  const { lines, store, reward, coupon, totals, picker, chooseReward, submit, earlierOrder } = order;
+  const { lines, store, reward, coupon, totals, picker, chooseReward, offers, submit, earlierOrder } = order;
   return (
     <Screen
       title="Đặt hàng"
@@ -41,6 +42,7 @@ export function CheckoutPage() {
         {picker && <CouponPicker {...picker} />}
         <RewardPicker points={points} goods={totals.goods} chosen={reward?.id} onChoose={chooseReward} />
         <OrderSummaryCard lines={lines} reward={reward} coupon={coupon} totals={totals} />
+        {offers && <OffersCheck {...offers} />}
         <AgreeLine text="Bấm Đặt hàng là bạn đồng ý mua các món trên, để cửa hàng dùng tên, số điện thoại, địa chỉ cho việc giao đơn này, và đồng ý với" name="Chính sách của cửa hàng" to="/chinh-sach" />
       </div>
       {earlierOrder && <EarlierOrderSheet {...earlierOrder} />}

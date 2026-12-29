@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, tự hủy đơn, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá, số đã bán, mã giảm giá, giới thiệu, hạng thành viên, vòng quay.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, tự hủy đơn, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá, số đã bán, mã giảm giá, giới thiệu, hạng thành viên, vòng quay, tin ưu đãi.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Hà Nội", fee: 15000, provinces: ["01"] }, { name: "Miền Nam", fee: 40000, provinces: ["75", "79", "80", "82", "86", "91", "92", "96"] }];
 // KHU_VUC_CU=1 để thử với khu vực chưa xếp tỉnh thành: khách phải tự chọn khu vực.
@@ -72,6 +72,7 @@ const level = () => LEVELS.findLast((l) => spent() >= l.from);
 const show = ({ ref, ...o }) => ({ ...o, ...(!OLD_SERVER && { can_cancel: o.status === "new" }) });
 const REASONS = { change_items: "Muốn đổi combo hoặc số lượng", change_address: "Muốn đổi địa chỉ nhận", mistake: "Đặt nhầm", not_needed: "Không còn nhu cầu" };
 
+let offers = false; // khách đồng ý nhận tin ưu đãi
 function create(data) {
   const old = orders.find((o) => o.ref === data.ref);
   if (old) return [200, show(old)];
@@ -108,6 +109,7 @@ function create(data) {
     bank: data.method === "bank" ? { bank: "Vietcombank", account_no: "0123456789", account_name: "CUA HANG MAU", content: code, qr: `MA QR MAU ${code} ${total}` } : null,
   };
   orders.unshift(order);
+  if (data.offers) offers = true;
   return [200, show(order)];
 }
 
@@ -144,7 +146,7 @@ function saveReview({ product_id, stars, comment, hide_name }) {
 
 function answer(method, path, query, data, token) {
   const id = decodeURIComponent(path.split("/").pop());
-  if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: FEE, ...(!OLD_SERVER && { free_ship_from: FREE_FROM, shipping_zones: ZONES, first_order: FIRST, referral: REFERRAL, wheel: SPIN ? WHEEL : null }) }];
+  if (path === "/v1/store") return [200, { name: "Cửa hàng Mẫu", ...(!OLD_SERVER && { logo: `http://127.0.0.1:${PORT}/anh/4.svg` }), phone: "0900000000", shipping_fee: FEE, ...(!OLD_SERVER && { free_ship_from: FREE_FROM, shipping_zones: ZONES, first_order: FIRST, referral: REFERRAL, wheel: SPIN ? WHEEL : null, offers: true }) }];
   if (path === "/v1/store/banners" && !OLD_SERVER) return [200, { items: banners }];
   if (path === "/v1/store/categories" && !OLD_SERVER) return [200, { items: ["Bánh kẹo", "Trà", "Cà phê"].map((name, i) => ({ id: i + 1, name })) }];
   if (path === "/v1/store/best-sellers" && !OLD_SERVER) return [200, { items: [7, 2, 12, 5].map((n) => rated(products[n - 1])) }];
@@ -168,6 +170,10 @@ function answer(method, path, query, data, token) {
   if (token !== "Bearer phien-mau") return fail(401, "TOKEN_INVALID", "Phiên đã hết hạn.");
   if (path === "/v1/store/points") return [200, { points, point_spend: 10000, ...(!OLD_SERVER && { first_order: isFirst(), tier: { spent: spent(), current: level()?.name ?? "", levels: LEVELS } }), rewards }];
   if (path === "/v1/store/wheel" && !OLD_SERVER) return [200, { orders: spins() }];
+  if (path === "/v1/store/offers" && !OLD_SERVER) {
+    if (method === "POST") offers = data.agreed;
+    return [200, { agreed: orders.length ? offers : null }];
+  }
   const turn = method === "POST" && path.match(/^\/v1\/store\/orders\/([^/]+)\/spin$/)?.[1];
   if (turn) {
     if (spins().includes(turn)) {

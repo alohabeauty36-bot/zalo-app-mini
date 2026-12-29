@@ -83,4 +83,4 @@ Không có access token thử thì trình duyệt máy tính không có nút Qua
 - Logo ở đầu trang chủ đặt ở trang quản trị. `src/logo.png` là logo dự phòng khi chưa đặt hoặc không tải được.
 - Màu và khoảng cách ở `src/app.css`. Font Phudu và Be Vietnam Pro (giấy phép OFL) đóng gói cùng app, khai ở `src/fonts.css`.
 - `VONG_QUAY=1 npm run may-chu-gia` để xem vòng quay trúng mã giảm giá.
-- `MAY_CHU_CU=1 npm run may-chu-gia` để thử app với máy chủ bản cũ, chưa có banner, logo, lọc và đếm đơn, ưu đãi đơn đầu tiên, kệ Bán chạy, đánh giá, mã giảm giá, giới thiệu bạn bè, hạng thành viên.
+- `MAY_CHU_CU=1 npm run may-chu-gia` để thử app với máy chủ bản cũ, chưa có banner, logo, lọc và đếm đơn, ưu đãi đơn đầu tiên, kệ Bán chạy, đánh giá, mã giảm giá, giới thiệu bạn bè, hạng thành viên, tin ưu đãi.

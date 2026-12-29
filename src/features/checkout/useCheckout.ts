@@ -6,6 +6,7 @@ import { saveReceiver } from "../../services/storage";
 import { messageOf } from "../../utils/errors";
 import { goodsOf, loadCart } from "../cart/cartLines";
 import { useCart } from "../cart/CartProvider";
+import { useOffers } from "../member/useOffers";
 import { useMember } from "../member/MemberProvider";
 import { usePoints } from "../points/usePoints";
 import { bestCoupon, couponReason } from "../promotions/coupons";
@@ -26,6 +27,8 @@ export function useCheckout() {
   const { followed, known, name, markOrdered } = useMember();
   const points = usePoints();
   const coupons = useCoupons();
+  const offers = useOffers();
+  const [wantOffers, setWantOffers] = useState(false); // luật buộc khách tự tích, không tích sẵn
   const receiverForm = useReceiverForm(name);
   const [method, setMethod] = useState<NewOrder["method"]>("cod");
   const [picked, setPicked] = useState<string>(); // khu vực khách tự chọn: chưa chọn là undefined, Nơi khác là chuỗi trống
@@ -50,6 +53,7 @@ export function useCheckout() {
   const coupon = !reward && wanted && !couponReason(wanted, goods, first) ? wanted : undefined;
   const totals = previewTotals(store, goods, { offer, allowed, reward, coupon, province: place.province, picked });
   const { byProvince, zone, askZone } = totals;
+  const askOffers = !!store.offers && !offers.loading && !offers.data?.agreed; // đã đồng ý rồi thì không hỏi lại
 
   // Mỗi đơn một mã hoặc một quà: chọn bên này thì bỏ bên kia.
   const chooseReward = (id?: number) => {
@@ -97,7 +101,7 @@ export function useCheckout() {
     setSending(true);
     try {
       const { ref, again } = currentRef();
-      const sent: NewOrder = { ref, method, items, receiver, note: form.note.trim(), province: place.province, ...(!byProvince && zone && { zone }), ...(reward && { reward_id: reward.id }), ...(coupon && { coupon: coupon.code, coupon_discount: coupon.discount }), ...(totals.first && { first_discount: totals.first }), ...(inviter() && { referral: inviter() }) };
+      const sent: NewOrder = { ref, method, items, receiver, note: form.note.trim(), province: place.province, ...(!byProvince && zone && { zone }), ...(reward && { reward_id: reward.id }), ...(coupon && { coupon: coupon.code, coupon_discount: coupon.discount }), ...(totals.first && { first_discount: totals.first }), ...(inviter() && { referral: inviter() }), ...(askOffers && wantOffers && { offers: true }) };
       const order = await createOrder(sent);
       keepSeen(`order:${order.code}`, order);
       markOrdered();
@@ -130,5 +134,5 @@ export function useCheckout() {
     onClose: () => setEarlier(undefined),
   };
 
-  return { ...base, order: { lines, store, reward, coupon, totals, picker: couponList && { coupons: couponList, goods, first, chosen: coupon?.code, onChoose: chooseCoupon, onFound: findCoupon }, chooseReward, submit, earlierOrder } };
+  return { ...base, order: { lines, store, reward, coupon, totals, picker: couponList && { coupons: couponList, goods, first, chosen: coupon?.code, onChoose: chooseCoupon, onFound: findCoupon }, chooseReward, offers: askOffers ? { checked: wantOffers, onChange: setWantOffers } : undefined, submit, earlierOrder } };
 }

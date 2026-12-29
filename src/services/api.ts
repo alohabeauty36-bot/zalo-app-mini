@@ -76,6 +76,9 @@ export const getReferral = () => callAsBuyer<Referral>("GET", "/store/referral")
 export const getSpins = () => callAsBuyer<{ orders: string[] }>("GET", "/store/wheel");
 /** Quay cho một đơn, nhận về mã đã trúng. Gửi lại cho cùng đơn thì nhận đúng mã đó, không quay lần hai. */
 export const spin = (code: string) => callAsBuyer<Coupon>("POST", `/store/orders/${code}/spin`);
+/** Khách có đang đồng ý nhận tin ưu đãi qua Zalo không, null là chưa có đơn nào. Chỉ gọi khi offers của cửa hàng là true. */
+export const getOffers = () => callAsBuyer<{ agreed: boolean | null }>("GET", "/store/offers");
+export const setOffers = (agreed: boolean) => callAsBuyer<{ agreed: boolean | null }>("POST", "/store/offers", { agreed });
 export const getPoints = () => callAsBuyer<Points>("GET", "/store/points");
 /** status: các trạng thái cách nhau dấu phẩy, trống là mọi đơn. */
 export const getOrders = (page = 1, status = "") =>
@@ -98,9 +101,10 @@ export type Page<T> = { page: number; total_pages: number; items: T[] };
  * first_order: giảm cho đơn đầu tiên khi tiền hàng đạt min_goods, null là không có.
  * referral: điểm cho mỗi người khi giới thiệu bạn bè, đơn đầu của người bạn phải đạt min_goods, null là không có.
  * wheel: vòng quay trúng mã giảm giá, null là không mở. rate: phần trăm trúng, cộng lại bằng 100. days: số ngày dùng mã.
+ * offers: máy chủ ghi được lựa chọn nhận tin ưu đãi của khách.
  * shipping_fee là phí cho nơi không có trong shipping_zones. provinces: mã các tỉnh thành của khu vực. Máy chủ bản cũ không có các trường có dấu ?.
  */
-export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number; provinces?: string[] }[]; first_order?: { discount: number; min_goods: number } | null; referral?: { points: number; min_goods: number } | null; wheel?: { prizes: { discount: number; min_goods: number; rate: number }[]; days: number } | null };
+export type Store = { name: string; logo?: string; phone: string; shipping_fee: number; free_ship_from?: number; shipping_zones?: { name: string; fee: number; provinces?: string[] }[]; first_order?: { discount: number; min_goods: number } | null; referral?: { points: number; min_goods: number } | null; wheel?: { prizes: { discount: number; min_goods: number; rate: number }[]; days: number } | null; offers?: boolean };
 export type Category = { id: number; name: string };
 /** Một phân loại (combo) của sản phẩm, giá riêng từng loại. */
 export type Variant = { id: number; name: string; price: number; old_price: number | null; sale_until: string | null; in_stock: boolean; left?: number | null };
@@ -149,6 +153,8 @@ export type NewOrder = {
   coupon_discount?: number;
   /** Mã của người giới thiệu. */
   referral?: string;
+  /** Khách vừa tích đồng ý nhận tin ưu đãi. Không tích thì không gửi, máy chủ giữ lựa chọn cũ. */
+  offers?: true;
 };
 export type Order = {
   code: string; created_at: string;
