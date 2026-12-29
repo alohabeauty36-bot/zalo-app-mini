@@ -7,7 +7,7 @@ import { onPaymentDone } from "../../services/zalo";
 /** Một đơn và việc thanh toán của đơn đó. askPay trống là không còn bước thanh toán nào. */
 export function useOrder(code: string) {
   const { openSnackbar } = useSnackbar();
-  const { data: order, error, loading, reload } = useLoad(() => getOrder(code), [code], `order:${code}`);
+  const { data: order, error, loading, reload, replace } = useLoad(() => getOrder(code), [code], `order:${code}`);
   const [settling, setSettling] = useState(false);
 
   // Khách vừa xong màn hình thanh toán: Zalo báo máy chủ có thể chậm vài giây, nên hỏi lại một lần sau 10 giây.
@@ -33,5 +33,5 @@ export function useOrder(code: string) {
   const askPay = checkout
     ? () => void pay(checkout).catch(() => openSnackbar({ type: "error", text: "Chưa mở được màn hình thanh toán của Zalo. Thử lại hoặc gọi cửa hàng.", duration: 5000 }))
     : undefined;
-  return { order, error, loading, reload, askPay };
+  return { order, error, loading, reload, replace, askPay };
 }

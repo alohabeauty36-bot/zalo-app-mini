@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Icon } from "../../components/Icon";
 import type { Order } from "../../services/api";
+import { money } from "../../utils/format";
 import { STATUS } from "./status";
 
 const HEADS: Record<Order["status"], [string, string]> = {
@@ -25,6 +26,8 @@ export function OrderProgress({ order, placed, unpaid }: { order: Order; placed:
       )}
       <h2 className={`status-${order.status}`}>{head}</h2>
       <p>{unpaid ? "Còn một bước xác nhận thanh toán trên Zalo." : order.cancel_reason ? `Lý do: ${order.cancel_reason}.` : sub}</p>
+      {order.status === "canceled" && order.payment === "paid" && <p>Cửa hàng sẽ chuyển trả bạn {money(order.total)}. Nhắn cửa hàng số tài khoản để nhận tiền.</p>}
+      {order.status === "canceled" && order.payment === "refunded" && <p>Cửa hàng đã hoàn tiền cho bạn.</p>}
       {step >= 0 && (
         <ol className="progress">
           {STEPS.map((s, i) => (
