@@ -60,6 +60,9 @@ export const getBanners = () => call<{ items: Banner[] }>("GET", "/store/banners
 export const getCategories = () => call<{ items: Category[] }>("GET", "/store/categories");
 /** Món bán nhiều nhất, còn hàng. Máy chủ bản cũ chưa có API này thì trả lỗi, trang chủ tự ẩn kệ. */
 export const getBestSellers = () => call<{ items: ProductCard[] }>("GET", "/store/best-sellers");
+/** Bài ở trang Tin tức, mới đăng nhất trước. topic: mã mục, trống là tất cả. Máy chủ bản cũ chưa có API này thì trả lỗi, app tự ẩn trang Tin tức. */
+export const getArticles = (page = 1, topic = "") => call<Page<ArticleCard> & { topics: { id: string; name: string }[] }>("GET", `/store/articles?page=${page}${topic && `&topic=${topic}`}`);
+export const getArticle = (id: string) => call<Article>("GET", `/store/articles/${id}`);
 /** Đánh giá của một sản phẩm, mới nhất trước. stars: các mức sao cách nhau dấu phẩy, trống là tất cả. */
 export const getReviews = (productId: string, page = 1, stars = "") =>
   call<Page<Review> & { summary: ReviewSummary }>("GET", `/store/products/${productId}/reviews?page=${page}${stars && `&stars=${stars}`}`);
@@ -127,6 +130,11 @@ export type Banner = {
   id: number; image: string; alt: string;
   link: { type: "product" | "line" | "points" | "none"; value: string };
 };
+/** topic: herb cỏ cây, remedy bài thuốc dân gian, health sức khỏe; hiện topic_name. image: ảnh bìa, trống là không có. */
+export type ArticleCard = { id: number; topic: string; topic_name: string; title: string; summary: string; image: string; published_at: string };
+/** blocks: nội dung theo thứ tự. source: nguồn tham khảo, trống thì ẩn. */
+export type Article = ArticleCard & { source: string; blocks: ArticleBlock[] };
+export type ArticleBlock = { type: "heading" | "text"; text: string } | { type: "list"; items: string[] } | { type: "image"; image: string };
 /** code: mã khách thấy. min_goods: tiền hàng tối thiểu. ends_at: lúc hết hạn, null là chưa định. mine: quà tặng riêng khách này. */
 export type Coupon = { code: string; name: string; discount: number; min_goods: number; ends_at: string | null; mine: boolean };
 /** code: mã giới thiệu, trống khi khách chưa nhận đơn nào. joined, waiting: số bạn đã mua xong, đang chờ giao. earned: điểm đã được cộng. */

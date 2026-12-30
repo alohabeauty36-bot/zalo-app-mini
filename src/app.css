@@ -588,3 +588,29 @@ button.ticket .stub b { font-size: 22px; line-height: 24px; }
 @media (max-width: 359px) {
   .footer:has(.chat-btn) .btn, .footer:has(.tick-all) .btn { padding: 0 10px; font-size: 14px; white-space: nowrap; }
 }
+
+/* Tin tức */
+.article-list { padding: 0 16px 16px; background: #fff; }
+.article-list .btn { width: 100%; margin-top: 16px; }
+.shelf .article-list { margin: 2px 16px 12px; padding: 0 14px; border-radius: 12px; box-shadow: var(--lift); }
+.article-row { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px 0; transition: opacity .2s; }
+.article-row:active { opacity: .5; transition-duration: .05s; }
+.article-row + .article-row { border-top: 1px solid var(--line-soft); }
+.article-row > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.article-row b { display: block; margin: 2px 0 4px; font-size: 16px; line-height: 23px; }
+.article-row small { font-size: 13px; line-height: 19px; }
+.article-row .summary { display: -webkit-box; overflow: hidden; margin-bottom: 4px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.article-row .photo { flex: none; width: 96px; border-radius: 10px; }
+small.topic { color: var(--leaf); font-weight: 600; }
+.article { padding: 16px 16px 24px; background: #fff; overflow-wrap: anywhere; }
+.article h1 { margin: 4px 0 6px; font-size: 23px; line-height: 31px; }
+.article h2 { margin: 24px 0 8px; font-size: 18px; line-height: 26px; }
+.article .prose, .article ul { margin: 12px 0 0; font-size: 16px; line-height: 26px; }
+.article h2 + .prose, .article h2 + ul { margin-top: 0; }
+.article ul { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; }
+.article li::marker { color: var(--leaf); }
+.article > .photo { aspect-ratio: 16 / 9; margin-top: 14px; border-radius: 12px; }
+.article > img { display: block; width: 100%; margin-top: 16px; border-radius: 12px; }
+.article > img[hidden] { display: none; }
+.article .hint { margin-top: 20px; }
+.article-note { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--leaf-soft); font-size: 14px; line-height: 21px; }

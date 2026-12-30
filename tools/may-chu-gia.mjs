@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, tự hủy đơn, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá, số đã bán, mã giảm giá, giới thiệu, hạng thành viên, vòng quay, tin ưu đãi.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, tự hủy đơn, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá, số đã bán, mã giảm giá, giới thiệu, hạng thành viên, vòng quay, tin ưu đãi, tin tức.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Hà Nội", fee: 15000, provinces: ["01"] }, { name: "Miền Nam", fee: 40000, provinces: ["75", "79", "80", "82", "86", "91", "92", "96"] }];
 // KHU_VUC_CU=1 để thử với khu vực chưa xếp tỉnh thành: khách phải tự chọn khu vực.
@@ -61,6 +61,15 @@ const banners = [
   { id: 2, image: `http://127.0.0.1:${PORT}/banner/2.svg`, alt: "Cà phê rang mộc", link: { type: "product", value: "SP1" } },
   { id: 3, image: `http://127.0.0.1:${PORT}/banner/3.svg`, alt: "Đổi điểm lấy quà", link: { type: "points", value: "" } },
 ];
+const TOPICS = { herb: "Cỏ cây", remedy: "Bài thuốc dân gian", health: "Sức khỏe" };
+// 24 bài để thử tải thêm trang. Bài 2 không có ảnh bìa.
+const TITLES = ["Cây tía tô: đặc điểm và cách trồng trong chậu", "Nước gừng ấm trong sách thuốc dân gian", "Uống đủ nước mỗi ngày: bao nhiêu là vừa"];
+const articles = Array.from({ length: 24 }, (_, i) => ({
+  id: i + 1, topic: Object.keys(TOPICS)[i % 3], topic_name: Object.values(TOPICS)[i % 3], title: TITLES[i % 3] + (i > 2 ? ` (${i + 1})` : ""), summary: "Bài mẫu để xem thử giao diện, tóm tắt dài một hai câu như cửa hàng hay viết.",
+  image: i === 1 ? "" : `http://127.0.0.1:${PORT}/anh/${i + 1}.svg`, published_at: new Date(Date.now() - i * 86400000).toISOString(), source: i % 3 ? "Sách mẫu, trang 12" : "",
+  blocks: [{ type: "text", text: "Đoạn mở đầu của bài mẫu, nói về loại cây và nơi thường gặp.\nDòng thứ hai của cùng một đoạn." }, { type: "heading", text: "Đặc điểm" }, { type: "list", items: ["Lá có mùi thơm, mép răng cưa", "Ưa nắng nhẹ, đất ẩm"] },
+    { type: "image", image: `http://127.0.0.1:${PORT}/banner/2.svg` }, { type: "heading", text: "Cách trồng" }, { type: "text", text: "Gieo hạt vào chậu, tưới mỗi sáng. Sau khoảng một tháng thì hái được lá." }],
+}));
 const orders = [];
 let points = 120;
 
@@ -165,6 +174,15 @@ function answer(method, path, query, data, token) {
   if (path.startsWith("/v1/store/coupons/") && !OLD_SERVER) {
     const problem = couponProblem(findCoupon(id));
     return problem ? fail(404, "COUPON_UNAVAILABLE", problem) : [200, couponApi(findCoupon(id))];
+  }
+  if (path === "/v1/store/articles" && !OLD_SERVER) {
+    const topic = query.get("topic");
+    const [status, json] = page(articles.filter((a) => !topic || a.topic === topic).map(({ blocks, source, ...a }) => a), Number(query.get("page") ?? 1));
+    return [status, { ...json, topics: Object.entries(TOPICS).map(([id, name]) => ({ id, name })) }];
+  }
+  if (path.startsWith("/v1/store/articles/") && !OLD_SERVER) {
+    const found = articles.find((a) => String(a.id) === id);
+    return found ? [200, found] : fail(404, "NOT_FOUND", "Bài viết này không còn nữa. Bạn xem bài khác nhé.");
   }
   if (path === "/v1/store/login") return [200, { token: "phien-mau" }];
   if (token !== "Bearer phien-mau") return fail(401, "TOKEN_INVALID", "Phiên đã hết hạn.");
