@@ -1,12 +1,12 @@
 import { useNavigate } from "zmp-ui";
 import { Icon } from "../../components/Icon";
-import { ArticleRow } from "./ArticleRow";
+import { ArticleLink } from "./ArticleCards";
 import { resetNews } from "./NewsPage";
 import { useLatestArticles } from "./useArticles";
 
-const ON_HOME = 3;
+const ON_HOME = 6;
 
-/** Mấy bài mới nhất ở trang chủ. Chưa có bài thì ẩn. */
+/** Dải bài mới nhất ở trang chủ. Chưa có bài thì ẩn. */
 export function LatestNews() {
   const navigate = useNavigate();
   const articles = useLatestArticles();
@@ -23,9 +23,9 @@ export function LatestNews() {
           Xem hết <Icon name="right" size={16} />
         </button>
       </div>
-      <div className="article-list">
+      <div className="shelf-row">
         {articles.slice(0, ON_HOME).map((a) => (
-          <ArticleRow key={a.id} article={a} />
+          <ArticleLink key={a.id} article={a} look="tile" />
         ))}
       </div>
     </section>

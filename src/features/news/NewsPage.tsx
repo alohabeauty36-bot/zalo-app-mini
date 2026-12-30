@@ -5,7 +5,8 @@ import { LoadError, Notice } from "../../components/Notice";
 import { Screen } from "../../components/Screen";
 import { useLoad } from "../../hooks/useLoad";
 import { getArticles } from "../../services/api";
-import { ArticleRow } from "./ArticleRow";
+import { ArticleLink } from "./ArticleCards";
+import { lookOf, TopicArt } from "./topics";
 import { useArticles } from "./useArticles";
 
 // Giữ ngoài màn hình để đọc một bài rồi quay lại vẫn đúng mục và chỗ đang xem.
@@ -28,11 +29,16 @@ export function NewsPage() {
     screen.addEventListener("scroll", remember, { passive: true });
     return () => screen.removeEventListener("scroll", remember);
   }, [topic]);
+  const name = topics.find((t) => t.id === topic)?.name;
   return (
-    <Screen title="Tin tức" back>
-      {(topics.length > 1 || topic) && (
-        <div className="review-filter">
-          <Chips items={[{ id: "", name: "Tất cả" }, ...topics]} value={topic} onPick={pick} />
+    <Screen title="Tin tức" back under={(topics.length > 1 || topic) && <Chips items={[{ id: "", name: "Tất cả" }, ...topics]} value={topic} onPick={pick} />}>
+      {name && (
+        <div className="topic-band" data-topic={topic}>
+          <div>
+            <h2>{name}</h2>
+            <p>{lookOf(topic).about}</p>
+          </div>
+          <TopicArt topic={topic} />
         </div>
       )}
       <ArticleList key={topic} topic={topic} />
@@ -40,22 +46,29 @@ export function NewsPage() {
   );
 }
 
+/** Xem tất cả thì bài mới nhất đứng đầu thật to; trong một mục đã có dải màu của mục nên mọi bài đều nhau. */
 function ArticleList({ topic }: { topic: string }) {
   const { articles, error, reload, hasMore, loadMore, moreState } = useArticles(topic);
   if (!articles) return error ? <LoadError error={error} onRetry={reload} /> : <Bones />;
   if (!articles.length) return <Notice icon="doc" title="Chưa có bài viết" text="Cửa hàng chưa đăng bài nào ở đây. Bạn quay lại sau nhé." />;
+  const rows = topic ? articles : articles.slice(1);
   return (
-    <div className="article-list arrive">
-      {articles.map((a) => (
-        <ArticleRow key={a.id} article={a} />
-      ))}
-      {hasMore && (
-        <>
-          {moreState.error && <p className="error">{moreState.error}</p>}
-          <button type="button" className="btn second" disabled={moreState.loading} onClick={loadMore}>
-            {moreState.loading ? "Đang tải" : "Xem bài cũ hơn"}
-          </button>
-        </>
+    <div className="arrive">
+      {!topic && <ArticleLink article={articles[0]} look="lead" />}
+      {rows.length > 0 && (
+        <div className="article-list">
+          {rows.map((a) => (
+            <ArticleLink key={a.id} article={a} look="row" inTopic={!!topic} />
+          ))}
+          {hasMore && (
+            <>
+              {moreState.error && <p className="error">{moreState.error}</p>}
+              <button type="button" className="btn second" disabled={moreState.loading} onClick={loadMore}>
+                {moreState.loading ? "Đang tải" : "Xem bài cũ hơn"}
+              </button>
+            </>
+          )}
+        </div>
       )}
     </div>
   );

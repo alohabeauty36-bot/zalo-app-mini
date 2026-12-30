@@ -589,28 +589,60 @@ button.ticket .stub b { font-size: 22px; line-height: 24px; }
   .footer:has(.chat-btn) .btn, .footer:has(.tick-all) .btn { padding: 0 10px; font-size: 14px; white-space: nowrap; }
 }
 
-/* Tin tức */
-.article-list { padding: 0 16px 16px; background: #fff; }
-.article-list .btn { width: 100%; margin-top: 16px; }
-.shelf .article-list { margin: 2px 16px 12px; padding: 0 14px; border-radius: 12px; box-shadow: var(--lift); }
-.article-row { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px 0; transition: opacity .2s; }
-.article-row:active { opacity: .5; transition-duration: .05s; }
+/* Tin tức. Mỗi mục một màu: --field nền, --deep chữ nhấn. */
+[data-topic] { --field: #cfe3cb; --deep: #1f5f3d; }
+[data-topic="remedy"] { --field: #f1d49a; --deep: #7a3b16; }
+[data-topic="health"] { --field: #c5e4ec; --deep: #135a6b; }
+.cover { display: block; overflow: hidden; background: var(--field); }
+.cover > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.topic { color: var(--deep); font-weight: 600; }
+.article-text { display: block; min-width: 0; overflow-wrap: anywhere; }
+.article-text b { display: block; }
+.article-lead, .article-row, .article-tile { display: block; transition: opacity .2s; }
+.article-lead:active, .article-row:active, .article-tile:active { opacity: .6; transition-duration: .05s; }
+.article-lead { width: 100%; background: var(--field); }
+.article-lead .cover { aspect-ratio: 4 / 3; }
+.article-lead .article-text { padding: 16px 16px 20px; }
+.article-lead b { margin: 4px 0 8px; font: 700 27px/33px var(--display); text-wrap: balance; }
+.article-lead .summary { display: block; margin-bottom: 8px; line-height: 23px; }
+.article-lead small { color: var(--deep); }
+.article-list { padding: 4px 16px 20px; background: #fff; }
+.article-list .btn { width: 100%; margin-top: 12px; }
+.article-row { display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; width: 100%; padding: 14px 0; }
 .article-row + .article-row { border-top: 1px solid var(--line-soft); }
-.article-row > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.article-row b { display: block; margin: 2px 0 4px; font-size: 16px; line-height: 23px; }
-.article-row small { font-size: 13px; line-height: 19px; }
-.article-row .summary { display: -webkit-box; overflow: hidden; margin-bottom: 4px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.article-row .photo { flex: none; width: 96px; border-radius: 10px; }
-small.topic { color: var(--leaf); font-weight: 600; }
-.article { padding: 16px 16px 24px; background: #fff; overflow-wrap: anywhere; }
-.article h1 { margin: 4px 0 6px; font-size: 23px; line-height: 31px; }
-.article h2 { margin: 24px 0 8px; font-size: 18px; line-height: 26px; }
-.article .prose, .article ul { margin: 12px 0 0; font-size: 16px; line-height: 26px; }
-.article h2 + .prose, .article h2 + ul { margin-top: 0; }
-.article ul { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; }
-.article li::marker { color: var(--leaf); }
-.article > .photo { aspect-ratio: 16 / 9; margin-top: 14px; border-radius: 12px; }
-.article > img { display: block; width: 100%; margin-top: 16px; border-radius: 12px; }
-.article > img[hidden] { display: none; }
-.article .hint { margin-top: 20px; }
-.article-note { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--leaf-soft); font-size: 14px; line-height: 21px; }
+.article-row .article-text { flex: 1; }
+.article-row .cover { flex: none; width: 108px; height: 108px; border-radius: 14px; }
+.article-row b { display: -webkit-box; overflow: hidden; margin: 2px 0 6px; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: 16px; line-height: 23px; }
+.article-row .summary { display: -webkit-box; overflow: hidden; margin-bottom: 6px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--muted); font-size: 14px; line-height: 21px; }
+.article-row small, .article-tile small { font-size: 13px; line-height: 19px; }
+.article-tile { flex: none; display: flex; flex-direction: column; width: 232px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: var(--lift); }
+.article-tile .cover { width: 100%; aspect-ratio: 3 / 2; }
+.article-tile .article-text { padding: 10px 12px 12px; }
+.article-tile b { display: -webkit-box; height: 44px; overflow: hidden; margin: 2px 0 4px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 15px; line-height: 22px; }
+.article-tile:only-child { width: 100%; }
+.topic-band { display: flex; align-items: stretch; min-height: 128px; overflow: hidden; background: var(--field); color: var(--deep); }
+.topic-band > div { flex: 1; min-width: 0; align-self: center; padding: 16px 4px 16px 16px; }
+.topic-band h2 { font: 800 25px/29px var(--display); text-transform: uppercase; }
+.topic-band p { margin-top: 4px; font-size: 14px; line-height: 20px; }
+.topic-band .topic-art { flex: none; width: 168px; margin-left: -20px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+.article { overflow-wrap: anywhere; }
+.article > .cover { aspect-ratio: 4 / 3; }
+.article > header { padding: 18px 16px 20px; background: var(--field); }
+.article h1 { margin: 4px 0 10px; font: 700 30px/36px var(--display); text-wrap: balance; }
+.article > header p { margin-bottom: 10px; font-weight: 500; font-size: 17px; line-height: 26px; }
+.article > header small { color: var(--deep); }
+.article-body { padding: 6px 16px 24px; background: #fff; }
+.article-body h2 { margin: 28px 0 6px; color: var(--deep); font: 700 22px/28px var(--display); }
+.article-body .prose, .article-body ul { margin: 14px 0 0; font-size: 17px; line-height: 28px; }
+.article-body h2 + .prose, .article-body h2 + ul { margin-top: 0; }
+.article-body ul { display: flex; flex-direction: column; gap: 8px; padding: 0; list-style: none; }
+.article-body li { position: relative; padding-left: 26px; }
+/* Dấu đầu dòng hình chiếc lá */
+.article-body li::before { content: ""; position: absolute; top: 9px; left: 2px; width: 12px; height: 12px; border-radius: 0 100%; background: var(--deep); }
+.article-body > img { display: block; width: calc(100% + 32px); max-width: none; margin: 20px -16px 0; }
+.article-body > img[hidden] { display: none; }
+.article-source { margin-top: 24px; color: var(--muted); font-size: 14px; line-height: 20px; }
+.article-note { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--ground); font-size: 14px; line-height: 22px; }
+.article .article-list { margin-top: 8px; padding-top: 16px; }
+.article .article-list > h2 { font: 800 21px/26px var(--display); text-transform: uppercase; }
+.article-list > h2 + .article-row { border-top: 0; }
