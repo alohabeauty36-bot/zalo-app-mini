@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.PORT ?? 8788);
-// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, tự hủy đơn, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá, số đã bán, mã giảm giá, giới thiệu, hạng thành viên, vòng quay, tin ưu đãi, tin tức.
+// MAY_CHU_CU=1 để thử với máy chủ bản cũ: không có combo, tự hủy đơn, banner, danh mục, logo, lọc và đếm đơn, giá gốc, khu vực, miễn phí giao, vận đơn, ưu đãi đơn đầu, kệ bán chạy, đánh giá, số đã bán, mã giảm giá, giới thiệu, hạng thành viên, vòng quay, tin ưu đãi, tin tức, thảo mộc trong sản phẩm.
 const OLD_SERVER = process.env.MAY_CHU_CU === "1";
 const FEE = 25000, FREE_FROM = 300000, ZONES = [{ name: "Hà Nội", fee: 15000, provinces: ["01"] }, { name: "Miền Nam", fee: 40000, provinces: ["75", "79", "80", "82", "86", "91", "92", "96"] }];
 // KHU_VUC_CU=1 để thử với khu vực chưa xếp tỉnh thành: khách phải tự chọn khu vực.
@@ -70,6 +70,9 @@ const articles = Array.from({ length: 24 }, (_, i) => ({
   blocks: [{ type: "text", text: "Đoạn mở đầu của bài mẫu, nói về loại cây và nơi thường gặp.\nDòng thứ hai của cùng một đoạn." }, { type: "heading", text: "Đặc điểm" }, { type: "list", items: ["Lá có mùi thơm, mép răng cưa", "Ưa nắng nhẹ, đất ẩm"] },
     { type: "image", image: `http://127.0.0.1:${PORT}/banner/2.svg` }, { type: "heading", text: "Cách trồng" }, { type: "text", text: "Gieo hạt vào chậu, tưới mỗi sáng. Sau khoảng một tháng thì hái được lá." }],
 }));
+// SP1 có bốn loại, SP2 có một, món khác không có. Loại thứ hai không có ảnh bìa.
+const PLANTS = ["Đinh lăng", "Lá sen", "Lạc tiên", "Tâm sen"];
+const plantsOf = (p) => articles.filter((a) => a.topic === "herb").slice(0, { SP1: 4, SP2: 1 }[p.id] ?? 0).map((a, i) => ({ id: a.id, name: PLANTS[i], summary: a.summary, image: i === 1 ? "" : a.image }));
 const orders = [];
 let points = 120;
 
@@ -168,7 +171,7 @@ function answer(method, path, query, data, token) {
   }
   if (path.startsWith("/v1/store/products/")) {
     const found = products.find((p) => p.id === id);
-    return found ? [200, rated(detail(found))] : fail(404, "NOT_FOUND", "Sản phẩm này không còn bán. Bạn xem sản phẩm khác nhé.");
+    return found ? [200, { ...rated(detail(found)), ...(!OLD_SERVER && { plants: plantsOf(found) }) }] : fail(404, "NOT_FOUND", "Sản phẩm này không còn bán. Bạn xem sản phẩm khác nhé.");
   }
   if (path === "/v1/store/coupons" && !OLD_SERVER) return [200, { items: coupons.filter((c) => !c.hidden && !couponProblem(c) && (!c.mine || token)).map(couponApi) }];
   if (path.startsWith("/v1/store/coupons/") && !OLD_SERVER) {

@@ -118,8 +118,10 @@ export type ProductCard = { id: string; name: string; image: string; price: numb
 export type ProductDetail = ProductCard & {
   description: string; images: string[];
   ingredients: string; pack_spec: string; weight: string; brand: string; origin: string;
-  shelf_life: string; maker_name: string; maker_address: string;
+  shelf_life: string; maker_name: string; maker_address: string; plants?: Plant[];
 };
+/** Bài mục Cỏ cây cửa hàng gắn vào sản phẩm, theo thứ tự cửa hàng chọn. id: mở bằng getArticle. name: tên cây, chưa điền thì là tiêu đề bài. Máy chủ bản cũ không có plants. */
+export type Plant = { id: number; name: string; summary: string; image: string };
 /** name: tên đã che, trống là khách ẩn tên. variant: loại đã mua. */
 export type Review = { id: number; name: string; stars: number; comment: string; variant: string; created_at: string };
 export type ReviewSummary = { average: number; total: number; stars: Record<1 | 2 | 3 | 4 | 5, number> };

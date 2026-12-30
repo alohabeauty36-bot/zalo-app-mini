@@ -14,6 +14,7 @@ import { Countdown } from "./Countdown";
 import { Description } from "./Description";
 import { Gallery } from "./Gallery";
 import { Price } from "./Price";
+import { ProductPlants } from "./ProductPlants";
 import { ProductSpecs } from "./ProductSpecs";
 import { useAddToCart } from "./useAddToCart";
 import { VariantPicker } from "./VariantPicker";
@@ -108,6 +109,7 @@ export function ProductDetails({ card: p, full }: { card: ProductCard; full?: Pr
       {!full && <Loading />}
       {full?.description && <Description text={full.description} />}
       <ProductSpecs product={full} />
+      <ProductPlants plants={full?.plants} />
       <ProductReviews product={p} />
     </Screen>
   );

@@ -646,3 +646,18 @@ button.ticket .stub b { font-size: 22px; line-height: 24px; }
 .article .article-list { margin-top: 8px; padding-top: 16px; }
 .article .article-list > h2 { font: 800 21px/26px var(--display); text-transform: uppercase; }
 .article-list > h2 + .article-row { border-top: 0; }
+
+/* Thảo mộc trong sản phẩm */
+.plants { padding: 14px 0 6px; }
+.plants > h2, .plants > p { padding: 0 16px; }
+.plants > p { margin: 2px 0 10px; color: var(--muted); font-size: 14px; line-height: 20px; }
+.plants .shelf-row { gap: 12px; }
+.plants .shelf-row button { flex: none; align-self: flex-start; width: 146px; transition: opacity .2s; }
+.plants .shelf-row button:active { opacity: .6; transition-duration: .05s; }
+.plants .cover { height: 164px; margin-bottom: 8px; border-radius: 14px; }
+.plants b, .plants small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.plants b { font-size: 16px; line-height: 22px; }
+.plants small { color: var(--muted); font-size: 13px; line-height: 18px; }
+.sheet-article { flex: 1; margin-top: 4px; padding-bottom: var(--safe-bottom); overflow-y: auto; overscroll-behavior: contain; }
+.sheet .article-body ul { overflow: visible; padding: 0; }
+.sheet .article-body li + li { border-top: 0; }
