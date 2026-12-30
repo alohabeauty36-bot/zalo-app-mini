@@ -8,10 +8,10 @@ const SOLID_AT = 280;
 
 /**
  * Khung một màn hình: thanh tiêu đề dính trên đầu, nội dung cuộn, chân trang dính dưới.
- * head thay cho tiêu đề mặc định. over: thanh tiêu đề trong suốt đè lên ảnh đầu trang, cuộn qua ảnh thì có nền trắng.
+ * head thay cho tiêu đề mặc định. under: phần nằm dưới tiêu đề và dính theo, ví dụ thanh chọn mục. over: thanh tiêu đề trong suốt đè lên ảnh đầu trang, cuộn qua ảnh thì có nền trắng.
  */
-export function Screen({ title, back, tabs = false, over = false, compact = false, head, footer, children }: {
-  title: string; back?: boolean | (() => void); tabs?: boolean; over?: boolean; compact?: boolean; head?: ReactNode; footer?: ReactNode; children: ReactNode;
+export function Screen({ title, back, tabs = false, over = false, compact = false, head, under, footer, children }: {
+  title: string; back?: boolean | (() => void); tabs?: boolean; over?: boolean; compact?: boolean; head?: ReactNode; under?: ReactNode; footer?: ReactNode; children: ReactNode;
 }) {
   const navigate = useNavigate();
   const solid = useScrolled(SOLID_AT) || !over;
@@ -31,6 +31,7 @@ export function Screen({ title, back, tabs = false, over = false, compact = fals
             <h1>{solid && title}</h1>
           </div>
         )}
+        {under}
       </header>
       {children}
       {footer && <div className="footer">{footer}</div>}

@@ -4,6 +4,8 @@ import { Screen } from "../../components/Screen";
 import { loadReceiver } from "../../services/storage";
 import { callStore } from "../../services/zalo";
 import { useFavorites } from "../favorites/FavoritesProvider";
+import { resetNews } from "../news/NewsPage";
+import { useLatestArticles } from "../news/useArticles";
 import { WaitingReviews } from "../reviews/WaitingReviews";
 import { useStore } from "../store/useStore";
 import { number } from "../../utils/format";
@@ -17,6 +19,11 @@ export function AccountPage() {
   const navigate = useNavigate();
   const { followed } = useMember();
   const { ids } = useFavorites();
+  const hasNews = useLatestArticles().length > 0;
+  const openNews = () => {
+    resetNews();
+    navigate("/tin-tuc");
+  };
   const { phone, referral, wheel } = useStore().data ?? {};
   return (
     <Screen title="Tài khoản" tabs>
@@ -44,6 +51,7 @@ export function AccountPage() {
           <OffersSwitch />
         </div>
         <div className="card list">
+          {hasNews && <MenuRow icon="note" name="Tin tức" about="Cỏ cây, bài thuốc dân gian, sức khỏe" onClick={openNews} />}
           <MenuRow icon="chat" name="Nhắn tin với cửa hàng" about="Trả lời ngay trong Zalo" onClick={() => navigate("/nhan-tin")} />
           {phone && <MenuRow icon="call" name="Gọi cửa hàng" about={phone} onClick={() => callStore(phone)} />}
           <MenuRow icon="doc" name="Chính sách và thông tin cửa hàng" about="Giao hàng, đổi trả, bảo mật" onClick={() => navigate("/chinh-sach")} />

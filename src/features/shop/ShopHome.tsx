@@ -4,6 +4,7 @@ import { Icon } from "../../components/Icon";
 import { MenuRow } from "../../components/MenuRow";
 import type { Banner, Coupon, Points, ProductCard, Store } from "../../services/api";
 import { number } from "../../utils/format";
+import { LatestNews } from "../news/LatestNews";
 import { lineOf, SALE, saleEndsTogether } from "../product/catalog";
 import { Countdown } from "../product/Countdown";
 import { ProductTile } from "../product/ProductTile";
@@ -41,7 +42,7 @@ type Props = {
   onLine: (line: string) => void;
 };
 
-/** Trang chủ khi chưa tìm gì: banner, danh mục, ưu đãi, mã giảm giá, điểm, món đang giảm, bán chạy và gợi ý. */
+/** Trang chủ khi chưa tìm gì: banner, danh mục, ưu đãi, mã giảm giá, điểm, món đang giảm, bán chạy, tin tức và gợi ý. */
 export function ShopHome({ items, lines, sale, best, banners, offer, invited, coupons, spins, points, freeFrom, done, more, onLine }: Props) {
   const navigate = useNavigate();
   const ends = saleEndsTogether(sale);
@@ -69,6 +70,7 @@ export function ShopHome({ items, lines, sale, best, banners, offer, invited, co
       </button>
       {sale.length > 0 && <Shelf name={ends ? "Flash Sale" : "Đang giảm giá"} className="flash" aside={ends && <Countdown until={ends} />} items={sale} freeFrom={freeFrom} onOpen={() => onLine(SALE)} />}
       {best && best.length >= BEST_FROM && <Shelf name="Bán chạy" items={best} freeFrom={freeFrom} />}
+      <LatestNews />
       <section className="shelf">
         <div className="shelf-head">
           <h2>Gợi ý cho bạn</h2>

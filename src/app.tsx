@@ -11,6 +11,8 @@ import { FavoritesPage } from "./features/favorites/FavoritesPage";
 import { FavoritesProvider } from "./features/favorites/FavoritesProvider";
 import { AccountPage } from "./features/member/AccountPage";
 import { MemberProvider } from "./features/member/MemberProvider";
+import { ArticlePage } from "./features/news/ArticlePage";
+import { NewsPage } from "./features/news/NewsPage";
 import { OrderPage } from "./features/orders/OrderPage";
 import { OrdersPage } from "./features/orders/OrdersPage";
 import { PointsPage } from "./features/points/PointsPage";
@@ -66,6 +68,8 @@ function Stage() {
         <Route path="/danh-gia/:id" element={<ReviewsPage />} />
         <Route path="/viet-danh-gia/:id" element={<WriteReviewPage />} />
         <Route path="/yeu-thich" element={<FavoritesPage />} />
+        <Route path="/tin-tuc" element={<NewsPage />} />
+        <Route path="/tin-tuc/:id" element={<ArticlePage />} />
         <Route path="/nhan-tin" element={<ContactPage />} />
         <Route path="/nguoi-nhan" element={<ReceiverPage />} />
         <Route path="/chinh-sach" element={<PolicyPage />} />
