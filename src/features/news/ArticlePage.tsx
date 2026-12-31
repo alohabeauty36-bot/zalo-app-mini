@@ -10,11 +10,16 @@ import { ArticleView } from "./ArticleView";
 /** Một bài viết. Không gắn sản phẩm hay nút mua: bài thuốc kèm món đang bán là quảng cáo thực phẩm như thuốc. */
 export function ArticlePage() {
   const { id = "" } = useParams();
+  // Mỗi bài một lần tải riêng: bấm Đọc tiếp mà mất mạng thì báo lỗi, không để lại bài cũ dưới đường dẫn mới.
+  return <OneArticle key={id} id={id} />;
+}
+
+function OneArticle({ id }: { id: string }) {
   const navigate = useNavigate();
   const { data: a, error, reload } = useLoad(() => getArticle(encodeURIComponent(id)), [id], `article:${id}`);
   const gone = error instanceof ApiError && error.code === "NOT_FOUND";
   return (
-    <Screen key={id} title="Tin tức" back over={!!a}>
+    <Screen title="Tin tức" back over={!!a}>
       {a ? (
         <ArticleView article={a}>
           <MoreArticles of={a} />
